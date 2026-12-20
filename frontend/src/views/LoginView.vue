@@ -27,7 +27,7 @@ async function submit() {
   error.value = ''
   try {
     await auth.login(form.email, form.password)
-    router.push((route.query.redirect as string) || '/de-thi')
+    router.push((route.query.redirect as string) || '/hom-nay')
   } catch (e) {
     error.value = errorMessage(e)
   } finally {

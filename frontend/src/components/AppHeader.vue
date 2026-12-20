@@ -9,10 +9,10 @@ const router = useRouter()
 const open = ref(false)
 
 const links = [
+  { to: '/hom-nay', label: 'Vào học' },
   { to: '/de-thi', label: 'Đề thi thử' },
-  { to: '/ngan-hang', label: 'Ngân hàng Part 5' },
-  { to: '/tu-vung', label: 'Từ vựng' },
-  { to: '/try', label: 'Thử 5 câu' },
+  { to: '/luyen-tap', label: 'Luyện tập' },
+  { to: '/hoc', label: 'Từ vựng' },
 ]
 
 async function logout() {

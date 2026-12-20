@@ -16,7 +16,7 @@ async function submit() {
   error.value = ''
   try {
     await auth.register(form)
-    router.push('/de-thi')
+    router.push('/hom-nay')
   } catch (e) {
     error.value = errorMessage(e)
   } finally {

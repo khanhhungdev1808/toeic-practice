@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260">
+  <title>Đèn lồng trên sông Hoài, Hội An</title>
+  <defs>
+    <linearGradient id="h" x2="0" y2="1"><stop stop-color="#ffbf96"/><stop offset=".58" stop-color="#fff4b9"/></linearGradient>
+    <linearGradient id="r" x2="0" y2="1"><stop stop-color="#71bfb4"/><stop offset="1" stop-color="#106575"/></linearGradient>
+    <g id="shop">
+      <path fill="#ffcd5d" d="M2 18h72v64H2z"/><path fill="#bd5640" d="M0 0h76l8 21H-8z"/>
+      <path fill="#70383a" d="M-5 17h87v6H-5zM0 46h76l7 11H-6z"/>
+      <path stroke="#f89954" stroke-width="3" d="M0 5h77M-2 10h80M-5 15h85"/>
+      <path fill="#234557" d="M10 28h13v17H10zm21 0h13v17H31zm21 0h13v17H52zM8 58h20v24H8zm28 0h30v24H36z"/>
+      <path stroke="#f4863e" stroke-width="2.5" d="M2 41h72M0 51h79M45 58v24m9-24v24"/>
+      <path stroke="#fff0a4" stroke-width="3" d="M5 25h66M7 44h60"/>
+    </g>
+    <g id="lamp">
+      <path d="M0 0v-90M0 40v22" stroke="#71363d" stroke-width="2"/>
+      <ellipse cy="22" rx="22" ry="21" fill="#c13f31"/><ellipse cy="22" rx="16" ry="21" fill="#ff6430"/>
+      <ellipse cy="22" rx="8" ry="21" fill="#ff9e34"/><path d="M-7 2H7M-6 43H6" stroke="#803137" stroke-width="5"/><path d="M0 47v11" stroke="#ec4c28" stroke-width="6"/>
+      <path d="M-15 10Q-29 30-5 41M7 4q19 21-2 37" fill="none" stroke="#ffd173" stroke-width="1.5"/>
+    </g>
+  </defs>
+  <path fill="url(#h)" d="M0 0h480v260H0z"/><circle fill="#fff5c1" cx="253" cy="102" r="50"/>
+  <path fill="#fff8dc" d="m90 84 31-2q10-12 23-10 19-24 40-2 16-4 22 5l49 4-86 2-1 4zm135 26 60-4 29-6 94 2z"/>
+  <path fill="#b49980" d="M0 157q62-79 170-33l64 9 42-16 70 11 81-45 53 27v120H0z"/>
+  <path fill="#2f7770" d="M0 187V96q85-38 128 37 40-4 58 23 20-35 67-14 25-54 81-34l146-47v140z"/>
+  <use href="#shop" transform="translate(124 146) scale(.52)"/><use href="#shop" transform="translate(166 144) scale(.56)"/>
+  <use href="#shop" transform="translate(210 136) scale(.64)"/><use href="#shop" transform="translate(266 124) scale(.79)"/>
+  <use href="#shop" transform="translate(332 112) scale(.94)"/><use href="#shop" transform="translate(408 97) scale(1.12)"/>
+  <path fill="#763e36" d="M111 186h369v14H111z"/><path fill="url(#r)" d="M0 193h480v67H0z"/>
+  <path fill="#f8c556" opacity=".8" d="M153 195h36l-22 5 47 3-24 2 31 7-54-3 17-3-38-3 14-4zm81 0h68l-31 4 7 6-33-1 9-5zm73 0h90l-40 6 25 3-66 5 18-6zm89 1h84v32l-32-3 18-7-38-2 14-6-53-4 28-3z"/>
+  <path stroke="#ffefb3" stroke-width="2" stroke-linecap="round" d="M98 207h40m68-5h21m117-1h39m-36 14h15m10 19h71m-163 11h31m-89-12h51m86 16h29m14-28h51"/>
+  <path fill="#184557" d="M371 220q53-33 83-116h8q-29 74 18 85v47z"/>
+  <path fill="#114655" d="M480 40q-50 7-42 37-26-6-32 10-39-8-44 25l40-4q-7 22 35 15-8 27 43 34z"/>
+  <path fill="#2c8676" d="M480 68q-18-13-37 9-33-4-41 14-23-6-36 17l36-8 24-14 22 4z"/>
+  <path d="M109-8Q270 107 484-7" fill="none" stroke="#763833" stroke-width="2.6"/>
+  <use href="#lamp" transform="translate(181 28) scale(.36)"/><use href="#lamp" transform="translate(229 41) scale(.43)"/>
+  <use href="#lamp" transform="translate(282 49) scale(.57)"/><use href="#lamp" transform="translate(345 45) scale(.83)"/>
+  <use href="#lamp" transform="translate(418 26) scale(1.19)"/>
+  <path fill="#19404f" d="M204 211q72 21 159 0l-24 16H223zm88 19 47-2-9 4 17 2-60 3 17-4-83-3z"/>
+  <path d="M215 216q62 14 138 0" stroke="#ff9449" stroke-width="3" fill="none"/>
+  <path d="M317 214q-6-14 2-23l7-1 5 25z" fill="#ef573a"/><path d="m306 192 15-11 16 10z" fill="#ffe18e"/>
+  <path d="m333 198-42 31" stroke="#1f3842" stroke-width="3"/>
+</svg>

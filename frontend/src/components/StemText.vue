@@ -7,7 +7,7 @@ const parts = computed(() => (props.text ?? '').split('____'))
 </script>
 
 <template>
-  <p class="text-lg leading-relaxed font-medium">
+  <p class="text-xl leading-relaxed font-semibold">
     <template v-for="(p, i) in parts" :key="i">
       {{ p }}<span v-if="i < parts.length - 1" class="mx-1 inline-block min-w-16 border-b-2 border-accent align-baseline">&nbsp;</span>
     </template>

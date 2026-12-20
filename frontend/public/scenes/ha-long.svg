@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 300">
+  <title>Buồm đỏ trên vịnh Hạ Long</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#69b9b0"/><stop offset=".46" stop-color="#ffe4a6"/><stop offset=".65" stop-color="#ffb673"/></linearGradient>
+    <linearGradient id="sea" x2=".2" y2="1"><stop stop-color="#8dd4bd"/><stop offset=".45" stop-color="#32a6a2"/><stop offset="1" stop-color="#09505c"/></linearGradient>
+    <linearGradient id="sail" x2=".95" y2=".35"><stop stop-color="#ffab4e"/><stop offset=".46" stop-color="#f76a30"/><stop offset="1" stop-color="#c93d28"/></linearGradient>
+    <linearGradient id="ink"><stop stop-color="#093e40"/><stop offset=".95" stop-color="#093e40" stop-opacity="0"/></linearGradient>
+    <g id="cloud" fill="#fff2cd">
+      <path d="M0 8Q30 4 47 5Q56 -6 73 0Q92 -26 115 -1Q130 -5 139 5L202 8L115 10L126 13L42 12L64 9Z"/>
+      <path d="M151 14h62l-31 2zM31 18h65l-37 2z"/>
+    </g>
+    <g id="boat">
+      <path d="M-70 -22Q-34 -11 48 -18L76 -24L56 -3Q0 5 -55 -2Z" fill="#321e29"/>
+      <path d="M-70 -22Q-34 -11 48 -18L76 -24L67 -17Q-4 -5 -66 -17Z" fill="#c7542d"/>
+      <path d="M-66 -19Q0 -6 69 -20L63 -17Q0 -6 -66 -17Z" fill="#ffcf73"/>
+      <path d="M-42 -19V-30H30V-17Z" fill="#ffdc85"/>
+      <path d="M-49 -28L-39 -34H29L37 -28Z" fill="#6f342d"/>
+      <path d="M-35 -27v8m10 -8v9m10 -9v9m10 -9v10m10 -10v10m10 -10v10m10 -10v9" stroke="#473030" stroke-width="5"/>
+      <path d="M-41 -13L-12 -141L59 -17M-11 -139L-65 -21M-10 -121L42 -99L74 -23" fill="none" stroke="#83412b" stroke-width="1"/>
+      <path d="M-12 -32V-145M42 -18V-104" stroke="#482d2c" stroke-width="3"/>
+      <path d="M-11 -144L-44 -148L-33 -142L-40 -138L-11 -140Z" fill="#cf4224"/>
+      <path d="M-16 -136Q-68 -111 -68 -50L-16 -37Z" fill="url(#sail)"/>
+      <path d="M-8 -131Q24 -101 23 -55L-8 -39Z" fill="#a83628"/>
+      <path d="M-8 -130Q14 -107 13 -59L-8 -42Z" fill="#ed5930"/>
+      <path d="M39 -98L23 -85L29 -49L39 -42Z" fill="#ab3525"/>
+      <path d="M46 -96Q78 -79 73 -38L46 -29Z" fill="url(#sail)"/>
+      <g stroke="#ffcb6f" fill="none" stroke-width="1.7">
+        <path d="M-41 -118L-16 -124M-54 -102L-16 -110M-62 -86L-16 -94M-66 -72L-16 -76M-68 -60L-16 -57M-68 -50L-16 -38"/>
+        <path d="M-8 -111L4 -116M-8 -93L12 -101M-8 -74L19 -83M-8 -56L22 -65M46 -81L58 -85M46 -67L67 -74M46 -53L72 -60M46 -39L73 -46"/>
+      </g>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h780v300H0z"/>
+  <g transform="translate(415 104)" fill="#fff5c2">
+    <circle r="94" opacity=".16"/><circle r="76" opacity=".25"/><circle r="59"/>
+  </g>
+  <use href="#cloud" transform="translate(161 72) scale(1.1 .9)"/>
+  <use href="#cloud" transform="translate(484 47) scale(1.15 .86)"/>
+  <path fill="#fff0c9" d="M226 115l124 -7 68 4 -74 3zM429 81l61 -5 73 4z"/>
+  <path d="M0 186V92L185 126L211 113L235 134L269 90L291 108L302 139L337 150L355 130L374 142L399 160L448 154L462 112L481 95L495 108L507 149L539 134L566 146L599 93L623 109L733 44L780 63V186Z" fill="#82aaa0"/>
+  <path d="M0 188L175 64L221 82L267 154L297 156L320 135L337 140L349 169L389 176L477 175L501 140L523 133L539 98L552 93L564 125L588 160L611 168L665 126L780 129V191Z" fill="#478b88"/>
+  <path fill="url(#sea)" d="M0 179h780v121H0z"/>
+  <path fill="#ffe9a4" d="M330 180h180l-102 5 40 3 -59 3 81 4 -70 3 36 5 -54 5 64 2 -39 4 71 4 -122 6 63 5 -30 4 74 2 -40 4 41 6 -113 -4 44 -5 -31 -4 31 -3 -80 -3 59 -7 -22 -5 29 -4 -46 -5 55 -7 -39 -2 30 -5 -50 -1 53 -5z" opacity=".85"/>
+  <path fill="#28686a" d="M553 191l16 -17 7 -41 15 -16 5 -41 15 -22 7 2 10 -13 27 7 10 20 4 54 17 23 11 39z"/>
+  <path fill="#347e73" d="M553 191l16 -17 7 -41 15 -16 5 -41 15 -22 7 2 10 -13 27 7 -20 9 -11 40 4 37 -14 -13 -14 34 5 25z"/>
+  <path fill="#154f57" d="M615 192l12 -36 15 -19 6 -60 10 52 13 18 15 -10 17 -68 24 -15 24 26 29 12v110z"/>
+  <path fill="#0c434a" d="M780 221l-99 -4 -27 -20 47 -45 5 -25 13 -9 13 -87 18 -27 30 -4z"/>
+  <path fill="#1c635b" d="M780 9l-18 44 -7 58 -17 22 -1 33 -38 19 5 -45 15 -22 13 -87 18 -27 30 -4z"/>
+  <path fill="#11565a" d="M0 212V26L126 7L177 48L191 95L203 113L232 118L248 166L271 173L279 146L295 122L306 128L315 172L342 197Z"/>
+  <path fill="#388477" d="M151 28L177 48L191 95L203 113L232 118L248 166L271 173L279 146L295 122L306 128L315 172L342 197L268 191L232 165L223 138L184 143Z"/>
+  <path fill="#073e43" d="M0 239V68L133 121L169 91L188 114L196 176L218 165L237 174L250 205L280 215L145 262Z"/>
+  <g fill="#e5f7d7" opacity=".76">
+    <path d="M540 194h88l-62 2zM610 213h88l-53 3zM289 204h57l-28 2zM280 226h61l-33 3zM566 228h115l-74 3zM617 242h44l-32 2zM334 251h61l-41 2zM414 264h108l-82 3zM285 273h90l-40 3z"/>
+    <path d="M379 190h38l-21 2zM558 276h61l-47 2zM675 256h64l-29 3zM730 227h46l-19 2z"/>
+  </g>
+  <use href="#boat" transform="translate(337 213) scale(.29)"/>
+  <use href="#boat" transform="translate(509 243) scale(1.19)"/>
+  <path fill="#f98e48" opacity=".7" d="M461 250l107 -2 -26 6 18 4 -72 1 -24 4 38 4 -32 5 56 -2 -14 -6 53 -4 -55 -7z"/>
+  <path stroke="#fff3c3" stroke-linecap="round" fill="none" stroke-width="2" d="M403 248h153m12 -2h24m-107 10h40m12 6h25m-107 8h27"/>
+  <path fill="none" stroke="#234d4a" stroke-width="2.6" stroke-linecap="round" d="M340 43q13 0 17 10 3 -13 17 -15m-57 24q9 0 12 7 5 -10 14 -9m31 6q7 -2 11 5 2 -8 10 -9"/>
+  <path fill="url(#ink)" d="M0 0h356v300H0z"/>
+</svg>

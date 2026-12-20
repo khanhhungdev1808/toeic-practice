@@ -5,6 +5,9 @@ export interface User {
   name: string
   email: string
   role: 'user' | 'admin'
+  target_score: number | null
+  daily_minutes: number
+  exam_date: string | null
 }
 
 export interface Choice {
@@ -59,6 +62,7 @@ export interface Test {
   parts?: Record<string, number>
   best_score?: number | null
   attempts_count?: number
+  in_progress?: boolean
 }
 
 export interface Attempt {
@@ -96,9 +100,16 @@ export interface Word {
   band: number | null
   example: string | null
   status?: WordStatus
+  topic?: { slug: string; name: string }
 }
 
 export interface Stats {
+  activity_days: string[]
+  streak: number
+  today: { words_reviewed: number; attempts: number }
+  words_total: number
+  best_score: number | null
+  latest_score: number | null
   attempts: number
   questions_answered: number
   accuracy: number | null
@@ -112,4 +123,10 @@ export interface Stats {
 export interface Paginated<T> {
   data: T[]
   meta: { current_page: number; last_page: number; total: number; per_page: number }
+}
+
+/** Câu đã làm sai (Sổ tay) */
+export interface Mistake extends QuestionDetail {
+  test: string
+  answered_at: string
 }

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 520" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#3e939f"/><stop offset=".4" stop-color="#ffce98"/><stop offset=".72" stop-color="#f48e73"/>
+    </linearGradient>
+    <linearGradient id="river" x2="0" y2="1">
+      <stop stop-color="#f89a70"/><stop offset=".26" stop-color="#618f93"/><stop offset="1" stop-color="#12475c"/>
+    </linearGradient>
+    <pattern id="lights" width="17" height="22" patternUnits="userSpaceOnUse">
+      <path d="M2 0h4v5H2zM11 11h4v5h-4z" fill="#ffcd80"/>
+      <path d="M11 0h4v5h-4zM2 11h4v5H2z" fill="#92bfba"/>
+    </pattern>
+    <pattern id="glass" width="9" height="9" patternUnits="userSpaceOnUse">
+      <path d="M0 0H9" stroke="#ffe5b5" stroke-width="3"/>
+    </pattern>
+    <path id="cloud" d="M0 18h144c-17-4-32-3-42-5C93 1 75 0 62 8 48-6 26 2 23 14Z" fill="#fff4ca"/>
+    <g id="block">
+      <path d="M0 0h48v130H0z" fill="#225269"/>
+      <path d="M-5 4h47v107H-5z" fill="url(#lights)"/>
+      <path d="M48 0l14 7v123H48z" fill="#14394f"/>
+    </g>
+    <path id="palm" d="M-20 10C0-70 54-113 134-116 98-106 96-90 94-80l-2-10-17 27-1-18-10 28-3-16-19 40-4-13-17 32Z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h600v520H0z"/>
+  <circle cx="138" cy="196" r="79" fill="#ffe5a8" opacity=".4"/>
+  <circle cx="138" cy="196" r="62" fill="#fff4bd"/>
+  <g opacity=".82">
+    <use xlink:href="#cloud" x="-48" y="118"/><use xlink:href="#cloud" x="108" y="179"/>
+    <use xlink:href="#cloud" x="383" y="122"/><use xlink:href="#cloud" x="521" y="198"/>
+    <use xlink:href="#cloud" x="110" y="63" opacity=".5"/>
+  </g>
+  <path d="M71 93q10-2 16 6 5-10 15-10m-1 23q6-1 11 4 2-6 8-7m302 67q10-1 14 4 4-8 12-8" stroke="#24576a" stroke-width="3" stroke-linecap="round"/>
+  <path fill="#b97a73" d="M0 231h39v65h37v-28h49v37h21v-70h19v-22h27v64h54v-19h97v44h49v-63h21v-14h32v79h75v-39h30v-33h36v26h14v116H0Z"/>
+  <!-- Bitexco and its cantilevered helipad -->
+  <g transform="translate(54 132)">
+    <path d="M39 233H4C0 188-6 94 8 47Q15 20 51 0Q66 103 39 233Z" fill="#28576a"/>
+    <path d="M34 228H16C1 136 4 44 49 6Q44 121 34 228Z" fill="#639295"/>
+    <path d="M4 224Q-12 36 50 6Q64 132 36 224Z" fill="url(#glass)" opacity=".7"/>
+    <path d="M48 83l37-31-67 6z" fill="#1c475c"/>
+    <ellipse cx="51" cy="54" rx="36" ry="7" transform="rotate(-6 51 54)" fill="#ffcb8a"/>
+  </g>
+  <!-- Landmark 81 -->
+  <g transform="translate(470 54)">
+    <path d="M39 300V19m-7 102V56m14 88V65" stroke="#1d4358" stroke-width="4"/>
+    <path d="M0 313V139h14v-31h10V76h10V43h10v40h12v43h13v32h12v155Z" fill="#264f65"/>
+    <path d="M4 313V145h9v168h5V114h7v199h4V82h5v231h4V48h4v265h5V89h6v224h6V130h6v183h7V162h5v151Z" fill="url(#glass)"/>
+    <path d="M0 313V139h14v-31h10V76h10V43h9M56 83v43h13v32h11" stroke="#f9b078" stroke-width="3"/>
+  </g>
+  <path d="M0 290h51v49h46v-60h57v44h283v-47h37v27h38v-12h58v-30h30v123H0Z" fill="#477285"/>
+  <use xlink:href="#block" x="-27" y="262"/><use xlink:href="#block" x="64" y="320"/>
+  <use xlink:href="#block" x="132" y="305"/><use xlink:href="#block" x="398" y="310"/>
+  <use xlink:href="#block" x="458" y="335"/><use xlink:href="#block" x="555" y="278"/>
+  <path d="M0 367h600v30H0Z" fill="#183d50"/>
+  <path d="M0 378h600v142H0Z" fill="url(#river)"/>
+  <g stroke-linecap="round" stroke-width="4">
+    <path d="M0 384h167m-151 9h74m18 0h32m-98 7h26m358-16h180m-126 11h53m23 0h43m-90 10h52" stroke="#ffda91"/>
+    <path d="M6 423h71m26 5h36m-128 8h63m42 12h38m341-27h91m-54 13h43m-128 8h66m-63 16h34" stroke="#92c4bd"/>
+  </g>
+  <g fill="#0b3745">
+    <use xlink:href="#palm" transform="translate(-5 505) rotate(26)"/>
+    <use xlink:href="#palm" transform="translate(-8 511) rotate(-22)"/>
+    <use xlink:href="#palm" transform="translate(605 522) scale(-1 1) rotate(20)"/>
+    <use xlink:href="#palm" transform="translate(613 505) scale(-.9 1) rotate(-20)"/>
+  </g>
+</svg>

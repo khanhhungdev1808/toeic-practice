@@ -9,6 +9,7 @@ import GroupBlock from '@/components/GroupBlock.vue'
 import LoadingState from '@/components/LoadingState.vue'
 import StemText from '@/components/StemText.vue'
 import { useAsync } from '@/composables/useAsync'
+import { catLabel } from '@/lib/categories'
 
 const route = useRoute()
 const attempt = ref<Attempt | null>(null)
@@ -56,73 +57,70 @@ const byCategory = computed(() => {
 </script>
 
 <template>
-  <div class="container-page max-w-4xl py-10">
+  <div class="mx-auto max-w-5xl">
     <LoadingState :loading="loading" :error="error">
       <template v-if="attempt">
-        <p class="text-sm text-muted">Kết quả · {{ attempt.test?.title }}</p>
+        <RouterLink to="/de-thi" class="mb-4 inline-flex items-center gap-1.5 font-semibold text-fg2 hover:text-fg">← Đề thi</RouterLink>
 
-        <!-- Tổng quan điểm -->
-        <div class="mt-4 grid gap-4 md:grid-cols-3">
-          <div class="card p-6 md:col-span-1">
-            <p class="text-sm text-muted">Số câu đúng</p>
-            <p class="text-5xl font-extrabold text-brand-600">{{ attempt.correct_count }}<span class="text-2xl text-muted">/{{ attempt.total_questions }}</span></p>
-            <p class="mt-1 text-sm text-muted">{{ accuracy }}% · {{ minutes }} phút</p>
+        <!-- Điểm -->
+        <section class="relative overflow-hidden rounded-[2rem] bg-teal-deep text-white">
+          <img src="/scenes/khue-van.svg" alt="" class="absolute inset-y-0 right-0 hidden h-full w-1/2 object-cover [mask-image:linear-gradient(to_right,transparent,#000_45%)] md:block" />
+          <div class="relative p-8 sm:p-10">
+            <p class="text-sm font-extrabold tracking-[.14em] text-gold uppercase">Kết quả · {{ attempt.test?.title }}</p>
+            <p class="mt-3 text-7xl font-extrabold tracking-tight">{{ attempt.total_score ?? attempt.reading_score ?? attempt.listening_score ?? '—' }}<span class="text-3xl text-white/60">{{ attempt.total_score ? '/990' : '/495' }}</span></p>
+            <p class="mt-1 text-lg text-white/80">{{ attempt.total_score ? 'Tổng điểm ước tính' : attempt.reading_score !== null ? 'Reading ước tính (đề không có phần nghe)' : 'Listening ước tính' }} · {{ minutes }} phút</p>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <div class="rounded-2xl bg-white/10 px-5 py-3"><p class="text-sm text-white/70">Số câu đúng</p><p class="text-2xl font-extrabold">{{ attempt.correct_count }}/{{ attempt.total_questions }} <span class="text-base font-semibold text-white/70">{{ accuracy }}%</span></p></div>
+              <div v-if="attempt.listening_score !== null" class="rounded-2xl bg-white/10 px-5 py-3"><p class="text-sm text-white/70">Listening</p><p class="text-2xl font-extrabold">{{ attempt.listening_score }}</p></div>
+              <div v-if="attempt.reading_score !== null" class="rounded-2xl bg-white/10 px-5 py-3"><p class="text-sm text-white/70">Reading</p><p class="text-2xl font-extrabold">{{ attempt.reading_score }}</p></div>
+            </div>
           </div>
-          <div class="card p-6">
-            <p class="text-sm text-muted">Reading ước tính</p>
-            <p class="text-5xl font-extrabold">{{ attempt.reading_score ?? '—' }}</p>
-            <p class="mt-1 text-sm text-muted">thang 5–495</p>
-          </div>
-          <div class="card p-6">
-            <p class="text-sm text-muted">{{ attempt.total_score ? 'Tổng điểm' : 'Listening ước tính' }}</p>
-            <p class="text-5xl font-extrabold">{{ attempt.total_score ?? attempt.listening_score ?? '—' }}</p>
-            <p class="mt-1 text-sm text-muted">{{ attempt.total_score ? `Listening ${attempt.listening_score} + Reading ${attempt.reading_score}` : 'đề không có phần nghe' }}</p>
-          </div>
-        </div>
+        </section>
 
         <!-- Theo dạng câu -->
-        <div class="card mt-4 p-6">
-          <p class="mb-4 font-semibold">Theo dạng câu</p>
-          <div class="space-y-3">
+        <div class="panel mt-6 p-6 sm:p-7">
+          <p class="mb-4 text-xl font-bold">Theo dạng câu <span class="text-base font-normal text-fg2">(yếu nhất ở trên)</span></p>
+          <div class="grid gap-x-8 gap-y-3 md:grid-cols-2">
             <div v-for="c in byCategory" :key="c.name">
-              <div class="mb-1 flex justify-between text-sm"><span>{{ c.name }}</span><span class="text-muted">{{ c.correct }}/{{ c.total }}</span></div>
-              <div class="h-2 rounded-full bg-cream"><div class="h-2 rounded-full" :class="c.pct >= 70 ? 'bg-emerald-500' : c.pct >= 40 ? 'bg-accent' : 'bg-rose-400'" :style="{ width: `${c.pct}%` }" /></div>
+              <div class="mb-1 flex justify-between"><span>{{ catLabel(c.name) }}</span><span class="text-fg2">{{ c.correct }}/{{ c.total }}</span></div>
+              <div class="h-2 rounded-full bg-sunken"><div class="h-2 rounded-full" :class="c.pct >= 70 ? 'bg-emerald-500' : c.pct >= 40 ? 'bg-accent' : 'bg-rose-400'" :style="{ width: `${c.pct}%` }" /></div>
             </div>
           </div>
         </div>
 
-        <div class="mt-4 flex flex-wrap gap-3">
-          <RouterLink :to="`/thi/${attempt.test?.slug}`" class="btn-primary">Làm lại đề này</RouterLink>
-          <RouterLink to="/tien-do" class="btn-outline">Xem tiến độ</RouterLink>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <RouterLink :to="`/thi/${attempt.test?.slug}`" class="btn-teal">Làm lại đề này</RouterLink>
+          <RouterLink to="/hoc/so-tay" class="btn-ghost">Ôn câu sai trong Sổ tay</RouterLink>
+          <RouterLink to="/tien-do" class="btn-ghost">Xem tiến độ</RouterLink>
         </div>
 
         <!-- Xem lại từng câu -->
         <div class="mt-10 flex flex-wrap items-center justify-between gap-3">
-          <h2 class="text-xl font-bold">Xem lại bài làm</h2>
-          <div class="flex gap-1 rounded-xl bg-white p-1 text-sm">
+          <h2 class="text-2xl font-bold">Xem lại bài làm</h2>
+          <div class="flex gap-1 rounded-2xl border border-border bg-white p-1">
             <button v-for="f in [{ k: 'all', l: 'Tất cả' }, { k: 'wrong', l: 'Câu sai' }, { k: 'blank', l: 'Bỏ trống' }] as const" :key="f.k"
-              class="rounded-lg px-3 py-1.5" :class="filter === f.k ? 'bg-brand-600 text-white' : 'text-muted'" @click="filter = f.k">{{ f.l }}</button>
+              class="rounded-xl px-4 py-2 font-semibold" :class="filter === f.k ? 'bg-brand-50 text-brand-700' : 'text-fg2'" @click="filter = f.k">{{ f.l }}</button>
           </div>
         </div>
         <div class="mt-4 space-y-4">
           <template v-for="({ q, n }, k) in shown" :key="q.id">
           <GroupBlock v-if="q.group && shown[k - 1]?.q.group?.id !== q.group.id" :group="q.group" :range="groupRanges[q.group.id]" />
-          <div class="card space-y-4 p-6">
+          <div class="panel space-y-4 p-6">
             <div class="flex items-center gap-2">
               <span class="font-semibold">Câu {{ n }}</span>
-              <span class="chip">{{ q.category }}</span>
+              <span class="tag">{{ catLabel(q.category) }}</span>
               <span class="ml-auto text-sm font-semibold" :class="q.selected === q.answer ? 'text-emerald-600' : 'text-rose-600'">
                 {{ q.selected === q.answer ? 'Đúng' : q.selected ? `Sai (chọn ${q.selected})` : 'Bỏ trống' }}
               </span>
             </div>
-            <img v-if="q.image_url" :src="q.image_url" alt="" class="max-h-72 rounded-xl border border-line" />
+            <img v-if="q.image_url" :src="q.image_url" alt="" class="max-h-72 rounded-2xl border border-border" />
             <audio v-if="q.audio_url" :src="q.audio_url" controls class="w-full" />
             <StemText v-if="q.stem" :text="q.stem" />
             <ChoiceList :choices="q.choices" :selected="q.selected" :answer="q.answer" />
             <ExplanationBox :question="q" />
           </div>
           </template>
-          <p v-if="!shown.length" class="py-8 text-center text-muted">Không có câu nào.</p>
+          <p v-if="!shown.length" class="py-8 text-center text-fg2">Không có câu nào.</p>
         </div>
       </template>
     </LoadingState>

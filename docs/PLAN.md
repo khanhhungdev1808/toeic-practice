@@ -46,13 +46,18 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
 - Quyết định: nhập đề bằng lệnh artisan, không làm trang upload (dự án một người dùng, chạy local).
 - Đề lấy từ sách: để trong `database/private-data/` (đã .gitignore), chỉ dùng cá nhân.
 
+### ✅ Giai đoạn 9 – Giao diện ứng dụng kiểu sidebar (xong)
+- Bố cục mới: `components/shell/AppShell.vue` (sidebar thu gọn được, drawer trên điện thoại, tìm nhanh Ctrl/⌘K). Route chọn bố cục qua `meta.layout` (`landing` | `bare` | mặc định là app).
+- Các khu: Hôm nay (`/hom-nay`), Học (`/hoc/*`: từ vựng, flashcard, bắn từ, quiz, tra từ, bài học, ngữ pháp, mẹo thi, sổ tay), Luyện tập (`/luyen-tap`, `/luyen-tap/part/:n`), Đề thi (`/de-thi`), Tiến độ (`/tien-do`), Tài khoản (`/tai-khoan`).
+- API mới: `PUT /me` (mục tiêu điểm, phút/ngày, ngày thi), `/practice/part/{n}`, `/words`, `/words/random`, `/words/session`, `/me/mistakes`; `/me/stats` thêm streak, activity_days. Migration thêm cột mục tiêu vào `users`.
+- Icon: `lucide-vue-next`. Ảnh minh hoạ ở `frontend/public/scenes/`. Thư viện tiện ích ở `src/lib/` (places, daily, words, categories, stamps).
+- Trạng thái nhỏ phía trình duyệt (việc đã xong hôm nay, tem Part, kỷ lục, mẹo đã lưu) lưu trong localStorage.
+
 ### ⏭️ Việc tiếp theo (gợi ý, theo thứ tự)
 1. **Chạy dự án trên máy cá nhân** theo README. Ghi lại lỗi gặp phải.
 2. **Đọc hiểu code** theo `docs/ARCHITECTURE.md`. Tự thử: thêm 1 field, 1 API, 1 test.
 3. Bài tập tự làm (để học):
-   - [ ] Đổi mật khẩu, sửa tên (API `PUT /me` + trang hồ sơ)
-   - [ ] "Sổ tay câu sai": API trả các câu từng làm sai, trang ôn lại
-   - [ ] Luyện theo dạng câu: chọn dạng → làm 10 câu ngẫu nhiên
+   - [ ] Đổi mật khẩu (sửa tên và mục tiêu đã có ở `PUT /me`)
    - [ ] Bảng xếp hạng theo tuần
    - [ ] Lặp lại ngắt quãng (spaced repetition) cho flashcard
 4. Đề Full 200 câu: chuyển đề từ sách vào `database/private-data/<tên đề>/test.json` theo `docs/IMPORT_FORMAT.md`, chạy `toeic:import`. Hoặc nhờ Claude soạn đề Reading/Listening mới.

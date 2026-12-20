@@ -49,11 +49,17 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  /** Sửa hồ sơ / mục tiêu học (PUT /api/me) */
+  async function updateProfile(payload: Partial<Pick<User, 'name' | 'target_score' | 'daily_minutes' | 'exam_date'>>) {
+    const { data } = await api.put('/me', payload)
+    user.value = data.data
+  }
+
   function clear() {
     user.value = null
     token.value = null
     localStorage.removeItem(TOKEN_KEY)
   }
 
-  return { user, token, ready, isLoggedIn, isAdmin, login, register, fetchMe, logout }
+  return { user, token, ready, isLoggedIn, isAdmin, login, register, fetchMe, logout, updateProfile }
 })

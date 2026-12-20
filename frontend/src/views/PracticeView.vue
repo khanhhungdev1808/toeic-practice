@@ -7,6 +7,7 @@ import ExplanationBox from '@/components/ExplanationBox.vue'
 import LoadingState from '@/components/LoadingState.vue'
 import StemText from '@/components/StemText.vue'
 import { useAsync } from '@/composables/useAsync'
+import PracticeTabs from '@/components/PracticeTabs.vue'
 
 /** Làm thử 5 câu Part 5, chấm ngay từng câu, không cần đăng nhập */
 const questions = ref<Question[]>([])
@@ -34,16 +35,17 @@ async function choose(label: string) {
 </script>
 
 <template>
-  <div class="container-page max-w-3xl py-10">
+  <PracticeTabs />
+  <div class="mx-auto max-w-3xl">
     <LoadingState :loading="loading" :error="error">
       <!-- Kết quả -->
-      <div v-if="done && index >= questions.length" class="card p-8 text-center">
-        <p class="text-sm font-semibold text-muted uppercase">Hoàn thành</p>
+      <div v-if="done && index >= questions.length" class="panel p-8 text-center">
+        <p class="text-sm font-semibold text-fg2 uppercase">Hoàn thành</p>
         <p class="my-4 text-6xl font-extrabold text-brand-600">{{ score }}/{{ questions.length }}</p>
-        <p class="mb-6 text-muted">{{ score >= 4 ? 'Rất tốt! Thử một đề 30 câu có tính giờ nhé.' : 'Xem lại lời giải và luyện thêm dạng câu còn yếu.' }}</p>
+        <p class="mb-6 text-fg2">{{ score >= 4 ? 'Rất tốt! Thử một đề 30 câu có tính giờ nhé.' : 'Xem lại lời giải và luyện thêm dạng câu còn yếu.' }}</p>
         <div class="flex justify-center gap-3">
-          <button class="btn-outline" @click="run">Làm 5 câu khác</button>
-          <RouterLink to="/de-thi" class="btn-primary">Làm đề có tính giờ</RouterLink>
+          <button class="btn-ghost" @click="run">Làm 5 câu khác</button>
+          <RouterLink to="/de-thi" class="btn-teal">Làm đề có tính giờ</RouterLink>
         </div>
       </div>
 
@@ -57,14 +59,14 @@ async function choose(label: string) {
           </div>
         </div>
 
-        <div class="card space-y-5 p-6">
-          <div class="flex gap-2"><span class="chip">Part 5</span><span class="chip">{{ current.category }}</span><span v-if="current.level" class="chip">Mục tiêu {{ current.level }}+</span></div>
+        <div class="panel space-y-5 p-6">
+          <div class="flex gap-2"><span class="tag-teal">Part 5</span><span class="tag-teal">{{ current.category }}</span><span v-if="current.level" class="tag-teal">Mục tiêu {{ current.level }}+</span></div>
           <StemText :text="current.stem" />
           <ChoiceList :choices="current.choices" :selected="result?.selected" :answer="result?.detail.answer" @select="choose" />
           <template v-if="result">
             <p class="text-lg font-bold" :class="result.correct ? 'text-emerald-600' : 'text-rose-600'">{{ result.correct ? 'Chính xác!' : 'Chưa đúng' }}</p>
             <ExplanationBox :question="result.detail" />
-            <button class="btn-primary w-full" @click="index++">{{ index + 1 < questions.length ? 'Câu tiếp theo →' : 'Xem kết quả' }}</button>
+            <button class="btn-teal w-full" @click="index++">{{ index + 1 < questions.length ? 'Câu tiếp theo →' : 'Xem kết quả' }}</button>
           </template>
         </div>
       </div>

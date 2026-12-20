@@ -14,6 +14,18 @@
   --color-brand-600: #0f766e;
   --color-brand-700: #115e59;
   --color-accent: #f59e0b;
+  /* Bảng màu trong app (sau đăng nhập), lấy theo biến CSS của trang mẫu */
+  --color-app: #f4f7f6;        /* nền */
+  --color-sunken: #eaf0ee;     /* nền chìm: ô nhập, thanh tab */
+  --color-hover: #edf3f0;
+  --color-border: #dce6e1;
+  --color-fg: #172b2a;         /* chữ chính */
+  --color-fg2: #526562;        /* chữ phụ */
+  --color-teal-deep: #174d43;  /* nền tối của banner */
+  --color-paper: #fcf9f2;      /* nền giấy của bưu thiếp */
+  --color-gold: #fcd88a;
+  --shadow-soft: 0 6px 20px -8px #172b2a1f;
+  --shadow-lift: 0 14px 36px -14px #172b2a2e;
   --color-accent-dark: #c2410c;
 }
 
@@ -36,3 +48,32 @@ body {
 }
 @utility label { @apply mb-1 block text-sm font-medium text-muted; }
 @utility chip { @apply inline-flex items-center rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700; }
+
+/* ---------- Các khối dùng trong app (sidebar layout) ---------- */
+@utility panel { @apply rounded-3xl border border-border bg-white; }
+@utility btn-teal {
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-brand-600 px-6 py-3 font-bold text-white transition hover:bg-brand-700 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-ghost {
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl border border-border bg-white px-5 py-3 font-semibold text-fg transition hover:border-brand-500 hover:text-brand-700 disabled:opacity-50;
+}
+@utility btn-pill {
+  @apply inline-flex items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-sm font-semibold text-brand-700 transition hover:border-brand-500;
+}
+@utility field {
+  @apply w-full rounded-2xl border border-border bg-white px-4 py-3 outline-none transition placeholder:text-fg2/70 focus:border-brand-500 focus:ring-4 focus:ring-brand-100;
+}
+@utility eyebrow { @apply text-xs font-extrabold tracking-[.14em] text-brand-700 uppercase; }
+@utility tag { @apply inline-flex items-center rounded-full bg-sunken px-2.5 py-0.5 text-xs font-semibold text-fg2; }
+@utility tag-teal { @apply inline-flex items-center rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-bold text-brand-700; }
+
+/* Viền "thư máy bay": sọc đỏ - xanh như phong bì bưu thiếp */
+@utility airmail {
+  background-image: repeating-linear-gradient(90deg, #dc4c3e 0 22px, transparent 22px 34px, #0f766e 34px 56px, transparent 56px 68px);
+}
+/* Ảnh nhỏ kiểu con tem: viền răng cưa trắng */
+@utility stamp {
+  @apply rounded-md bg-white p-1 shadow-[0_2px_8px_#172b2a26];
+  outline: 2px dashed #d8d2c4;
+  outline-offset: -3px;
+}

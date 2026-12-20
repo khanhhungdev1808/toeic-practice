@@ -27,25 +27,25 @@ async function remove(q: QuestionDetail) {
 </script>
 
 <template>
-  <div class="container-page py-10">
-    <h1 class="mb-4 text-3xl font-extrabold">Quản trị</h1>
+  <div class="">
+    <h1 class="mb-4 text-4xl font-extrabold tracking-tight">Quản trị</h1>
     <AdminNav />
     <div class="mb-4 flex flex-wrap gap-3">
-      <input v-model="search" class="input max-w-xs" placeholder="Tìm nội dung hoặc mã câu…" @keyup.enter="page = 1; run()" />
-      <select v-model="part" class="input max-w-40">
+      <input v-model="search" class="field max-w-xs" placeholder="Tìm nội dung hoặc mã câu…" @keyup.enter="page = 1; run()" />
+      <select v-model="part" class="field max-w-40">
         <option value="">Mọi Part</option>
         <option v-for="p in 7" :key="p" :value="p">Part {{ p }}</option>
       </select>
-      <RouterLink to="/admin/cau-hoi/new" class="btn-primary ml-auto">+ Thêm câu hỏi</RouterLink>
+      <RouterLink to="/admin/cau-hoi/new" class="btn-teal ml-auto">+ Thêm câu hỏi</RouterLink>
     </div>
 
     <LoadingState :loading="loading && !result" :error="error">
-      <div v-if="result" class="card overflow-x-auto">
+      <div v-if="result" class="panel overflow-x-auto">
         <table class="w-full text-left text-sm">
-          <thead class="border-b border-line bg-cream text-muted"><tr><th class="px-4 py-3">Mã</th><th class="px-4 py-3">Part</th><th class="px-4 py-3">Câu hỏi</th><th class="px-4 py-3">Đáp án</th><th class="px-4 py-3" /></tr></thead>
+          <thead class="border-b border-border bg-app text-fg2"><tr><th class="px-4 py-3">Mã</th><th class="px-4 py-3">Part</th><th class="px-4 py-3">Câu hỏi</th><th class="px-4 py-3">Đáp án</th><th class="px-4 py-3" /></tr></thead>
           <tbody class="divide-y divide-line">
             <tr v-for="q in result.data" :key="q.id">
-              <td class="px-4 py-3 text-muted">{{ q.code ?? q.id }}</td>
+              <td class="px-4 py-3 text-fg2">{{ q.code ?? q.id }}</td>
               <td class="px-4 py-3">{{ q.part }}</td>
               <td class="max-w-md truncate px-4 py-3">{{ q.stem }}</td>
               <td class="px-4 py-3 font-semibold">{{ q.answer }}</td>
@@ -56,12 +56,12 @@ async function remove(q: QuestionDetail) {
             </tr>
           </tbody>
         </table>
-        <div class="flex items-center justify-between border-t border-line px-4 py-3 text-sm">
-          <span class="text-muted">{{ result.meta.total }} câu</span>
+        <div class="flex items-center justify-between border-t border-border px-4 py-3 text-sm">
+          <span class="text-fg2">{{ result.meta.total }} câu</span>
           <div class="flex gap-2">
-            <button class="btn-outline !py-1" :disabled="page === 1" @click="page--">←</button>
+            <button class="btn-ghost !py-1" :disabled="page === 1" @click="page--">←</button>
             <span class="px-2 py-1">{{ page }}/{{ result.meta.last_page }}</span>
-            <button class="btn-outline !py-1" :disabled="page === result.meta.last_page" @click="page++">→</button>
+            <button class="btn-ghost !py-1" :disabled="page === result.meta.last_page" @click="page++">→</button>
           </div>
         </div>
       </div>

@@ -4,6 +4,11 @@ import { api } from '@/api/client'
 import type { Topic } from '@/api/types'
 import LoadingState from '@/components/LoadingState.vue'
 import { useAsync } from '@/composables/useAsync'
+import { PARTS } from '@/lib/places'
+import LearnTabs from './learn/LearnTabs.vue'
+import VocabModes from './learn/VocabModes.vue'
+
+const img = (i: number) => PARTS[i % PARTS.length]!.img
 
 const topics = ref<Topic[]>([])
 const { loading, error, run } = useAsync(async () => {
@@ -13,23 +18,27 @@ onMounted(run)
 </script>
 
 <template>
-  <div class="container-page py-10">
-    <h1 class="text-3xl font-extrabold">Từ vựng TOEIC theo chủ đề</h1>
-    <p class="mt-2 text-muted">Có phiên âm IPA, nghĩa tiếng Việt và câu ví dụ. Đăng nhập để lưu từ đã thuộc.</p>
-    <LoadingState :loading="loading" :error="error">
-      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <RouterLink v-for="t in topics" :key="t.id" :to="`/tu-vung/${t.slug}`" class="card p-5 transition hover:border-brand-500">
-          <p class="font-bold">{{ t.name }}</p>
-          <p class="text-sm text-muted">{{ t.name_en }}</p>
-          <div class="mt-4 flex items-center justify-between text-sm">
-            <span class="chip">{{ t.words_count }} từ</span>
-            <span v-if="t.known_count !== undefined" class="text-muted">Đã thuộc {{ t.known_count }}</span>
-          </div>
-          <div v-if="t.known_count !== undefined" class="mt-2 h-1.5 rounded-full bg-cream">
-            <div class="h-1.5 rounded-full bg-emerald-500" :style="{ width: `${(100 * t.known_count) / (t.words_count || 1)}%` }" />
-          </div>
-        </RouterLink>
-      </div>
-    </LoadingState>
+  <LearnTabs />
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-4xl font-extrabold tracking-tight md:text-5xl">Chủ đề từ vựng</h1>
+      <p class="mt-2 text-lg text-fg2">Có phiên âm IPA, nghĩa tiếng Việt và câu ví dụ.</p>
+    </div>
+    <VocabModes />
   </div>
+  <LoadingState :loading="loading" :error="error">
+    <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      <RouterLink v-for="(t, i) in topics" :key="t.id" :to="`/tu-vung/${t.slug}`" class="group flex items-center gap-4 rounded-3xl border border-border bg-white p-3 pr-5 transition hover:border-brand-500 hover:shadow-[var(--shadow-soft)]">
+        <div class="stamp h-20 w-24 shrink-0 -rotate-2 transition group-hover:rotate-0"><img :src="img(i)" alt="" class="size-full rounded-sm object-cover" /></div>
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-lg font-bold group-hover:text-brand-700">{{ t.name }}</p>
+          <p class="truncate text-sm text-fg2">{{ t.name_en }} · {{ t.words_count }} từ</p>
+          <div v-if="t.known_count !== undefined" class="mt-2 flex items-center gap-2">
+            <div class="h-1.5 flex-1 rounded-full bg-sunken"><div class="h-1.5 rounded-full bg-brand-600" :style="{ width: `${(100 * t.known_count) / (t.words_count || 1)}%` }" /></div>
+            <span class="text-xs text-fg2">{{ t.known_count }}/{{ t.words_count }}</span>
+          </div>
+        </div>
+      </RouterLink>
+    </div>
+  </LoadingState>
 </template>

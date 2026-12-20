@@ -47,32 +47,32 @@ async function remove(t: Test) {
 </script>
 
 <template>
-  <div class="container-page py-10">
-    <h1 class="mb-4 text-3xl font-extrabold">Quản trị</h1>
+  <div class="">
+    <h1 class="mb-4 text-4xl font-extrabold tracking-tight">Quản trị</h1>
     <AdminNav />
-    <div class="mb-4 flex justify-end"><button class="btn-primary" @click="edit()">+ Thêm đề</button></div>
+    <div class="mb-4 flex justify-end"><button class="btn-teal" @click="edit()">+ Thêm đề</button></div>
 
-    <form v-if="editing" class="card mb-6 space-y-4 p-6" @submit.prevent="save">
+    <form v-if="editing" class="panel mb-6 space-y-4 p-6" @submit.prevent="save">
       <p class="font-semibold">{{ editing === 'new' ? 'Đề mới' : 'Sửa đề' }}</p>
       <p v-if="error" class="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{{ error }}</p>
       <div class="grid gap-4 sm:grid-cols-3">
-        <div><label class="label">Slug (đường dẫn)</label><input v-model="form.slug" class="input" required /></div>
-        <div class="sm:col-span-2"><label class="label">Tiêu đề</label><input v-model="form.title" class="input" required /></div>
+        <div><label class="label">Slug (đường dẫn)</label><input v-model="form.slug" class="field" required /></div>
+        <div class="sm:col-span-2"><label class="label">Tiêu đề</label><input v-model="form.title" class="field" required /></div>
       </div>
-      <div><label class="label">Mô tả</label><textarea v-model="form.description" class="input" rows="2" /></div>
+      <div><label class="label">Mô tả</label><textarea v-model="form.description" class="field" rows="2" /></div>
       <div class="grid gap-4 sm:grid-cols-3">
-        <div><label class="label">Thời gian (phút)</label><input v-model.number="form.duration_minutes" class="input" type="number" min="1" /></div>
+        <div><label class="label">Thời gian (phút)</label><input v-model.number="form.duration_minutes" class="field" type="number" min="1" /></div>
         <label class="flex items-center gap-2 pt-6"><input v-model="form.is_published" type="checkbox" /> Công khai</label>
       </div>
-      <div><label class="label">ID câu hỏi theo thứ tự (cách nhau bởi dấu phẩy)</label><textarea v-model="form.question_ids" class="input font-mono text-sm" rows="3" /></div>
-      <div class="flex justify-end gap-3"><button type="button" class="btn-outline" @click="editing = null">Hủy</button><button class="btn-primary">Lưu</button></div>
+      <div><label class="label">ID câu hỏi theo thứ tự (cách nhau bởi dấu phẩy)</label><textarea v-model="form.question_ids" class="field font-mono text-sm" rows="3" /></div>
+      <div class="flex justify-end gap-3"><button type="button" class="btn-ghost" @click="editing = null">Hủy</button><button class="btn-teal">Lưu</button></div>
     </form>
 
-    <div class="card divide-y divide-line">
+    <div class="panel divide-y divide-line">
       <div v-for="t in tests" :key="t.id" class="flex items-center gap-4 px-5 py-3">
         <div class="flex-1">
-          <p class="font-semibold">{{ t.title }} <span v-if="!t.is_published" class="chip !bg-amber-100 !text-amber-700">Ẩn</span></p>
-          <p class="text-sm text-muted">/{{ t.slug }} · {{ t.questions_count }} câu · {{ t.duration_minutes }} phút</p>
+          <p class="font-semibold">{{ t.title }} <span v-if="!t.is_published" class="tag-teal !bg-amber-100 !text-amber-700">Ẩn</span></p>
+          <p class="text-sm text-fg2">/{{ t.slug }} · {{ t.questions_count }} câu · {{ t.duration_minutes }} phút</p>
         </div>
         <button class="font-semibold text-brand-700" @click="edit(t)">Sửa</button>
         <button class="text-rose-600" @click="remove(t)">Xóa</button>

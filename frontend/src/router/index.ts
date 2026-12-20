@@ -7,29 +7,57 @@ declare module 'vue-router' {
     guest?: boolean // chỉ dành cho người chưa đăng nhập
     admin?: boolean // cần quyền admin
     title?: string
+    /** landing: trang giới thiệu có header/footer · bare: trang trống (đăng nhập, phòng thi) · mặc định: khung sidebar */
+    layout?: 'landing' | 'bare'
   }
 }
 
+// Tải lười từng trang (mỗi trang một file JS riêng). import.meta.glob để Vite biết trước danh sách file.
+const pages = import.meta.glob('../views/**/*.vue')
+const v = (name: string) => pages[`../views/${name}.vue`]!
+
 const router = createRouter({
   history: createWebHistory(),
-  scrollBehavior: () => ({ top: 0 }),
+  scrollBehavior: (to, from) => (to.path === from.path ? undefined : { top: 0 }),
   routes: [
-    { path: '/', name: 'home', component: () => import('@/views/HomeView.vue') },
-    { path: '/login', name: 'login', component: () => import('@/views/LoginView.vue'), meta: { guest: true, title: 'Đăng nhập' } },
-    { path: '/register', name: 'register', component: () => import('@/views/RegisterView.vue'), meta: { guest: true, title: 'Đăng ký' } },
-    { path: '/try', name: 'try', component: () => import('@/views/PracticeView.vue'), meta: { title: 'Làm thử 5 câu' } },
-    { path: '/de-thi', name: 'tests', component: () => import('@/views/TestsView.vue'), meta: { title: 'Đề thi thử' } },
-    { path: '/de-thi/:slug', name: 'test-detail', component: () => import('@/views/TestDetailView.vue') },
-    { path: '/thi/:slug', name: 'exam', component: () => import('@/views/ExamView.vue'), meta: { auth: true, title: 'Phòng thi' } },
-    { path: '/ket-qua/:id', name: 'result', component: () => import('@/views/ResultView.vue'), meta: { auth: true, title: 'Kết quả' } },
-    { path: '/ngan-hang', name: 'bank', component: () => import('@/views/QuestionBankView.vue'), meta: { title: 'Ngân hàng Part 5' } },
-    { path: '/tu-vung', name: 'topics', component: () => import('@/views/TopicsView.vue'), meta: { title: 'Từ vựng' } },
-    { path: '/tu-vung/:slug', name: 'topic', component: () => import('@/views/TopicView.vue') },
-    { path: '/tien-do', name: 'dashboard', component: () => import('@/views/DashboardView.vue'), meta: { auth: true, title: 'Tiến độ' } },
-    { path: '/admin', name: 'admin', component: () => import('@/views/admin/AdminQuestionsView.vue'), meta: { auth: true, admin: true, title: 'Quản trị câu hỏi' } },
-    { path: '/admin/cau-hoi/:id', name: 'admin-question', component: () => import('@/views/admin/AdminQuestionForm.vue'), meta: { auth: true, admin: true, title: 'Sửa câu hỏi' } },
-    { path: '/admin/de-thi', name: 'admin-tests', component: () => import('@/views/admin/AdminTestsView.vue'), meta: { auth: true, admin: true, title: 'Quản trị đề thi' } },
-    { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/views/NotFoundView.vue') },
+    { path: '/', name: 'home', component: v('HomeView'), meta: { layout: 'landing' } },
+    { path: '/login', name: 'login', component: v('LoginView'), meta: { guest: true, layout: 'bare', title: 'Đăng nhập' } },
+    { path: '/register', name: 'register', component: v('RegisterView'), meta: { guest: true, layout: 'bare', title: 'Đăng ký' } },
+
+    { path: '/hom-nay', name: 'today', component: v('TodayView'), meta: { title: 'Hôm nay' } },
+
+    // --- Học ---
+    { path: '/hoc', name: 'learn', component: v('learn/VocabTodayView'), meta: { title: 'Từ vựng hôm nay' } },
+    { path: '/hoc/flashcard', name: 'flashcard', component: v('learn/FlashcardView'), meta: { title: 'Flashcard' } },
+    { path: '/hoc/ban-tu', name: 'shooter', component: v('learn/WordShooterView'), meta: { title: 'Bắn từ vựng' } },
+    { path: '/hoc/quiz', name: 'vocab-quiz', component: v('learn/VocabQuizView'), meta: { title: 'Quiz từ vựng' } },
+    { path: '/hoc/tra-tu', name: 'library', component: v('learn/WordLibraryView'), meta: { title: 'Thư viện từ vựng' } },
+    { path: '/hoc/bai-hoc', name: 'lessons', component: v('learn/LessonsView'), meta: { title: 'Bài học theo Part' } },
+    { path: '/hoc/ngu-phap', name: 'grammar', component: v('learn/GrammarView'), meta: { title: 'Ngữ pháp' } },
+    { path: '/hoc/meo-thi', name: 'tips', component: v('learn/TipsView'), meta: { title: 'Mẹo thi' } },
+    { path: '/hoc/so-tay', name: 'notebook', component: v('learn/NotebookView'), meta: { title: 'Sổ tay' } },
+    { path: '/tu-vung', name: 'topics', component: v('TopicsView'), meta: { title: 'Chủ đề từ vựng' } },
+    { path: '/tu-vung/:slug', name: 'topic', component: v('TopicView') },
+
+    // --- Luyện tập ---
+    { path: '/luyen-tap', name: 'practice', component: v('PracticeHubView'), meta: { title: 'Luyện tập' } },
+    { path: '/luyen-tap/part/:part(\\d)', name: 'part-practice', component: v('PartPracticeView'), meta: { title: 'Luyện theo Part' } },
+    { path: '/try', name: 'try', component: v('PracticeView'), meta: { title: 'Làm thử 5 câu' } },
+    { path: '/ngan-hang', name: 'bank', component: v('QuestionBankView'), meta: { title: 'Ngân hàng Part 5' } },
+
+    // --- Đề thi ---
+    { path: '/de-thi', name: 'tests', component: v('TestsView'), meta: { title: 'Đề thi' } },
+    { path: '/de-thi/:slug', name: 'test-detail', component: v('TestDetailView') },
+    { path: '/thi/:slug', name: 'exam', component: v('ExamView'), meta: { auth: true, layout: 'bare', title: 'Phòng thi' } },
+    { path: '/ket-qua/:id', name: 'result', component: v('ResultView'), meta: { auth: true, title: 'Kết quả' } },
+
+    { path: '/tien-do', name: 'dashboard', component: v('DashboardView'), meta: { auth: true, title: 'Tiến độ' } },
+    { path: '/tai-khoan', name: 'account', component: v('AccountView'), meta: { auth: true, title: 'Tài khoản' } },
+
+    { path: '/admin', name: 'admin', component: v('admin/AdminQuestionsView'), meta: { auth: true, admin: true, title: 'Quản trị câu hỏi' } },
+    { path: '/admin/cau-hoi/:id', name: 'admin-question', component: v('admin/AdminQuestionForm'), meta: { auth: true, admin: true, title: 'Sửa câu hỏi' } },
+    { path: '/admin/de-thi', name: 'admin-tests', component: v('admin/AdminTestsView'), meta: { auth: true, admin: true, title: 'Quản trị đề thi' } },
+    { path: '/:pathMatch(.*)*', name: 'not-found', component: v('NotFoundView') },
   ],
 })
 
@@ -39,8 +67,10 @@ router.beforeEach(async (to) => {
   if (!auth.ready) await auth.fetchMe()
 
   if (to.meta.auth && !auth.isLoggedIn) return { name: 'login', query: { redirect: to.fullPath } }
-  if (to.meta.guest && auth.isLoggedIn) return { name: 'home' }
-  if (to.meta.admin && !auth.isAdmin) return { name: 'home' }
+  if (to.meta.guest && auth.isLoggedIn) return { name: 'today' }
+  if (to.meta.admin && !auth.isAdmin) return { name: 'today' }
+  // đã đăng nhập thì trang chủ là trang "Hôm nay"
+  if (to.name === 'home' && auth.isLoggedIn) return { name: 'today' }
 })
 
 router.afterEach((to) => {

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 295" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#9adeda"/><stop offset=".42" stop-color="#fff0c0"/><stop offset=".68" stop-color="#ffcb83"/>
+    </linearGradient>
+    <linearGradient id="ridge" x2="0" y2="1">
+      <stop stop-color="#4c9d96"/><stop offset="1" stop-color="#b2dbbc"/>
+    </linearGradient>
+    <linearGradient id="pines" x2="0" y2="1">
+      <stop stop-color="#116665"/><stop offset="1" stop-color="#063c43"/>
+    </linearGradient>
+    <path id="tree" d="m0 0-6 16 3-1-6 12 4-1-7 13 10-2v8h4v-8l10 2-7-13 4 1-6-12 3 1Z"/>
+    <path id="bird" d="M0 0q7-1 11 5 3-7 10-8-8 4-10 11Q8 3 0 0Z"/>
+    <g id="car">
+      <path d="M0 0v5h-4v5" stroke="#223f4a" stroke-width="2"/>
+      <path d="M-8 1 8-1" stroke="#223f4a" stroke-width="3" stroke-linecap="round"/>
+      <path d="M-9 9H9Q14 10 14 22T9 33H-9Q-14 32-14 22T-9 9Z" fill="#dc5136"/>
+      <rect x="-10" y="8" width="20" height="3" rx="1.5" fill="#263f47"/>
+      <path d="M-12 15h24l1 9h-26Z" fill="#314851"/>
+      <path d="M-10 16h5v6h-6Zm7 0h6v6h-6Zm8 0h5l1 6H5Z" fill="#bde4de"/>
+      <path d="M-12 27h24" stroke="#ffca64" stroke-width="2"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h720v295H0z"/>
+  <g fill="#fff8d3">
+    <circle cx="360" cy="103" r="147" opacity=".17"/>
+    <circle cx="360" cy="103" r="119" opacity=".25"/>
+    <circle cx="360" cy="103" r="96" opacity=".53"/>
+    <circle cx="360" cy="103" r="78"/>
+  </g>
+  <g fill="#fffcef" opacity=".84">
+    <path d="M0 48h42q12-20 39-13 19-28 51-5 23-6 38 9h43l-40 5H94L72 48H0ZM0 68h49l25 3h133l-38 5H0Z"/>
+    <path d="M720 17h-40q-17-6-26 5h-66l43 4h89ZM720 76H493l20-4h48q8-14 29-12 27-32 57-6 22-7 35 16h38Z"/>
+    <path d="M142 93h140l33-5h-93l-16-4h-36Zm285-44h78l16-4h-65Z"/>
+  </g>
+  <g fill="#37616a">
+    <use href="#bird" transform="translate(472 40) rotate(-10) scale(.8)"/>
+    <use href="#bird" transform="translate(498 27) rotate(5) scale(1.12)"/>
+    <use href="#bird" transform="translate(535 34) rotate(12) scale(.63)"/>
+  </g>
+  <path fill="#a7cfc0" d="m0 123 70-18 40 17 85-46 62 40 33-12 56 28 44-23 28 5 70-40 93 48 65-39 74 21v191H0Z"/>
+  <path fill="#78b2aa" d="m0 130 82-13 81-8 32-33-14 32 55 37 68 2 113-11 53-34 18-28 6 29 24 15 12 21 111-7 79-26v189H0Z"/>
+  <path fill="url(#ridge)" d="m0 70 33 19 19-3 94 59 42-8 35 11 62-22 104 42 68-29 54 9 37-29 67-9 63-44 42-5v234H0Z"/>
+  <path fill="#357f80" d="m0 70 33 19-15 2 49 52 51 23 37 33L0 192Zm720-9-42 5-19 26-27 8-21 53 109-27Z"/>
+  <path fill="#e7ecce" opacity=".62" d="M0 148h98l70 9h120l-94 9H0Zm720-21H571l-70 7 100 1 32 9h87Z"/>
+  <path fill="#267e71" d="m0 99 35 29 48 12 35 30 117 30 146-19 111-3 110-18 37-25 21 3 60-42v199H0Z"/>
+  <path d="M-10 15q105 18 244 75M730 4Q623 34 535 100" stroke="#34555b" stroke-width="1.6"/>
+  <use href="#car" transform="translate(61 30) rotate(1) scale(1.1)"/>
+  <use href="#car" transform="translate(192 73) scale(.56)"/>
+  <use href="#car" transform="translate(662 28) scale(.84)"/>
+  <g fill="url(#pines)">
+    <path d="m0 142 86 40 75 53 225-8 212-36 122-48v152H0Z"/>
+    <use href="#tree" transform="translate(3 79) scale(2.1)"/>
+    <use href="#tree" transform="translate(34 126) scale(1.4)"/>
+    <use href="#tree" transform="translate(63 145) scale(.9)"/>
+    <use href="#tree" transform="translate(688 125) scale(1.3)"/>
+    <use href="#tree" transform="translate(708 90) scale(2)"/>
+    <use href="#tree" transform="translate(659 144) scale(.85)"/>
+  </g>
+</svg>

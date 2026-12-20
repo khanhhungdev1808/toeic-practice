@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260">
+  <title>Cáp treo trên những thửa ruộng bậc thang Sa Pa</title>
+  <defs>
+    <linearGradient id="sky" x2=".1" y2="1"><stop stop-color="#9bb6e6"/><stop offset=".65" stop-color="#ffdbac"/></linearGradient>
+    <g id="lift">
+      <path fill="none" stroke="#183a54" stroke-width="4" d="M0 0v14h-6v9M-9 2 9-2"/>
+      <rect x="-31" y="20" width="51" height="40" rx="13" fill="#b83b37"/>
+      <path d="M-28 40q-3-18 12-18H6q9 18 1 35h-26q-9 0-9-17z" fill="#ff6630"/>
+      <path fill="#17384d" d="M-26 48q-4-21 4-21H2q5 0 5 21zm37-21q8 3 6 20l-6 1z"/>
+      <path fill="#91d2dc" d="M-22 30h12l-14 14zm15 0h7l-14 14h-7z"/>
+      <path d="M-27 50H6" stroke="#ffcc69" stroke-width="2"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h480v260H0z"/><circle cx="272" cy="77" r="51" fill="#ffecad"/>
+  <path fill="#fff7df" d="m51 88 51-8q16-21 42-9 13-22 43-8 21-5 33 7l48 2-27 6h-47l-20 6zm211 5 38-7h36q17-31 48-9l86 8-87 8z"/>
+  <path fill="#849bb4" d="m0 130 109-64 80 53 50-31 20 13 22-7 53 35 21-24 61-38 30 11 34-8v190H0z"/>
+  <path fill="#507c95" d="m0 139 133-34 54 20 45 35 42-26 26 4 111-59 24 9 45-29v201H0z"/>
+  <path fill="#255971" d="m236 183 98-36 36 3 85-53 25-2v165H0V121l76-19z"/>
+  <path fill="#81ae61" d="M480 128q-59-11-116 37-44 28-141 28-75 0-176 67h433z"/>
+  <path d="M480 141q-44-21-120 33t-206 86m326-108q-59-10-108 28t-153 80m261-93q-43-12-86 12t-49 81m135-74q-39-13-78 16t72 53m6-43q-80-27-50 4l50 17" fill="none" stroke="#f4cd60" stroke-width="10"/>
+  <path fill="#25806f" d="M0 150q188-13 274 61 25 21 129 49H0z"/>
+  <path d="M57 163q96-8 212 53 71 38 100 41m-325-79q121 1 234 82m-222-60q98 2 166 60m-178-31q83-7 129 30" stroke="#aece61" stroke-width="9" fill="none"/>
+  <path fill="#153f58" d="m0 250 135-20 47 19 63 11H0zm299 10 88-22 29 3 64-21v40z"/>
+  <path fill="none" stroke="#24405d" stroke-width="2" d="M0 95Q307 57 480-6M0 100Q307 62 480-1"/>
+  <use href="#lift" transform="translate(197 66) scale(.5)"/><use href="#lift" transform="translate(380 26) scale(1.24)"/>
+  <path fill="#fae39b" d="M198 181h28v13h-28zm29-5h15v12h-15zm-45 15h22v11h-22z"/>
+  <path fill="#b7573c" d="m191 182 20-14 21 14zm32-6 11-9 13 9zm-45 16 15-10 15 10z"/>
+</svg>

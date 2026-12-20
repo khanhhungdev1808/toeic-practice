@@ -61,38 +61,38 @@ async function save() {
 </script>
 
 <template>
-  <div class="container-page max-w-3xl py-10">
-    <h1 class="mb-4 text-3xl font-extrabold">{{ isNew ? 'Thêm câu hỏi' : 'Sửa câu hỏi' }}</h1>
+  <div class="mx-auto max-w-3xl">
+    <h1 class="mb-4 text-4xl font-extrabold tracking-tight">{{ isNew ? 'Thêm câu hỏi' : 'Sửa câu hỏi' }}</h1>
     <AdminNav />
-    <form class="card space-y-4 p-6" @submit.prevent="save">
+    <form class="panel space-y-4 p-6" @submit.prevent="save">
       <p v-if="error" class="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{{ error }}</p>
       <div class="grid gap-4 sm:grid-cols-4">
-        <div><label class="label">Mã</label><input v-model="form.code" class="input" /></div>
-        <div><label class="label">Part</label><select v-model.number="form.part" class="input"><option v-for="p in 7" :key="p" :value="p">{{ p }}</option></select></div>
-        <div><label class="label">Dạng câu</label><input v-model="form.category" class="input" /></div>
-        <div><label class="label">Mục tiêu điểm</label><input v-model.number="form.level" class="input" type="number" /></div>
+        <div><label class="label">Mã</label><input v-model="form.code" class="field" /></div>
+        <div><label class="label">Part</label><select v-model.number="form.part" class="field"><option v-for="p in 7" :key="p" :value="p">{{ p }}</option></select></div>
+        <div><label class="label">Dạng câu</label><input v-model="form.category" class="field" /></div>
+        <div><label class="label">Mục tiêu điểm</label><input v-model.number="form.level" class="field" type="number" /></div>
       </div>
-      <div><label class="label">Đoạn văn / transcript (Part 3, 4, 6, 7)</label><textarea v-model="form.passage" class="input" rows="3" /></div>
-      <div v-if="form.part <= 2"><label class="label">Lời thoại / transcript (chỉ hiện khi xem lại bài)</label><textarea v-model="form.transcript" class="input" rows="3" /></div>
-      <div><label class="label">Câu hỏi (dùng ____ cho chỗ trống)</label><textarea v-model="form.stem" class="input" rows="2" /></div>
+      <div><label class="label">Đoạn văn / transcript (Part 3, 4, 6, 7)</label><textarea v-model="form.passage" class="field" rows="3" /></div>
+      <div v-if="form.part <= 2"><label class="label">Lời thoại / transcript (chỉ hiện khi xem lại bài)</label><textarea v-model="form.transcript" class="field" rows="3" /></div>
+      <div><label class="label">Câu hỏi (dùng ____ cho chỗ trống)</label><textarea v-model="form.stem" class="field" rows="2" /></div>
       <div class="grid gap-3 sm:grid-cols-2">
         <div v-for="c in (form.part === 2 ? form.choices.slice(0, 3) : form.choices)" :key="c.label" class="flex items-center gap-2">
           <label class="flex items-center gap-1 font-bold"><input v-model="form.answer" type="radio" :value="c.label" /> {{ c.label }}</label>
-          <input v-model="c.text" class="input" :placeholder="`Lựa chọn ${c.label}`" />
+          <input v-model="c.text" class="field" :placeholder="`Lựa chọn ${c.label}`" />
         </div>
       </div>
-      <p class="text-xs text-muted">Chọn nút tròn để đánh dấu đáp án đúng.</p>
+      <p class="text-xs text-fg2">Chọn nút tròn để đánh dấu đáp án đúng.</p>
       <div class="grid gap-4 sm:grid-cols-2">
         <div><label class="label">File nghe (mp3)</label><input type="file" accept="audio/*" @change="audio = ($event.target as HTMLInputElement).files?.[0] ?? null" /></div>
         <div><label class="label">Ảnh</label><input type="file" accept="image/*" @change="image = ($event.target as HTMLInputElement).files?.[0] ?? null" /></div>
       </div>
-      <div><label class="label">Dịch nghĩa</label><textarea v-model="form.translation" class="input" rows="2" /></div>
-      <div><label class="label">Phân tích</label><textarea v-model="form.explanation" class="input" rows="3" /></div>
-      <div><label class="label">Mẹo</label><textarea v-model="form.tip" class="input" rows="2" /></div>
-      <div><label class="label">Từ vựng</label><textarea v-model="form.vocabulary" class="input" rows="2" /></div>
+      <div><label class="label">Dịch nghĩa</label><textarea v-model="form.translation" class="field" rows="2" /></div>
+      <div><label class="label">Phân tích</label><textarea v-model="form.explanation" class="field" rows="3" /></div>
+      <div><label class="label">Mẹo</label><textarea v-model="form.tip" class="field" rows="2" /></div>
+      <div><label class="label">Từ vựng</label><textarea v-model="form.vocabulary" class="field" rows="2" /></div>
       <div class="flex justify-end gap-3">
-        <RouterLink to="/admin" class="btn-outline">Hủy</RouterLink>
-        <button class="btn-primary" :disabled="saving">{{ saving ? 'Đang lưu…' : 'Lưu' }}</button>
+        <RouterLink to="/admin" class="btn-ghost">Hủy</RouterLink>
+        <button class="btn-teal" :disabled="saving">{{ saving ? 'Đang lưu…' : 'Lưu' }}</button>
       </div>
     </form>
   </div>

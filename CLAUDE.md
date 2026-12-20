@@ -30,7 +30,9 @@ Hướng dẫn cho Claude (và người) khi làm việc với repo này.
 - Gọi API qua instance `api` trong `src/api/client.ts` (tự gắn token, xử lý 401). Kiểu dữ liệu ở `src/api/types.ts`, khớp với Resource ở backend.
 - Trạng thái đăng nhập ở `src/stores/auth.ts`. Route cần đăng nhập đánh dấu `meta: { auth: true }`.
 - Dùng `useAsync` (`src/composables`) và `LoadingState` cho trang có tải dữ liệu.
-- Màu và class dùng chung (`btn-primary`, `card`, `input`, `chip`...) định nghĩa trong `src/style.css`. Giao diện tham khảo theo toeicmaster.com.vn: nền kem, xanh teal, điểm nhấn cam.
+- Màu và class dùng chung (`panel`, `btn-teal`, `btn-ghost`, `btn-pill`, `field`, `eyebrow`, `tag`, `airmail`, `stamp`...) định nghĩa trong `src/style.css`. Giao diện tham khảo theo toeicmaster.com.vn: nền xanh xám nhạt, teal #0f766e, phong cách bưu thiếp.
+- Bố cục: trang trong app tự nằm trong `AppShell` (sidebar). Trang không cần sidebar đặt `meta.layout: 'landing'` hoặc `'bare'` trong router. Thêm mục menu ở `components/shell/navItems.ts`.
+- Icon dùng `lucide-vue-next`. Component giao diện dùng chung ở `components/ui/` (SceneHero, PageTabs, SegTabs, Ring, EmptyState...).
 - `npm run build` phải pass (không lỗi TypeScript) trước khi commit.
 
 ## Git
