@@ -50,7 +50,7 @@ function choiceClass(label: string) {
 </script>
 
 <template>
-  <div class="airmail relative rounded-3xl bg-white p-6 shadow-[0_20px_60px_-20px_rgba(15,118,110,0.35)] md:p-7">
+  <div class="airmail-card relative rounded-3xl bg-white p-6 shadow-[0_20px_60px_-20px_rgba(15,118,110,0.35)] md:p-7">
     <!-- con tem góc phải: chi tiết trang trí kiểu bưu thiếp -->
     <div class="absolute -top-6 right-6 hidden rotate-6 rounded-md border-4 border-white bg-white shadow-lg sm:block">
       <img src="/landing/junk-boat.svg" alt="" class="h-20 w-24 rounded-sm bg-gradient-to-b from-sky-200 to-teal-200 object-contain p-1" />
@@ -100,7 +100,7 @@ function choiceClass(label: string) {
 
 <style scoped>
 /* Viền sọc xanh đỏ như phong bì thư máy bay */
-.airmail::before {
+.airmail-card::before {
   content: '';
   position: absolute;
   inset: 0 1.5rem auto;

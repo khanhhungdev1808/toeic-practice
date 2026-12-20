@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
+import { ArrowRight, ChevronRight, Clock, Compass } from 'lucide-vue-next'
+import HaLongScene from '@/components/HaLongScene.vue'
 import { api } from '@/api/client'
 import HeroQuiz from '@/components/HeroQuiz.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -7,29 +9,7 @@ import { useAuthStore } from '@/stores/auth'
 const auth = useAuthStore()
 const stats = ref({ tests: 0, words: 0, questions: 0, topics: 0 })
 
-// Các cảnh minh hoạ cho hero, tự đổi sau mỗi 8 giây (bấm ⏸ để dừng)
-const scenes = [
-  { name: 'Vịnh Hạ Long', img: '/landing/ha-long.svg', pos: '70% 50%' },
-  { name: 'Sa Pa', img: '/landing/journey/sa-pa.svg' },
-  { name: 'Hội An', img: '/landing/journey/hoi-an.svg' },
-  { name: 'Khuê Văn Các', img: '/landing/journey/khue-van.svg' },
-  { name: 'Đà Lạt', img: '/landing/journey/da-lat.svg' },
-  { name: 'Mũi Điện', img: '/landing/journey/mui-dien.svg' },
-  { name: 'Miền Tây', img: '/landing/journey/delta.svg' },
-]
-const scene = ref(0)
-const playing = ref(true)
-let timer: ReturnType<typeof setInterval> | undefined
-
-function nextScene() {
-  scene.value = (scene.value + 1) % scenes.length
-}
-function togglePlay() {
-  playing.value = !playing.value
-}
-
 onMounted(async () => {
-  timer = setInterval(() => playing.value && nextScene(), 8000)
   // đếm nhanh để hiển thị số liệu thật từ API
   try {
     const [tests, topics, questions] = await Promise.all([
@@ -45,7 +25,6 @@ onMounted(async () => {
     /* API chưa chạy: giữ số 0 */
   }
 })
-onUnmounted(() => clearInterval(timer))
 
 const features = [
   { title: 'Đề thi có đồng hồ', text: 'Làm bài như phòng thi thật, tự nộp khi hết giờ, chấm điểm ngay.', to: '/de-thi', img: '/landing/journey/khue-van.svg', place: 'Hà Nội' },
@@ -56,48 +35,47 @@ const features = [
 </script>
 
 <template>
-  <!-- Hero: chữ bên trái, tranh tràn nửa phải mờ dần vào nền kem -->
-  <section class="relative overflow-hidden border-b border-line">
-    <div class="absolute inset-y-0 right-0 hidden w-[60%] lg:block">
-      <Transition name="fade" mode="out-in">
-        <img :key="scene" :src="scenes[scene]!.img" alt="" class="size-full object-cover" :style="{ objectPosition: scenes[scene]!.pos ?? 'center' }" />
-      </Transition>
-      <!-- lớp phủ chuyển màu để chữ và thẻ câu hỏi bên trái luôn dễ đọc -->
-      <div class="absolute inset-0 bg-gradient-to-r from-cream via-cream/30 to-transparent" />
-      <img v-if="scene === 0" src="/landing/junk-boat.svg" alt="" class="float absolute bottom-[14%] left-[38%] w-44 drop-shadow-xl" />
-
-      <!-- nút đổi cảnh -->
-      <div class="absolute right-8 bottom-8 flex items-center gap-1 rounded-full bg-[#0b3b36]/85 p-1.5 pl-4 text-sm font-semibold text-white backdrop-blur">
-        <span class="mr-2">📍 {{ scenes[scene]!.name }}</span>
-        <button class="grid size-9 place-items-center rounded-full bg-white/10 hover:bg-white/20" title="Cảnh tiếp theo" @click="nextScene">↻</button>
-        <button class="grid size-9 place-items-center rounded-full bg-white/10 hover:bg-white/20" :title="playing ? 'Dừng tự đổi cảnh' : 'Tự đổi cảnh'" @click="togglePlay">{{ playing ? '❚❚' : '▶' }}</button>
-      </div>
-    </div>
-
-    <div class="container-page relative grid min-h-[640px] items-center py-14 lg:grid-cols-[minmax(0,620px)_1fr]">
-      <div>
-        <p class="mb-5 flex items-center gap-2 text-xs font-bold tracking-widest text-brand-700 uppercase">
-          <span class="grid size-5 place-items-center rounded-full border-2 border-brand-600 text-[10px]">➤</span>
-          Luyện thi TOEIC online miễn phí
+  <!-- Hero: chữ bên trái, cảnh Hạ Long động tràn ra mép phải (bố cục giống toeicmaster) -->
+  <div class="overflow-x-clip border-b border-line bg-cream">
+    <section class="relative isolate mx-auto grid max-w-[1232px] px-6 lg:min-h-[clamp(540px,43vw,660px)] lg:grid-cols-[minmax(0,49%)_minmax(0,1fr)]">
+      <div class="relative z-[1] self-center pt-9 text-center lg:py-16 lg:text-left">
+        <p class="mb-4 flex items-center justify-center gap-2 text-[0.72rem] font-extrabold tracking-[0.1em] text-brand-700 uppercase lg:justify-start">
+          <Compass class="size-4" /> Luyện thi TOEIC online miễn phí
         </p>
-        <h1 class="text-5xl leading-[1.02] font-extrabold tracking-tight text-ink md:text-[4.25rem]">
+        <h1 class="text-[2.6rem] leading-[1.08] font-extrabold tracking-[-0.045em] text-ink sm:text-6xl lg:text-[4.1rem]">
           Học TOEIC.<br />
           <span class="relative inline-block text-brand-600">Đi khắp Việt Nam.
-            <svg class="absolute -bottom-3 left-[30%] w-[70%]" viewBox="0 0 200 10" fill="none"><path d="M2 7c60-7 130-7 196 0" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" /></svg>
+            <svg class="absolute -bottom-2 left-[34%] w-[66%]" viewBox="0 0 200 10" fill="none" preserveAspectRatio="none"><path d="M2 7c60-6 130-6 196 0" stroke="#f5b041" stroke-width="4" stroke-linecap="round" /></svg>
           </span>
         </h1>
-        <p class="mt-7 mb-6 flex items-center gap-2 text-sm text-muted">⏱ 5 phút · Part 5 · Không cần đăng nhập</p>
-        <!-- màn hình nhỏ không có tranh tràn bên phải, hiện một dải tranh thay thế -->
-        <img src="/landing/ha-long.svg" alt="Vịnh Hạ Long" class="mb-6 h-36 w-full rounded-3xl object-cover object-[70%_50%] lg:hidden" />
-
-        <HeroQuiz />
-
-        <div class="mt-6 flex flex-wrap items-center gap-5 text-sm font-semibold">
-          <RouterLink :to="auth.isLoggedIn ? '/de-thi' : '/register'" class="text-brand-700 hover:underline">
-            {{ auth.isLoggedIn ? 'Vào làm đề thi thử' : 'Tạo tài khoản miễn phí' }} ›
+        <p class="mx-auto mt-6 max-w-[42ch] text-[1.05rem] leading-[1.75] text-muted text-balance lg:mx-0 lg:max-w-[28rem]">
+          Lộ trình riêng theo mục tiêu, lời giải tiếng Việt cho từng câu sai và bộ tem bưu thiếp để bạn sưu tầm qua từng Part.
+        </p>
+        <div class="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 lg:justify-start">
+          <RouterLink to="/try" class="inline-flex items-center gap-2.5 rounded-2xl bg-brand-600 px-6 py-4 font-bold text-white shadow-[0_5px_0_#0b4f49] transition hover:-translate-y-0.5 hover:bg-brand-700">
+            Thử 5 câu miễn phí <ArrowRight class="size-5" />
           </RouterLink>
-          <RouterLink to="/tu-vung" class="text-muted hover:text-ink">Học từ vựng ›</RouterLink>
+          <a href="#cau-mau" class="inline-flex items-center gap-1 font-bold text-ink hover:text-brand-700">Xem câu mẫu <ChevronRight class="size-4" /></a>
         </div>
+        <p class="mt-5 flex items-center justify-center gap-2 text-[0.83rem] font-semibold text-muted lg:justify-start">
+          <Clock class="size-4" /> 5 phút · Part 5 · Không cần đăng nhập
+        </p>
+      </div>
+      <HaLongScene />
+    </section>
+  </div>
+
+  <!-- Câu mẫu: làm thử 1 câu ngay trên trang chủ -->
+  <section id="cau-mau" class="container-page scroll-mt-20 pt-14">
+    <div class="mx-auto max-w-3xl">
+      <p class="mb-2 text-xs font-bold tracking-widest text-accent-dark uppercase">Câu mẫu</p>
+      <h2 class="mb-6 text-3xl font-extrabold">Thử một câu Part 5</h2>
+      <HeroQuiz />
+      <div class="mt-6 flex flex-wrap items-center gap-5 text-sm font-semibold">
+        <RouterLink :to="auth.isLoggedIn ? '/de-thi' : '/register'" class="text-brand-700 hover:underline">
+          {{ auth.isLoggedIn ? 'Vào làm đề thi thử' : 'Tạo tài khoản miễn phí' }} ›
+        </RouterLink>
+        <RouterLink to="/tu-vung" class="text-muted hover:text-ink">Học từ vựng ›</RouterLink>
       </div>
     </div>
   </section>
@@ -135,9 +113,3 @@ const features = [
   </section>
 </template>
 
-<style scoped>
-.float { animation: float 6s ease-in-out infinite; }
-@keyframes float { 0%, 100% { transform: translateY(0) rotate(-1deg) } 50% { transform: translateY(-10px) rotate(1deg) } }
-.fade-enter-active, .fade-leave-active { transition: opacity 0.6s ease; }
-.fade-enter-from, .fade-leave-to { opacity: 0; }
-</style>

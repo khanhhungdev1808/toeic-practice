@@ -3,7 +3,7 @@ import { computed } from 'vue'
 
 /** Hiển thị câu hỏi, làm nổi bật chỗ trống "____" */
 const props = defineProps<{ text: string | null }>()
-const parts = computed(() => (props.text ?? '').split('____'))
+const parts = computed(() => (props.text ?? '').split(/_{3,}/))
 </script>
 
 <template>
