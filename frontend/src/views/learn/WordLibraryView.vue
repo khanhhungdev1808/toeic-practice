@@ -53,7 +53,7 @@ const statusBars = (w: Word) => (w.status === 'known' ? 4 : w.status === 'learni
 
 <template>
   <LearnTabs />
-  <div class="mb-6 flex justify-center"><VocabModes /></div>
+  <div class="mb-6 flex justify-center"><VocabModes title="Tra từ" /></div>
 
   <SceneHero :img="SCENES.daLat.img" min-h="230px" img-pos="60% 40%">
     <p class="eyebrow mb-2">Ga Đà Lạt · Lâm Đồng</p>

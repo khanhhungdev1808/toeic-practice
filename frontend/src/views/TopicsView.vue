@@ -24,7 +24,7 @@ onMounted(run)
       <h1 class="text-4xl font-extrabold tracking-tight md:text-5xl">Chủ đề từ vựng</h1>
       <p class="mt-2 text-lg text-fg2">Có phiên âm IPA, nghĩa tiếng Việt và câu ví dụ.</p>
     </div>
-    <VocabModes />
+    <VocabModes title="Chủ đề từ vựng" />
   </div>
   <LoadingState :loading="loading" :error="error">
     <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">

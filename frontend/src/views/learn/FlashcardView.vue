@@ -55,7 +55,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 <template>
   <LearnTabs />
-  <div class="mb-6 flex justify-center"><VocabModes /></div>
+  <div class="mb-6 flex justify-center"><VocabModes title="Flashcard" /></div>
 
   <LoadingState :loading="loading" :error="error">
     <div class="mx-auto max-w-3xl">

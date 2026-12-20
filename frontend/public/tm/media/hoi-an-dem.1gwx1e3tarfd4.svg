@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 540" preserveAspectRatio="xMidYMax slice">
+  <title>Hoa đăng dưới trăng trên sông Hoài</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#09213c"/><stop offset=".49" stop-color="#155170"/>
+      <stop offset=".79" stop-color="#7a7692"/><stop offset="1" stop-color="#ffad77"/>
+    </linearGradient>
+    <linearGradient id="water" x2=".08" y2="1">
+      <stop stop-color="#45928f"/><stop offset=".48" stop-color="#155470"/><stop offset="1" stop-color="#081f36"/>
+    </linearGradient>
+    <radialGradient id="halo"><stop stop-color="#ffb64b" stop-opacity=".75"/><stop offset="1" stop-color="#ffb64b" stop-opacity="0"/></radialGradient>
+    <g id="lantern">
+      <circle r="53" fill="url(#halo)"/>
+      <path d="M0-40V44M-3 28V46M3 28V46" stroke="#e35d38" stroke-width="2"/>
+      <ellipse rx="20" ry="25" fill="#dc4431"/>
+      <ellipse rx="14" ry="25" fill="#ff792d"/>
+      <ellipse rx="6" ry="25" fill="#ffc05b"/>
+      <path d="M-8-25H8M-8 25H8" stroke="#672f21" stroke-width="5"/>
+    </g>
+    <g id="house">
+      <path d="M0 0H118V86H0Z" fill="currentColor"/>
+      <path d="M0 0H118V13H0ZM0 43H118V54H0Z" fill="#bc5f38"/>
+      <path d="M10 16H33V38H10ZM48 16H71V38H48ZM86 16H109V38H86ZM10 56H31V86H10ZM48 56H71V86H48ZM87 56H108V86H87Z" fill="#20304b"/>
+      <path d="M15 21H28V34H15ZM53 21H66V34H53ZM91 21H104V34H91ZM54 59H65V86H54Z" fill="#ffeaa0"/>
+      <path d="M-8 6L14-22H106L127 6ZM-5 49L7 38H111L124 49Z" fill="#173049"/>
+      <path d="M10-16H109M4-9H115M-1-2H121" stroke="#45506a" stroke-width="3"/>
+      <path d="M-8 6H126M-5 48H123" stroke="#f38341" stroke-width="3"/>
+      <use href="#lantern" transform="translate(8 61) scale(.35)"/>
+      <use href="#lantern" transform="translate(109 61) scale(.35)"/>
+    </g>
+    <g id="lotus">
+      <circle r="32" fill="url(#halo)"/><path fill="#ed6540" d="M-21 0L-7 3 0-13 7 3 21 0 9 10H-9Z"/>
+      <path d="M-13-4L0 0 13-4 5 10H-5Z" fill="#ffb458"/><path d="M0-15Q10-2 0 1Q-8-2 0-15" fill="#fff9c6"/>
+      <path d="M-16 13H18L2 18H11L-11 22L-3 16Z" fill="#fcbc6c"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H720V418H0Z"/>
+  <g fill="#ffe7ac">
+    <circle cx="572" cy="245" r="101" opacity=".07"/><circle cx="572" cy="245" r="69" opacity=".16"/><circle cx="572" cy="245" r="54"/>
+    <path d="M420 249l99-9 81 9zM580 220l77-7 63 9zM0 197l91-7 82 10z" opacity=".62"/>
+    <path d="M119 237l3 9 8 3-8 2-3 9-2-9-9-2 9-3ZM492 143l3 8 7 3-7 2-3 9-2-9-8-2 8-3Z"/>
+  </g>
+  <path d="M0 320L109 282 224 341 333 294 425 336 510 312 619 347 720 280V422H0Z" fill="#244359"/>
+  <use href="#house" color="#ffcf65" transform="translate(-43 307) scale(1.25)"/>
+  <use href="#house" color="#cd7351" transform="translate(103 333) scale(.95)"/>
+  <use href="#house" color="#ffd17c" transform="translate(215 353) scale(.7)"/>
+  <use href="#house" color="#ef9261" transform="translate(302 367) scale(.55)"/>
+  <use href="#house" color="#ffc359" transform="translate(371 345) scale(.8)"/>
+  <use href="#house" color="#e38c50" transform="translate(465 320) scale(1.1)"/>
+  <use href="#house" color="#ffce62" transform="translate(591 295) scale(1.4)"/>
+  <path d="M0 409H720V435H0Z" fill="#082239"/>
+  <path d="M0 420H720V540H0Z" fill="url(#water)"/>
+  <path d="M0 425H205L91 432 154 437 63 440 96 450 4 455 61 442 0 436ZM293 422H485L322 430ZM518 423H720V436L616 440 677 446 509 450 572 440 543 434Z" fill="#ed9763" opacity=".8"/>
+  <path d="M84 469H233L169 474ZM421 452H545L492 457ZM569 485H692L614 491ZM130 513H308L253 518Z" fill="#77beaf"/>
+  <use href="#lotus" transform="translate(555 439) scale(.6)"/><use href="#lotus" transform="translate(212 451) scale(.68)"/>
+  <use href="#lotus" transform="translate(420 485)"/><use href="#lotus" transform="translate(607 497) scale(1.4)"/>
+  <use href="#lotus" transform="translate(104 488) scale(1.24)"/>
+  <path d="M-15 52Q349 180 741 32" stroke="#0b2137" stroke-width="5" fill="none"/>
+  <use href="#lantern" transform="translate(79 110) scale(.95)"/>
+  <use href="#lantern" transform="translate(178 128) scale(.74)"/>
+  <use href="#lantern" transform="translate(269 135) scale(.5)"/>
+  <use href="#lantern" transform="translate(361 135) scale(.5)"/>
+  <use href="#lantern" transform="translate(455 133) scale(.7)"/>
+  <use href="#lantern" transform="translate(557 115) scale(.9)"/>
+  <use href="#lantern" transform="translate(665 98) scale(1.12)"/>
+</svg>

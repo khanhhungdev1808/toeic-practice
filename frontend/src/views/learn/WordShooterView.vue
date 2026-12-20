@@ -113,7 +113,7 @@ function end() {
 
 <template>
   <LearnTabs />
-  <div class="mb-6 flex justify-center"><VocabModes /></div>
+  <div class="mb-6 flex justify-center"><VocabModes title="Bắn từ vựng" /></div>
 
   <section class="grid overflow-hidden rounded-[2rem] border border-border bg-white lg:grid-cols-[1.1fr_1fr]">
     <!-- Sân chơi -->

@@ -1,114 +1,197 @@
 <script setup lang="ts">
-import { ArrowRight, Clock, CircleHelp, Crosshair, BookMarked, Map } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { api } from '@/api/client'
 import type { Stats, Topic } from '@/api/types'
-import PostcardRow from '@/components/ui/PostcardRow.vue'
-import Ring from '@/components/ui/Ring.vue'
-import { SCENES } from '@/lib/places'
+import TmIcon from '@/components/tm/TmIcon.vue'
+import { I } from '@/lib/tmIcons'
 import { useAuthStore } from '@/stores/auth'
 import LearnTabs from './LearnTabs.vue'
 import VocabModes from './VocabModes.vue'
 
+/**
+ * Tab Từ vựng (tổng quan): phiên học hôm nay + mục tiêu + kho từ.
+ * Markup wiCtla_* chép từ trang /study gốc; số liệu lấy từ API /words/session và /me/stats.
+ */
 const auth = useAuthStore()
-const SESSION = 10
-const meta = ref({ review: 0, new: SESSION })
+const router = useRouter()
+const SIZES = [5, 10, 15, 20]
+const size = ref(Number(localStorage.getItem('vocab_session_size')) || 10)
+const sizeOpen = ref(false)
+const meta = ref({ review: 0, new: 10 })
 const stats = ref<Stats | null>(null)
 const topics = ref<Topic[]>([])
+const topic = ref<string>(localStorage.getItem('vocab_topic') ?? '')
+const scopeOpen = ref(false)
 
+async function loadSession() {
+  const { data } = await api.get('/words/session', { params: { limit: size.value, topic: topic.value || undefined } })
+  meta.value = data.meta
+}
 onMounted(async () => {
-  const [s, t] = await Promise.all([api.get('/words/session', { params: { limit: SESSION } }), api.get('/topics')])
-  meta.value = s.data.meta
-  topics.value = t.data.data
+  topics.value = (await api.get('/topics')).data.data
+  await loadSession()
   if (auth.isLoggedIn) stats.value = (await api.get('/me/stats')).data
 })
+function setSize(n: number) {
+  size.value = n
+  localStorage.setItem('vocab_session_size', String(n))
+  sizeOpen.value = false
+  loadSession()
+}
+function setTopic(slug: string) {
+  topic.value = slug
+  localStorage.setItem('vocab_topic', slug)
+  scopeOpen.value = false
+  loadSession()
+}
+const topicName = computed(() => topics.value.find((t) => t.slug === topic.value)?.name ?? 'Tất cả chủ đề')
 
 const total = computed(() => stats.value?.words_total ?? topics.value.reduce((s, t) => s + (t.words_count ?? 0), 0))
 const known = computed(() => stats.value?.words_known ?? 0)
 const learning = computed(() => stats.value?.words_learning ?? 0)
-const pct = (n: number) => (total.value ? Math.round((100 * n) / total.value) : 0)
-const reviewedToday = computed(() => stats.value?.today.words_reviewed ?? 0)
+const fresh = computed(() => Math.max(0, total.value - known.value - learning.value))
+const knownPct = computed(() => (total.value ? Math.round((100 * known.value) / total.value) : 0))
 
-const modes = [
-  { to: '/hoc/ban-tu', icon: Crosshair, title: 'Bắn từ vựng', text: 'Gõ từ tiếng Anh trước khi thẻ rơi chạm đáy.', img: SCENES.haLongNight.img },
-  { to: '/hoc/quiz', icon: CircleHelp, title: 'Quiz & Nước rút 60s', text: 'Chọn nghĩa đúng, đua với đồng hồ.', img: SCENES.khueVan.img },
-  { to: '/hoc/tra-tu', icon: BookMarked, title: 'Tra từ', text: 'Tìm theo từ hoặc nghĩa, lọc theo chủ đề.', img: SCENES.daLat.img },
+// Mục tiêu hôm nay: ôn đủ số từ của phiên (ôn lại + từ mới)
+const reviewedToday = computed(() => stats.value?.today.words_reviewed ?? 0)
+const goal = computed(() => meta.value.review + meta.value.new)
+const reviewDone = computed(() => Math.min(meta.value.review, reviewedToday.value))
+const newDone = computed(() => Math.min(meta.value.new, Math.max(0, reviewedToday.value - meta.value.review)))
+const CIRC = 2 * Math.PI * 33.5
+const ringDash = computed(() => `${goal.value ? (CIRC * Math.min(reviewedToday.value, goal.value)) / goal.value : 0} ${CIRC}`)
+
+const tools = [
+  { title: 'Bắn từ vựng', text: 'Gõ từ tiếng Anh trước khi thẻ rơi chạm đáy', to: '/hoc/ban-tu', icon: I.sparkles, tone: 'warning' },
+  { title: 'Quiz & Nước rút 60s', text: 'Chọn nghĩa đúng, đua với đồng hồ', to: '/hoc/quiz', icon: I.help, tone: 'primary' },
+  { title: 'Tra từ', text: 'Tìm theo từ hoặc nghĩa, lọc theo chủ đề', to: '/hoc/tra-tu', icon: I.book, tone: 'success' },
+  { title: 'Bản đồ 25 chủ đề', text: 'Chọn chủ đề yếu để ôn', to: '/tu-vung', icon: I.map, tone: 'success' },
 ]
 </script>
 
 <template>
   <LearnTabs />
-  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-    <h1 class="text-4xl font-extrabold tracking-tight md:text-5xl">Từ vựng hôm nay</h1>
-    <VocabModes />
-  </div>
-
-  <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
-    <!-- Thẻ phiên học -->
-    <section class="overflow-hidden rounded-[2rem] border border-border bg-white">
-      <div class="relative min-h-64 bg-teal-deep text-white">
-        <img :src="SCENES.hoiAn.img" alt="" class="absolute inset-y-0 right-0 h-full w-[60%] object-cover [mask-image:linear-gradient(to_right,transparent,#000_40%)]" />
-        <div class="relative p-8 sm:p-10">
-          <p class="flex items-center gap-2 text-sm font-extrabold tracking-[.14em] text-gold uppercase"><Map class="size-4" /> Phố cổ Hội An</p>
-          <p class="mt-3 text-7xl font-extrabold tracking-tight">{{ meta.review + meta.new }} từ</p>
-          <p class="text-2xl font-bold">cho phiên học này</p>
-          <p class="mt-3 flex items-center gap-2 text-white/80"><Clock class="size-4" /> ~{{ Math.max(5, Math.round((meta.review + meta.new) * 1.5)) }} phút</p>
-        </div>
-      </div>
-      <div class="flex flex-wrap items-center gap-8 p-6 sm:px-10">
-        <div><p class="text-2xl font-extrabold">{{ meta.review }}</p><p class="text-fg2">Cần ôn</p></div>
-        <div><p class="text-2xl font-extrabold">{{ meta.new }}</p><p class="text-fg2">Từ mới</p></div>
-        <RouterLink to="/hoc/flashcard" class="btn-teal ml-auto py-4 pr-3 pl-7 text-lg">
-          Bắt đầu học <span class="grid size-10 place-items-center rounded-xl bg-white/15"><ArrowRight class="size-5" /></span>
-        </RouterLink>
-      </div>
-    </section>
-
-    <!-- Mục tiêu & kho từ -->
-    <aside class="space-y-8 xl:border-l xl:border-border xl:pl-8">
-      <div>
-        <p class="text-lg font-bold">Mục tiêu hôm nay</p>
-        <div class="mt-4 flex items-center gap-6">
-          <Ring :value="reviewedToday" :max="SESSION" />
-          <div class="flex-1 space-y-4">
-            <div>
-              <div class="flex justify-between text-fg2"><span>Đã ôn hôm nay</span><b class="text-fg">{{ Math.min(reviewedToday, SESSION) }}/{{ SESSION }}</b></div>
-              <div class="mt-1.5 h-2 rounded-full bg-sunken"><div class="h-2 rounded-full bg-brand-600 transition-all" :style="{ width: `${Math.min(100, (100 * reviewedToday) / SESSION)}%` }" /></div>
+  <VocabModes title="Từ vựng hôm nay">
+    <div class="wiCtla_overview animate-fade-in">
+      <div class="wiCtla_overviewGrid">
+        <div class="wiCtla_learningColumn">
+          <section class="wiCtla_hero" aria-labelledby="study-hero-title">
+            <span class="T0HsBW_art" style="background-image: url('/journey/hoi-an.svg')" />
+            <div class="wiCtla_heroMain">
+              <span class="T0HsBW_place"><TmIcon :d="I.map" :size="14" /> Phố cổ Hội An</span>
+              <h2 id="study-hero-title" class="wiCtla_heroTitle">
+                <span class="wiCtla_heroCount">{{ goal }} từ</span> <span>cho phiên học này</span>
+              </h2>
+              <p class="wiCtla_heroMeta wiCtla_heroMetaRow"><TmIcon :d="I.clock" :size="14" /><span>~{{ Math.max(5, Math.round(goal * 1.5)) }} phút</span></p>
             </div>
-            <div>
-              <div class="flex justify-between text-fg2"><span>Đang học</span><b class="text-fg">{{ learning }}</b></div>
-              <div class="mt-1.5 h-2 rounded-full bg-sunken"><div class="h-2 rounded-full bg-accent" :style="{ width: `${Math.min(100, learning)}%` }" /></div>
+            <div class="wiCtla_stub">
+              <dl class="wiCtla_heroStats">
+                <div class="wiCtla_heroStat" data-kind="review"><dt>Cần ôn</dt><dd>{{ meta.review }}</dd></div>
+                <div class="wiCtla_heroStat" data-kind="new"><dt>Từ mới</dt><dd>{{ meta.new }}</dd></div>
+              </dl>
+              <div class="wiCtla_heroActions">
+                <button type="button" class="wiCtla_cta" @click="router.push({ path: '/hoc/flashcard', query: { size, topic: topic || undefined } })">
+                  <span class="wiCtla_ctaInfo"><span class="wiCtla_ctaTitle">Bắt đầu học</span></span>
+                  <span class="wiCtla_ctaArrow"><TmIcon :d="I.arrowRight" :size="18" /></span>
+                </button>
+              </div>
             </div>
+          </section>
+
+          <RouterLink class="GoTIAa_travelLink" to="/luyen-tap">
+            <span class="GoTIAa_travelPicture" />
+            <span><strong>Hành trình Việt Nam</strong><small>Luyện 7 Part, sưu tầm 7 con tem bưu thiếp</small></span>
+            <TmIcon :d="I.arrowRight" />
+          </RouterLink>
+
+          <div class="wiCtla_sessionSettings">
+            <div class="wiCtla_sizeControl">
+              <button type="button" class="wiCtla_sizeToggle" :aria-expanded="sizeOpen" @click="sizeOpen = !sizeOpen">Số từ mỗi phiên: {{ size }} · <u>Đổi</u></button>
+              <div v-if="sizeOpen" class="wiCtla_sizePicker">
+                <button v-for="n in SIZES" :key="n" type="button" :aria-pressed="n === size" @click="setSize(n)">{{ n }}</button>
+              </div>
+            </div>
+            <section class="wiCtla_scope" aria-label="Phạm vi học">
+              <div class="wiCtla_scopeBar">
+                <button type="button" class="wiCtla_scopeToggle" :aria-expanded="scopeOpen" @click="scopeOpen = !scopeOpen">
+                  <TmIcon :d="I.sliders" />
+                  <span class="wiCtla_scopeLabel">Phạm vi</span>
+                  <span class="wiCtla_scopeValue">{{ topicName }}</span>
+                  <TmIcon :d="I.chevronDown" class="wiCtla_scopeChevron" />
+                </button>
+              </div>
+              <div v-if="scopeOpen" class="wiCtla_scopePanel">
+                <select class="wiCtla_topicSelect" :value="topic" @change="setTopic(($event.target as HTMLSelectElement).value)">
+                  <option value="">Tất cả chủ đề</option>
+                  <option v-for="t in topics" :key="t.slug" :value="t.slug">{{ t.name }} ({{ t.words_count }} từ)</option>
+                </select>
+              </div>
+            </section>
+          </div>
+
+          <div class="wiCtla_sessionSupport">
+            <span v-if="stats?.streak" class="wiCtla_streak"><TmIcon :d="I.flame" /> {{ stats.streak }} ngày liên tiếp<TmIcon :d="I.check" :size="15" :sw="2.5" /></span>
           </div>
         </div>
-      </div>
-      <div class="border-t border-border pt-7">
-        <div class="flex items-baseline justify-between"><p class="text-lg font-bold">Kho từ của bạn</p><span class="text-sm text-fg2">{{ total.toLocaleString('vi-VN') }} từ</span></div>
-        <p class="mt-2"><span class="text-4xl font-extrabold">{{ pct(known) }}%</span> <span class="text-fg2">đã thuộc chắc</span></p>
-        <div class="mt-4 flex h-3 overflow-hidden rounded-full bg-sunken">
-          <div class="bg-brand-600" :style="{ width: `${pct(known)}%` }" />
-          <div class="bg-accent" :style="{ width: `${pct(learning)}%` }" />
-        </div>
-        <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-fg2">
-          <span><i class="mr-1 inline-block size-2 rounded-full bg-brand-600" />Đã thuộc <b class="text-fg">{{ known }}</b></span>
-          <span><i class="mr-1 inline-block size-2 rounded-full bg-accent" />Đang học <b class="text-fg">{{ learning }}</b></span>
-          <span><i class="mr-1 inline-block size-2 rounded-full bg-border" />Chưa học <b class="text-fg">{{ total - known - learning }}</b></span>
-        </div>
-        <p v-if="!auth.isLoggedIn" class="mt-4 text-sm text-fg2">Đăng nhập để lưu từ đã thuộc.</p>
-      </div>
-    </aside>
-  </div>
 
-  <PostcardRow class="mt-6" to="/tu-vung" :img="SCENES.hoiAn.img" title="Hành trình qua các chủ đề"
-    :subtitle="`${topics.length} chủ đề TOEIC · Tài chính, Nhân sự, Văn phòng...`" tone="mint" />
-
-  <div class="mt-6 grid gap-5 md:grid-cols-3">
-    <RouterLink v-for="m in modes" :key="m.to" :to="m.to" class="group overflow-hidden rounded-3xl border border-border bg-white transition hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]">
-      <img :src="m.img" alt="" class="h-32 w-full object-cover transition duration-500 group-hover:scale-105" />
-      <div class="p-5">
-        <p class="flex items-center gap-2 text-lg font-bold"><component :is="m.icon" class="size-5 text-brand-600" />{{ m.title }}</p>
-        <p class="mt-1 text-fg2">{{ m.text }}</p>
+        <aside class="wiCtla_panels" aria-label="Tiến độ từ vựng">
+          <section class="wiCtla_panel" aria-labelledby="study-goal-title">
+            <h3 id="study-goal-title" class="wiCtla_panelTitle">Mục tiêu hôm nay</h3>
+            <div class="wiCtla_goalBody">
+              <div class="wiCtla_ring" role="img" :aria-label="`Mục tiêu hôm nay: ${reviewedToday}/${goal} thẻ`">
+                <svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true">
+                  <circle class="wiCtla_ringTrack" cx="38" cy="38" r="33.5" stroke-width="9" />
+                  <circle class="wiCtla_ringFill" cx="38" cy="38" r="33.5" stroke-width="9" :stroke-dasharray="ringDash" transform="rotate(-90 38 38)" />
+                </svg>
+                <div class="wiCtla_ringCenter"><strong>{{ Math.min(reviewedToday, goal) }}<small>/{{ goal }}</small></strong></div>
+              </div>
+              <ul class="wiCtla_goalList">
+                <li>
+                  <div class="wiCtla_goalRow"><span>Ôn tập</span><b>{{ reviewDone }}/{{ meta.review }}</b></div>
+                  <div class="wiCtla_meter"><i :style="{ width: `${meta.review ? (100 * reviewDone) / meta.review : 0}%` }" /></div>
+                </li>
+                <li>
+                  <div class="wiCtla_goalRow"><span>Từ mới</span><b>{{ newDone }}/{{ meta.new }}</b></div>
+                  <div class="wiCtla_meter" data-kind="new"><i :style="{ width: `${meta.new ? (100 * newDone) / meta.new : 0}%` }" /></div>
+                </li>
+              </ul>
+            </div>
+          </section>
+          <section class="wiCtla_panel" aria-labelledby="study-stock-title">
+            <h3 id="study-stock-title" class="wiCtla_panelTitle">Kho từ của bạn<span class="wiCtla_panelNote">{{ total }} từ</span></h3>
+            <div class="wiCtla_stockHead"><strong>{{ knownPct }}%</strong><span>đã thuộc chắc</span></div>
+            <div class="wiCtla_stockBar" role="img">
+              <i v-if="known" data-status="mastered" :style="{ flexGrow: known }" />
+              <i v-if="learning" data-status="learning" :style="{ flexGrow: learning }" />
+              <i v-if="fresh" data-status="new" :style="{ flexGrow: fresh }" />
+            </div>
+            <ul class="wiCtla_stockLegend">
+              <li data-status="mastered"><i /> Đã thuộc <b>{{ known }}</b></li>
+              <li data-status="learning"><i /> Đang học <b>{{ learning }}</b></li>
+              <li data-status="new"><i /> Chưa học <b>{{ fresh }}</b></li>
+            </ul>
+          </section>
+        </aside>
       </div>
-    </RouterLink>
-  </div>
+
+      <details class="wiCtla_more" open>
+        <summary class="wiCtla_moreTitle">
+          <span class="wiCtla_moreTitleLead"><TmIcon :d="I.chevronRight" /><span>Luyện thêm</span></span>
+          <span class="wiCtla_moreSummaryMeta">Bắn từ · Quiz · Tra từ · Chủ đề</span>
+        </summary>
+        <div class="wiCtla_moreGroups">
+          <section class="wiCtla_toolGroup">
+            <h3 class="wiCtla_toolGroupTitle">Luyện ghi nhớ</h3>
+            <div class="wiCtla_moreGrid">
+              <RouterLink v-for="t in tools" :key="t.to" class="wiCtla_moreTile" :to="t.to">
+                <span class="wiCtla_moreIcon" :data-tone="t.tone"><TmIcon :d="t.icon" /></span>
+                <span class="wiCtla_moreText"><strong>{{ t.title }}</strong><small>{{ t.text }}</small></span>
+                <TmIcon :d="I.arrowRight" />
+              </RouterLink>
+            </div>
+          </section>
+        </div>
+      </details>
+    </div>
+  </VocabModes>
 </template>
