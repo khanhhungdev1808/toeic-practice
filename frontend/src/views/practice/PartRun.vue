@@ -22,7 +22,8 @@ import { useAuthStore } from '@/stores/auth'
  * - Kết quả (RvezwW_*, pxnReq_*, f7P2da_*).
  * Đáp án chỉ có sau khi gửi lên /practice/check, nên không lộ đáp án trước khi chọn.
  */
-const props = defineProps<{ part: number }>()
+/** size: số câu cố định (trang /try "Phản xạ 5 câu" dùng lại màn này với 5 câu Part 5, vào thẳng bài) */
+const props = defineProps<{ part: number; size?: number }>()
 const route = useRoute()
 const auth = useAuthStore()
 const info = computed(() => partInfo(props.part))
@@ -49,13 +50,13 @@ async function load() {
   loadError.value = null
   try {
     const { data } = await api.get(`/practice/part/${props.part}`, {
-      params: { category: category.value || undefined, size: route.query.size || undefined, test: testSlug.value || undefined },
+      params: { category: category.value || undefined, size: props.size ?? (route.query.size || undefined), test: testSlug.value || undefined },
     })
     questions.value = data.data
     if (testSlug.value && !testTitle.value) testTitle.value = (await api.get(`/tests/${testSlug.value}`)).data.data.title
     reset()
     // "Thử 1 câu" vào thẳng bài, không cần màn giới thiệu
-    phase.value = route.query.size ? 'run' : 'intro'
+    phase.value = route.query.size || props.size ? 'run' : 'intro'
   } catch (e) {
     loadError.value = String(e)
   }

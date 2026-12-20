@@ -19,13 +19,7 @@ onMounted(run)
 
 <template>
   <LearnTabs />
-  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-    <div>
-      <h1 class="text-4xl font-extrabold tracking-tight md:text-5xl">Chủ đề từ vựng</h1>
-      <p class="mt-2 text-lg text-fg2">Có phiên âm IPA, nghĩa tiếng Việt và câu ví dụ.</p>
-    </div>
-    <VocabModes title="Chủ đề từ vựng" />
-  </div>
+  <VocabModes title="Chủ đề từ vựng" />
   <LoadingState :loading="loading" :error="error">
     <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
       <RouterLink v-for="(t, i) in topics" :key="t.id" :to="`/tu-vung/${t.slug}`" class="group flex items-center gap-4 rounded-3xl border border-border bg-white p-3 pr-5 transition hover:border-brand-500 hover:shadow-[var(--shadow-soft)]">
