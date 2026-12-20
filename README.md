@@ -10,6 +10,12 @@ Web luyện thi TOEIC: **Laravel REST API** + **Vue 3 SPA**. Dự án học tậ
 - Trang tiến độ: lịch sử làm bài, biểu đồ, dạng câu yếu nhất.
 - Trang quản trị: thêm, sửa, xóa câu hỏi (có upload audio, ảnh) và đề thi.
 
+| Trang chủ | Phòng thi |
+|---|---|
+| ![Trang chủ](docs/screenshots/home.png) | ![Phòng thi](docs/screenshots/exam.png) |
+| **Kết quả** | **Flashcard** |
+| ![Kết quả](docs/screenshots/result.png) | ![Flashcard](docs/screenshots/flashcard.png) |
+
 ```
 toeic-practice/
 ├── backend/          Laravel 13 (REST API, Sanctum, MySQL)
