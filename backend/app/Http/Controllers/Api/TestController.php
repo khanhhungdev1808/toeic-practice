@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\TestResource;
 use App\Models\Test;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class TestController extends Controller
 {
@@ -24,6 +25,15 @@ class TestController extends Controller
                     ->whereNull('submitted_at')->where('deadline_at', '>', now())]))
             ->orderBy('id')
             ->get();
+
+        // Số câu theo Part của mọi đề chỉ trong 1 truy vấn (tránh N+1), để hiện nút P1–P7 ở từng đề
+        $parts = DB::table('question_test')
+            ->join('questions', 'questions.id', '=', 'question_test.question_id')
+            ->selectRaw('question_test.test_id, questions.part, count(*) as total')
+            ->groupBy('question_test.test_id', 'questions.part')
+            ->get()
+            ->groupBy('test_id');
+        $tests->each(fn ($t) => $t->parts = ($parts[$t->id] ?? collect())->pluck('total', 'part'));
 
         return TestResource::collection($tests);
     }

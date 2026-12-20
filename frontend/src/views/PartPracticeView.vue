@@ -7,12 +7,12 @@ import PartRun from './practice/PartRun.vue'
 /**
  * /luyen-tap/part/:part
  * - Không có tham số: trang Part (chọn chuyên đề).
- * - ?category=... | ?mode=mix | ?size=...: màn làm bài.
+ * - ?category=... | ?mode=mix | ?size=... | ?test=slug: màn làm bài.
  * Tách hai component để mỗi file làm một việc; `:key` buộc tạo lại khi đổi Part.
  */
 const route = useRoute()
 const part = computed(() => Number(route.params.part))
-const running = computed(() => !!(route.query.category || route.query.mode || route.query.size))
+const running = computed(() => !!(route.query.category || route.query.mode || route.query.size || route.query.test))
 </script>
 
 <template>

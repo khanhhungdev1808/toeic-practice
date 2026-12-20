@@ -27,6 +27,9 @@ const route = useRoute()
 const auth = useAuthStore()
 const info = computed(() => partInfo(props.part))
 const category = computed(() => (route.query.category as string) || null)
+/** Luyện riêng 1 Part của 1 đề (từ nút P1–P7 ở Kho đề) */
+const testSlug = computed(() => (route.query.test as string) || null)
+const testTitle = ref<string | null>(null)
 const grouped = computed(() => isGroupPart(props.part))
 
 type Result = { selected: string | null; correct: boolean; detail: QuestionDetail }
@@ -46,9 +49,10 @@ async function load() {
   loadError.value = null
   try {
     const { data } = await api.get(`/practice/part/${props.part}`, {
-      params: { category: category.value || undefined, size: route.query.size || undefined },
+      params: { category: category.value || undefined, size: route.query.size || undefined, test: testSlug.value || undefined },
     })
     questions.value = data.data
+    if (testSlug.value && !testTitle.value) testTitle.value = (await api.get(`/tests/${testSlug.value}`)).data.data.title
     reset()
     // "Thử 1 câu" vào thẳng bài, không cần màn giới thiệu
     phase.value = route.query.size ? 'run' : 'intro'
@@ -233,10 +237,10 @@ const reviewTab = ref<number | 'all'>('all')
 const visibleItems = computed(() => (current.value?.items ?? []).filter(({ q }) => !screenDone.value || reviewTab.value === 'all' || q.id === reviewTab.value))
 const setCorrect = computed(() => current.value?.items.filter(({ q }) => results.value[q.id]?.correct).length ?? 0)
 
-const title = computed(() => (category.value ? catLabel(category.value) : `Luyện trộn Part ${props.part}`))
+const title = computed(() => (category.value ? catLabel(category.value) : testTitle.value ? `${testTitle.value} · Part ${props.part}` : `Luyện trộn Part ${props.part}`))
 const stat = computed(() => (category.value ? topicStat(stats.value, props.part, category.value) : null))
 const status = computed(() => (category.value ? topicStatus(stats.value, props.part, category.value) : null))
-const landing = computed(() => `/luyen-tap/part/${props.part}`)
+const landing = computed(() => (testSlug.value ? '/de-thi' : `/luyen-tap/part/${props.part}`))
 </script>
 
 <template>
@@ -264,8 +268,8 @@ const landing = computed(() => `/luyen-tap/part/${props.part}`)
           <span class="Dvqpqa_introBadge">Part {{ part }} · {{ category ? catLabel(category) : info.name }}</span>
           <h1 class="Dvqpqa_introTitle">{{ category ? `Chuyên đề: ${catLabel(category)}` : title }}</h1>
           <p class="Dvqpqa_introSubtitle">
-            {{ grouped ? `${screens.length} đoạn (${questions.length} câu) chọn ngẫu nhiên` : `${questions.length} câu chọn ngẫu nhiên` }}
-            {{ category ? 'từ kho câu của chuyên đề' : `từ mọi chuyên đề của Part ${part}` }}, chấm và giải thích ngay sau mỗi {{ grouped ? 'đoạn' : 'câu' }}.
+            {{ grouped ? `${screens.length} đoạn (${questions.length} câu)` : `${questions.length} câu` }}
+            {{ testSlug ? `của Part ${part} trong đề, đúng thứ tự` : category ? 'chọn ngẫu nhiên từ kho câu của chuyên đề' : `chọn ngẫu nhiên từ mọi chuyên đề của Part ${part}` }}, chấm và giải thích ngay sau mỗi {{ grouped ? 'đoạn' : 'câu' }}.
           </p>
         </div>
         <div class="Dvqpqa_metricsRow">
@@ -298,7 +302,7 @@ const landing = computed(() => `/luyen-tap/part/${props.part}`)
           </button>
         </div>
         <div class="Dvqpqa_introActionRow">
-          <RouterLink class="Dvqpqa_introBackBtn" :to="landing"><TmIcon :d="I.arrowLeft" /><span>Chọn chuyên đề khác</span></RouterLink>
+          <RouterLink class="Dvqpqa_introBackBtn" :to="landing"><TmIcon :d="I.arrowLeft" /><span>{{ testSlug ? 'Về kho đề' : 'Chọn chuyên đề khác' }}</span></RouterLink>
           <button type="button" class="Dvqpqa_introStartBtn" @click="start"><TmIcon :d="I.play" /><span>Bắt đầu làm bài</span></button>
         </div>
       </div>

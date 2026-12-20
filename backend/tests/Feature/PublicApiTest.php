@@ -27,6 +27,19 @@ class PublicApiTest extends TestCase
             ->assertOk()->assertJsonPath('correct', true)->assertJsonPath('question.answer', $q->answer);
     }
 
+    public function test_part_practice_can_be_limited_to_one_test(): void
+    {
+        $test = Test::factory()->create();
+        $inTest = Question::factory(3)->create(['part' => 5]);
+        $test->questions()->attach($inTest->pluck('id')->mapWithKeys(fn ($id, $i) => [$id => ['position' => $i + 1]]));
+        Question::factory(4)->create(['part' => 5]); // câu ngoài đề
+
+        $ids = $this->getJson("/api/practice/part/5?test={$test->slug}")->assertOk()->json('data.*.id');
+        $this->assertEqualsCanonicalizing($inTest->pluck('id')->all(), $ids);
+
+        $this->getJson('/api/practice/part/5?test=khong-co')->assertUnprocessable();
+    }
+
     public function test_question_bank_can_be_filtered(): void
     {
         Question::factory(3)->create(['category' => 'Đại từ']);
@@ -41,7 +54,8 @@ class PublicApiTest extends TestCase
         Test::factory()->create(['is_published' => false]);
 
         $this->getJson('/api/tests')->assertOk()->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.questions_count', 2);
+            ->assertJsonPath('data.0.questions_count', 2)
+            ->assertJsonStructure(['data' => [['parts']]]);
     }
 
     public function test_test_detail_counts_questions_per_part(): void

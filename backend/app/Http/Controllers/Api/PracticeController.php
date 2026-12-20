@@ -37,6 +37,7 @@ class PracticeController extends Controller
      * Part 1, 2, 5: lấy ngẫu nhiên `size` câu (mặc định 10).
      * Part 3, 4, 6, 7: lấy ngẫu nhiên `size` nhóm (mặc định 3) và tất cả câu trong nhóm,
      * vì câu hỏi của các Part này phải đi kèm đoạn hội thoại/đoạn văn chung.
+     * Có `test` (slug đề): lấy hết câu của Part đó trong đề, theo thứ tự, để luyện riêng 1 Part của 1 đề.
      */
     public function part(Request $request, int $part)
     {
@@ -44,23 +45,28 @@ class PracticeController extends Controller
         $request->validate([
             'category' => ['nullable', 'string'],
             'size' => ['nullable', 'integer', 'between:1,30'],
+            'test' => ['nullable', 'string', 'exists:tests,slug'],
         ]);
         $category = $request->category;
+        $test = $request->test;
+        // Lọc câu thuộc đề (quan hệ nhiều-nhiều questions <-> tests)
+        $inTest = fn ($q) => $q->whereHas('tests', fn ($t) => $t->where('slug', $test));
 
         if (in_array($part, self::SINGLE_PARTS)) {
             $questions = Question::query()
                 ->with(['choices', 'group'])
                 ->where('part', $part)
                 ->when($category, fn ($q) => $q->where('category', $category))
-                ->inRandomOrder()
-                ->limit($request->integer('size', 10))
+                ->when($test, $inTest, fn ($q) => $q->inRandomOrder()->limit($request->integer('size', 10)))
+                ->when($test, fn ($q) => $q->orderBy('id'))
                 ->get();
         } else {
             $groupIds = QuestionGroup::query()
                 ->where('part', $part)
-                ->whereHas('questions', fn ($q) => $q->when($category, fn ($q) => $q->where('category', $category)))
-                ->inRandomOrder()
-                ->limit($request->integer('size', 3))
+                ->whereHas('questions', fn ($q) => $q
+                    ->when($category, fn ($q) => $q->where('category', $category))
+                    ->when($test, $inTest))
+                ->when($test, fn ($q) => $q->orderBy('id'), fn ($q) => $q->inRandomOrder()->limit($request->integer('size', 3)))
                 ->pluck('id');
 
             $questions = Question::query()
