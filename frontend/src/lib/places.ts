@@ -21,6 +21,9 @@ export const PARTS: PartInfo[] = [
   { part: 7, name: 'Đọc hiểu văn bản', place: 'Sa Pa', img: '/scenes/sa-pa.svg', desc: 'Đoạn đơn, đoạn kép, đoạn ba.', skill: 'reading' },
 ]
 
+/** Tranh gốc (thư mục public/journey) cho từng Part, dùng trong markup chép từ bản gốc */
+export const JOURNEY: Record<number, string> = { 1: '/journey/delta.svg', 2: '/journey/da-lat.svg', 3: '/journey/lai-thieu.svg', 4: '/journey/hai-phong.svg', 5: '/journey/hoi-an.svg', 6: '/journey/ha-noi.svg', 7: '/journey/sa-pa.svg' }
+
 export const partInfo = (n: number) => PARTS.find((p) => p.part === n) ?? PARTS[4]!
 
 /** Tranh cho các trang lớn */
