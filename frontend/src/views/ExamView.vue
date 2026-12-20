@@ -2,19 +2,19 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import { api, errorMessage } from '@/api/client'
-import type { Attempt, Question } from '@/api/types'
-import ChoiceList from '@/components/ChoiceList.vue'
-import AppLogo from '@/components/AppLogo.vue'
-import GroupBlock from '@/components/GroupBlock.vue'
-import LoadingState from '@/components/LoadingState.vue'
-import StemText from '@/components/StemText.vue'
+import type { Attempt, Question, QuestionGroup } from '@/api/types'
+import TmAudio from '@/components/tm/TmAudio.vue'
+import TmIcon from '@/components/tm/TmIcon.vue'
+import { partInfo } from '@/lib/places'
+import { I } from '@/lib/tmIcons'
 
 /**
- * Phòng thi:
+ * Phòng thi (markup gốc h1dReq_*):
  * - Gọi API bắt đầu lượt làm (hoặc làm tiếp lượt cũ chưa nộp).
  * - Đồng hồ đếm ngược theo deadline của server (không tin đồng hồ máy người dùng).
  * - Đáp án lưu tạm vào localStorage để tải lại trang không mất bài.
- * - Hết giờ tự nộp.
+ * - Mỗi màn là 1 câu lẻ hoặc cả nhóm câu dùng chung đoạn văn / audio (như bản gốc "Câu 147–148").
+ * - Hết giờ tự nộp. Nộp tay thì hiện hộp xác nhận (dLTK2q_*) báo số câu bỏ trống.
  */
 const route = useRoute()
 const router = useRouter()
@@ -23,37 +23,56 @@ const attempt = ref<Attempt | null>(null)
 const questions = ref<Question[]>([])
 const answers = ref<Record<number, string>>({})
 const flagged = ref<Set<number>>(new Set())
-const index = ref(0)
+/** Đáp án tự gạch loại trừ (chuột phải hoặc nút "Loại"), dạng "idCâu-nhãn" */
+const eliminated = ref<Set<string>>(new Set())
+const screen = ref(0)
 const remaining = ref(0) // giây còn lại
 const loading = ref(true)
 const error = ref<string | null>(null)
 const submitting = ref(false)
+const confirmOpen = ref(false)
+const navTab = ref<'all' | 'lc' | 'rc'>('all')
 let clockOffset = 0 // chênh lệch giữa đồng hồ server và máy người dùng
 let timer: number | undefined
 
 const storageKey = computed(() => `attempt_${attempt.value?.id}_answers`)
-const current = computed(() => questions.value[index.value])
 const answeredCount = computed(() => Object.keys(answers.value).length)
 
-/** "Câu 4–6" cho nhóm câu đang làm */
-const groupRange = computed(() => {
-  const gid = current.value?.group?.id
-  if (!gid) return ''
-  const idx = questions.value.flatMap((q, i) => (q.group?.id === gid ? [i + 1] : []))
-  return `Câu ${idx[0]}–${idx[idx.length - 1]}`
-})
-/** Đoạn văn dài (Part 6, 7) thì chia 2 cột */
-const twoColumns = computed(() => !!current.value?.group?.passage)
-
-/** Phiếu trả lời chia theo Part: [{ part: 1, items: [{ q, i }] }, ...] */
-const sheet = computed(() => {
-  const out: { part: number; items: { q: Question; i: number }[] }[] = []
+/** Mỗi màn: 1 câu lẻ hoặc cả nhóm câu cùng group; n = số thứ tự câu trong đề (từ 1) */
+const screens = computed(() => {
+  const out: { group: QuestionGroup | null; items: { q: Question; n: number }[] }[] = []
   questions.value.forEach((q, i) => {
-    if (out[out.length - 1]?.part !== q.part) out.push({ part: q.part, items: [] })
-    out[out.length - 1]!.items.push({ q, i })
+    const last = out[out.length - 1]
+    if (q.group && last?.group?.id === q.group.id) last.items.push({ q, n: i + 1 })
+    else out.push({ group: q.group ?? null, items: [{ q, n: i + 1 }] })
   })
   return out
 })
+const screenOf = (qid: number) => screens.value.findIndex((s) => s.items.some(({ q }) => q.id === qid))
+const current = computed(() => screens.value[screen.value])
+const first = computed(() => current.value?.items[0])
+const range = computed(() => {
+  const items = current.value?.items ?? []
+  return items.length > 1 ? `${items[0]!.n}–${items[items.length - 1]!.n}` : `${items[0]?.n ?? ''}`
+})
+const audio = computed(() => current.value?.group?.audio_url ?? first.value?.q.audio_url ?? null)
+const image = computed(() => current.value?.group?.image_url ?? first.value?.q.image_url ?? null)
+const passages = computed(() => (current.value?.group?.passage ?? '').split(/\n-{3,}\n/).filter(Boolean))
+const isListening = computed(() => (first.value?.q.part ?? 5) <= 4)
+
+/** Phiếu câu hỏi chia theo Part, lọc theo tab Nghe / Đọc */
+const sheet = computed(() => {
+  const out: { part: number; items: { q: Question; n: number }[] }[] = []
+  questions.value.forEach((q, i) => {
+    if (navTab.value === 'lc' && q.part > 4) return
+    if (navTab.value === 'rc' && q.part <= 4) return
+    if (out[out.length - 1]?.part !== q.part) out.push({ part: q.part, items: [] })
+    out[out.length - 1]!.items.push({ q, n: i + 1 })
+  })
+  return out
+})
+const lcCount = computed(() => questions.value.filter((q) => q.part <= 4).length)
+const unanswered = computed(() => questions.value.map((q, i) => ({ q, n: i + 1 })).filter(({ q }) => !answers.value[q.id]))
 
 onMounted(async () => {
   try {
@@ -70,11 +89,14 @@ onMounted(async () => {
     loading.value = false
   }
 })
-
 onBeforeUnmount(() => window.clearInterval(timer))
 
 // lưu tạm mỗi khi chọn đáp án
-watch(answers, (v) => localStorage.setItem(storageKey.value, JSON.stringify(v)), { deep: true })
+const savedAt = ref<string | null>(null)
+watch(answers, (v) => {
+  localStorage.setItem(storageKey.value, JSON.stringify(v))
+  savedAt.value = new Date().toLocaleTimeString('vi-VN')
+}, { deep: true })
 
 // cảnh báo khi rời trang lúc chưa nộp
 onBeforeRouteLeave(() => {
@@ -87,29 +109,39 @@ function tick() {
   if (!attempt.value) return
   const now = Date.now() + clockOffset
   remaining.value = Math.max(0, Math.round((new Date(attempt.value.deadline_at).getTime() - now) / 1000))
-  if (remaining.value === 0) submit(true)
+  if (remaining.value === 0) submit()
 }
-
 const clock = computed(() => {
-  const m = Math.floor(remaining.value / 60)
+  const h = Math.floor(remaining.value / 3600)
+  const m = Math.floor((remaining.value % 3600) / 60)
   const s = remaining.value % 60
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+  return [h, m, s].map((x) => String(x).padStart(2, '0')).join(':')
 })
 
-function choose(label: string) {
-  if (current.value) answers.value[current.value.id] = label
+function choose(q: Question, label: string) {
+  answers.value[q.id] = label
+  eliminated.value.delete(`${q.id}-${label}`)
+}
+function toggleEliminate(q: Question, label: string) {
+  const k = `${q.id}-${label}`
+  if (eliminated.value.has(k)) eliminated.value.delete(k)
+  else {
+    eliminated.value.add(k)
+    if (answers.value[q.id] === label) delete answers.value[q.id]
+  }
+}
+function toggleFlag(q: Question) {
+  flagged.value.has(q.id) ? flagged.value.delete(q.id) : flagged.value.add(q.id)
+}
+function go(i: number) {
+  if (i < 0 || i >= screens.value.length) return
+  screen.value = i
+  window.scrollTo({ top: 0 })
 }
 
-function toggleFlag() {
-  const id = current.value!.id
-  flagged.value.has(id) ? flagged.value.delete(id) : flagged.value.add(id)
-}
-
-async function submit(auto = false) {
+async function submit() {
   if (submitting.value || !attempt.value) return
-  const left = questions.value.length - answeredCount.value
-  if (!auto && !window.confirm(left ? `Còn ${left} câu chưa làm. Nộp bài?` : 'Nộp bài?')) return
-
+  confirmOpen.value = false
   submitting.value = true
   window.clearInterval(timer)
   try {
@@ -122,77 +154,162 @@ async function submit(auto = false) {
   }
 }
 
-// phím tắt: A-D để chọn, mũi tên để chuyển câu
+/** Câu đang "nhắm" của phím tắt: câu đầu tiên chưa làm trong màn, nếu làm hết thì câu cuối */
+const keyTarget = computed(() => current.value?.items.find(({ q }) => !answers.value[q.id])?.q ?? current.value?.items[current.value.items.length - 1]?.q)
+// phím tắt: A-D chọn, mũi tên chuyển màn, F đánh dấu
 function onKey(e: KeyboardEvent) {
+  if (confirmOpen.value || ['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement).tagName)) return
   const k = e.key.toUpperCase()
-  if (['A', 'B', 'C', 'D'].includes(k) && current.value?.choices.some((c) => c.label === k)) choose(k)
-  if (e.key === 'ArrowRight' && index.value < questions.value.length - 1) index.value++
-  if (e.key === 'ArrowLeft' && index.value > 0) index.value--
+  const q = keyTarget.value
+  if (q && ['A', 'B', 'C', 'D'].includes(k) && q.choices.some((c) => c.label === k)) choose(q, k)
+  else if (k === 'F' && q) toggleFlag(q)
+  else if (e.key === 'ArrowRight') go(screen.value + 1)
+  else if (e.key === 'ArrowLeft') go(screen.value - 1)
 }
 onMounted(() => window.addEventListener('keydown', onKey))
 onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+
+const optClass = (q: Question, label: string) => ({
+  h1dReq_selected: answers.value[q.id] === label,
+  h1dReq_eliminated: eliminated.value.has(`${q.id}-${label}`),
+})
+/** Part 1, 2 không in chữ đáp án trong đề thật: chỉ có (A)–(D) */
+const quietTitle = (q: Question) => (q.part === 1 ? 'Look at the photograph and choose the statement that best describes what you see.' : 'Listen to the question and choose the best response.')
 </script>
 
 <template>
-  <LoadingState :loading="loading" :error="error">
-    <div v-if="attempt && current" class="min-h-screen bg-app text-fg">
-      <!-- Thanh trên: tên đề, đồng hồ, nộp bài -->
-      <header class="sticky top-0 z-20 border-b border-border bg-white/95 backdrop-blur">
-        <div class="mx-auto flex h-[72px] max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6">
-          <div class="flex min-w-0 items-center gap-3"><AppLogo compact /><div class="min-w-0"><p class="truncate text-lg font-bold">{{ attempt.test?.title }}</p><p class="text-sm text-fg2">Đã làm {{ answeredCount }}/{{ questions.length }} câu</p></div></div>
-          <div class="flex items-center gap-3">
-            <span class="rounded-2xl px-4 py-2 font-mono text-xl font-bold tabular-nums"
-              :class="remaining < 300 ? 'bg-rose-100 text-rose-700' : 'bg-sunken'">⏱ {{ clock }}</span>
-            <button class="btn-teal !py-2.5" :disabled="submitting" @click="submit()">{{ submitting ? 'Đang nộp…' : 'Nộp bài' }}</button>
-          </div>
+  <div class="h1dReq_container">
+    <div v-if="loading" class="h1dReq_loading">Đang mở phòng thi...<span class="h1dReq_loadingSub">Đang lấy đề và đồng hồ từ máy chủ</span></div>
+    <div v-else-if="error && !attempt" class="h1dReq_errorState">
+      <p class="h1dReq_errorText">{{ error }}</p>
+      <RouterLink class="h1dReq_primaryBtn" :to="`/de-thi/${route.params.slug}`">Quay lại</RouterLink>
+    </div>
+
+    <template v-else-if="attempt && current">
+      <header class="h1dReq_topBar">
+        <div class="h1dReq_barLeft">
+          <RouterLink class="h1dReq_quitLink" :to="`/de-thi/${route.params.slug}`"><TmIcon :d="I.x" :size="14" />Thoát</RouterLink>
+          <div class="h1dReq_testTitle">{{ attempt.test?.title }} <span class="h1dReq_modeTag">({{ questions.length }} câu · {{ attempt.test?.duration_minutes }} phút)</span></div>
         </div>
+        <div class="h1dReq_timerGroup">
+          <TmIcon :d="I.clock" />
+          <span class="h1dReq_timerText" :class="{ h1dReq_timerWarning: remaining <= 300 && remaining > 60, h1dReq_timerDanger: remaining <= 60 }" title="Thời gian còn lại">{{ clock }}</span>
+        </div>
+        <div class="h1dReq_barRight">
+          <div v-if="savedAt" class="h1dReq_autoSaveBadge" :title="`Đã tự động lưu bài làm lúc ${savedAt}`"><TmIcon :d="I.checkCircle" /><span class="h1dReq_autoSaveText">Đã lưu tự động</span></div>
+          <span class="h1dReq_progressBadge"><span class="h1dReq_progressLabel">Đã làm </span><strong>{{ answeredCount }}</strong> / {{ questions.length }}</span>
+          <button type="button" class="h1dReq_submitExamBtn" :disabled="submitting" @click="confirmOpen = true">{{ submitting ? 'Đang nộp…' : 'Nộp bài' }} <TmIcon :d="I.flag" /></button>
+        </div>
+        <div class="h1dReq_progressTrack" aria-hidden="true"><i :style="{ width: `${(100 * answeredCount) / questions.length}%` }" /></div>
       </header>
+      <p v-if="error" class="h1dReq_offlineNoticeBar">Nộp bài lỗi: {{ error }}. Đáp án vẫn được lưu tạm, thử nộp lại.</p>
 
-      <div class="mx-auto grid w-full max-w-[1400px] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_300px]">
-        <!-- Câu hỏi -->
-        <section class="grid gap-5" :class="twoColumns ? 'xl:grid-cols-2' : ''">
-          <GroupBlock v-if="current.group" :group="current.group" :range="groupRange" :class="twoColumns ? 'xl:sticky xl:top-24 xl:max-h-[calc(100vh-8rem)] xl:overflow-auto' : ''" />
-
-          <div class="panel h-fit space-y-5 p-6 sm:p-7">
-            <div class="flex items-center justify-between">
-              <p class="text-lg font-bold">Câu {{ index + 1 }} <span class="font-normal text-fg2">/ {{ questions.length }}</span> <span class="tag-teal ml-2">Part {{ current.part }}</span></p>
-              <button class="text-sm" :class="flagged.has(current.id) ? 'font-semibold text-accent-dark' : 'text-fg2'" @click="toggleFlag">
-                {{ flagged.has(current.id) ? '★ Đã đánh dấu' : '☆ Đánh dấu xem lại' }}
-              </button>
+      <div class="h1dReq_examLayout">
+        <section class="h1dReq_questionArea" :class="{ h1dReq_readingSplit: passages.length }">
+          <div class="h1dReq_questionMeta">
+            <div class="h1dReq_metaLeft">
+              <span class="h1dReq_partBadge" :data-skill="isListening ? 'lc' : 'rc'">Part {{ first!.q.part }}: {{ partInfo(first!.q.part).name }}</span>
+              <strong class="h1dReq_qNumber">Câu {{ range }}</strong>
             </div>
-            <img v-if="current.image_url" :src="current.image_url" alt="" class="max-h-80 rounded-2xl border border-border" />
-            <audio v-if="current.audio_url" :key="current.audio_url" :src="current.audio_url" controls class="w-full" />
-            <p v-if="current.passage" class="whitespace-pre-line rounded-2xl bg-paper p-5 leading-relaxed">{{ current.passage }}</p>
-            <StemText v-if="current.stem" :text="current.stem" />
-            <p v-else-if="current.part <= 2" class="text-fg2">Nghe audio và chọn đáp án đúng.</p>
-            <ChoiceList :choices="current.choices" :selected="answers[current.id]" @select="choose" />
-            <div class="flex justify-between pt-2">
-              <button class="btn-ghost" :disabled="index === 0" @click="index--">← Câu trước</button>
-              <button class="btn-ghost" :disabled="index === questions.length - 1" @click="index++">Câu sau →</button>
-            </div>
-            <p class="text-xs text-fg2">Mẹo: bấm phím A–D để chọn, ← → để chuyển câu.</p>
+            <button v-if="current.items.length === 1" type="button" class="h1dReq_flagBtn h1dReq_flagBtnMain" :class="{ h1dReq_flagged: flagged.has(first!.q.id) }" @click="toggleFlag(first!.q)">
+              <TmIcon :d="I.flag" /><span class="h1dReq_flagLabel">{{ flagged.has(first!.q.id) ? 'Đã đánh dấu' : 'Đánh dấu xem lại' }}</span>
+            </button>
           </div>
-        </section>
 
-        <!-- Bảng câu hỏi (phiếu trả lời) -->
-        <aside class="panel h-fit p-5 lg:sticky lg:top-24">
-          <p class="mb-3 font-bold">Phiếu trả lời · đã làm {{ answeredCount }}/{{ questions.length }}</p>
-          <div class="max-h-[60vh] space-y-3 overflow-auto pr-1">
-            <div v-for="block in sheet" :key="block.part">
-              <p class="mb-1.5 text-xs font-bold tracking-wide text-fg2 uppercase">Part {{ block.part }}</p>
-              <div class="grid grid-cols-6 gap-1.5">
-                <button v-for="{ q, i } in block.items" :key="q.id"
-                  class="relative aspect-square rounded-xl text-xs font-semibold transition"
-                  :class="[i === index ? 'ring-2 ring-brand-600' : '', answers[q.id] ? 'bg-brand-600 text-white' : 'bg-sunken hover:bg-brand-50']"
-                  @click="index = i">
-                  {{ i + 1 }}
-                  <span v-if="flagged.has(q.id)" class="absolute -top-1 -right-1 size-2.5 rounded-full bg-accent" />
+          <TmAudio v-if="audio" :key="audio" :src="audio" :title="`Bài nghe câu ${range}`" hotkeys />
+          <div v-if="image" class="h1dReq_imageWrapper"><img :src="image" :alt="`Ảnh câu ${range}`" class="h1dReq_questionImage" /></div>
+
+          <!-- Câu lẻ -->
+          <div v-if="current.items.length === 1" :data-exam-q="first!.n">
+            <div class="h1dReq_questionTitle" :class="{ h1dReq_questionTitleQuiet: !first!.q.stem }"><span>{{ first!.q.stem ?? quietTitle(first!.q) }}</span></div>
+            <div class="h1dReq_optionsList" :class="{ h1dReq_optionsGrid: first!.q.part <= 2 }">
+              <div v-for="c in first!.q.choices" :key="c.label" class="h1dReq_optionRow">
+                <button type="button" class="h1dReq_optionItem" :class="optClass(first!.q, c.label)" :aria-pressed="answers[first!.q.id] === c.label" title="Chuột phải để gạch bỏ đáp án loại trừ" @click="choose(first!.q, c.label)" @contextmenu.prevent="toggleEliminate(first!.q, c.label)">
+                  <span class="h1dReq_optionLetter Z6gZxG_letter">{{ c.label }}</span>
+                  <span v-if="c.text" class="h1dReq_optionText">{{ c.text }}</span>
                 </button>
+                <button type="button" class="h1dReq_eliminateBtn" :class="{ h1dReq_eliminateBtnOn: eliminated.has(`${first!.q.id}-${c.label}`) }" :aria-label="`Gạch loại trừ đáp án ${c.label}`" @click="toggleEliminate(first!.q, c.label)">Loại</button>
               </div>
             </div>
           </div>
+
+          <!-- Nhóm câu: đoạn văn bên trái (nếu có), câu hỏi bên phải -->
+          <div v-else :class="passages.length ? 'h1dReq_readingColumns' : ''">
+            <div v-if="passages.length" class="h1dReq_passageWrap">
+              <div v-for="(p, i) in passages" :key="i" class="h1dReq_passageBox"><p v-for="(line, li) in p.split(/\n+/)" :key="li">{{ line }}</p></div>
+            </div>
+            <div class="h1dReq_groupedStack">
+              <div v-for="{ q, n } in current.items" :key="q.id" :data-exam-q="n" class="h1dReq_groupedQuestion">
+                <div class="h1dReq_groupedHead">
+                  <strong class="h1dReq_qNumber">Câu {{ n }}</strong>
+                  <button type="button" class="h1dReq_flagBtn" :class="{ h1dReq_flagged: flagged.has(q.id) }" @click="toggleFlag(q)"><TmIcon :d="I.flag" /> {{ flagged.has(q.id) ? 'Đã đánh dấu' : 'Đánh dấu' }}</button>
+                </div>
+                <div v-if="q.stem" class="h1dReq_questionTitle"><span>{{ q.stem }}</span></div>
+                <div class="h1dReq_optionsList">
+                  <div v-for="c in q.choices" :key="c.label" class="h1dReq_optionRow">
+                    <button type="button" class="h1dReq_optionItem" :class="optClass(q, c.label)" :aria-pressed="answers[q.id] === c.label" @click="choose(q, c.label)" @contextmenu.prevent="toggleEliminate(q, c.label)">
+                      <span class="h1dReq_optionLetter Z6gZxG_letter">{{ c.label }}</span>
+                      <span v-if="c.text" class="h1dReq_optionText">{{ c.text }}</span>
+                    </button>
+                    <button type="button" class="h1dReq_eliminateBtn" :class="{ h1dReq_eliminateBtnOn: eliminated.has(`${q.id}-${c.label}`) }" :aria-label="`Gạch loại trừ đáp án ${c.label}`" @click="toggleEliminate(q, c.label)">Loại</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="h1dReq_navActionRow">
+            <button type="button" class="h1dReq_navBtn" :disabled="screen === 0" @click="go(screen - 1)"><TmIcon :d="I.arrowLeft" /> Câu trước</button>
+            <span class="h1dReq_keyHint" aria-hidden="true"><kbd>A</kbd>–<kbd>D</kbd> chọn · Chuột phải gạch loại trừ · <kbd>←</kbd> <kbd>→</kbd> chuyển câu · <kbd>F</kbd> đánh dấu</span>
+            <span class="h1dReq_navCount">{{ range }} / {{ questions.length }}</span>
+            <button v-if="screen < screens.length - 1" type="button" class="h1dReq_navBtn h1dReq_navBtnPrimary" @click="go(screen + 1)">Câu sau <TmIcon :d="I.arrowRight" /></button>
+            <button v-else type="button" class="h1dReq_navBtn h1dReq_navBtnPrimary" @click="confirmOpen = true">Nộp bài <TmIcon :d="I.flag" /></button>
+          </div>
+        </section>
+
+        <aside class="h1dReq_navigatorCard" aria-label="Bảng câu hỏi">
+          <div class="h1dReq_paletteHeader"><strong>Bảng câu hỏi</strong><span>{{ answeredCount }} / {{ questions.length }} đã làm</span></div>
+          <div v-if="lcCount && lcCount < questions.length" class="h1dReq_navTabs">
+            <button type="button" class="h1dReq_navTabBtn" :class="{ h1dReq_activeTab: navTab === 'all' }" @click="navTab = 'all'">Tất cả ({{ questions.length }})</button>
+            <button type="button" class="h1dReq_navTabBtn" :class="{ h1dReq_activeTab: navTab === 'lc' }" @click="navTab = 'lc'">Nghe (1-{{ lcCount }})</button>
+            <button type="button" class="h1dReq_navTabBtn" :class="{ h1dReq_activeTab: navTab === 'rc' }" @click="navTab = 'rc'">Đọc ({{ lcCount + 1 }}-{{ questions.length }})</button>
+          </div>
+          <div class="h1dReq_legendRow">
+            <div class="h1dReq_legendItem"><span class="h1dReq_legendDot h1dReq_legendAnswered" /><span>Đã làm</span></div>
+            <div class="h1dReq_legendItem"><span class="h1dReq_legendDot" /><span>Chưa làm</span></div>
+            <div class="h1dReq_legendItem"><span class="h1dReq_legendDot h1dReq_legendFlag" /><span>Cờ</span></div>
+          </div>
+          <div class="h1dReq_questionsGrid">
+            <template v-for="g in sheet" :key="g.part">
+              <div class="h1dReq_paletteGroup">Part {{ g.part }}: {{ partInfo(g.part).name }}</div>
+              <button
+                v-for="{ q, n } in g.items" :key="q.id" type="button" class="h1dReq_paletteBtn"
+                :class="{ h1dReq_answered: answers[q.id], h1dReq_current: screenOf(q.id) === screen, h1dReq_flagged: flagged.has(q.id) }" @click="go(screenOf(q.id))"
+              >{{ n }}</button>
+            </template>
+          </div>
         </aside>
       </div>
-    </div>
-  </LoadingState>
+
+      <!-- Hộp xác nhận nộp bài -->
+      <div v-if="confirmOpen" class="dLTK2q_overlay" role="dialog" aria-modal="true" aria-labelledby="confirmDialogTitle" @click.self="confirmOpen = false">
+        <div class="dLTK2q_card animate-slide-up">
+          <div class="dLTK2q_iconWrap" :data-danger="unanswered.length > 0 ? 'false' : undefined"><TmIcon :d="I.alertCircle" :size="22" /></div>
+          <h3 id="confirmDialogTitle" class="dLTK2q_title">Nộp bài?</h3>
+          <p class="dLTK2q_message">
+            Bạn đã làm {{ answeredCount }}/{{ questions.length }} câu.<template v-if="unanswered.length"> {{ unanswered.length }} câu bỏ trống tính là sai.</template> Nộp xong không thể sửa.
+          </p>
+          <div v-if="unanswered.length" class="h1dReq_confirmLists">
+            <button type="button" class="h1dReq_checkJump" @click="confirmOpen = false; go(screenOf(unanswered[0]!.q.id))">
+              <span>Bỏ trống <b>{{ unanswered.length }}</b></span><span>Đến câu {{ unanswered[0]!.n }} <TmIcon :d="I.arrowRight" /></span>
+            </button>
+          </div>
+          <div class="dLTK2q_actionRow">
+            <button type="button" class="dLTK2q_cancelBtn" @click="confirmOpen = false">Ở lại</button>
+            <button type="button" class="dLTK2q_confirmBtn" @click="submit">Nộp bài</button>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
 </template>
