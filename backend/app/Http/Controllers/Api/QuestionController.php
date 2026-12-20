@@ -18,6 +18,8 @@ class QuestionController extends Controller
             'category' => ['nullable', 'string'],
             'level' => ['nullable', 'integer'],
             'search' => ['nullable', 'string', 'max:100'],
+            'has_tip' => ['nullable', 'boolean'],
+            'random' => ['nullable', 'boolean'],
             'per_page' => ['nullable', 'integer', 'between:1,100'],
         ]);
 
@@ -26,8 +28,12 @@ class QuestionController extends Controller
             ->when($request->part, fn ($q, $part) => $q->where('part', $part))
             ->when($request->category, fn ($q, $cat) => $q->where('category', $cat))
             ->when($request->level, fn ($q, $level) => $q->where('level', $level))
-            ->when($request->search, fn ($q, $s) => $q->where('stem', 'like', "%$s%"))
-            ->orderBy('id')
+            // tìm trong nội dung câu, và cả trong mẹo nếu đang ở trang Mẹo thi (gom trong 1 nhóm điều kiện)
+            ->when($request->search, fn ($q, $s) => $q->where(fn ($w) => $w->where('stem', 'like', "%$s%")
+                ->when($request->boolean('has_tip'), fn ($w) => $w->orWhere('tip', 'like', "%$s%"))))
+            // trang Mẹo thi: chỉ lấy câu có mẹo giải nhanh
+            ->when($request->boolean('has_tip'), fn ($q) => $q->whereNotNull('tip')->where('tip', '!=', ''))
+            ->when($request->boolean('random'), fn ($q) => $q->inRandomOrder(), fn ($q) => $q->orderBy('id'))
             ->paginate($request->integer('per_page', 20));
 
         return QuestionDetailResource::collection($questions);

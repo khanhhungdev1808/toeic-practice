@@ -7,12 +7,16 @@ use App\Http\Requests\CheckAnswerRequest;
 use App\Http\Resources\QuestionDetailResource;
 use App\Http\Resources\QuestionResource;
 use App\Models\Question;
+use App\Models\QuestionGroup;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** Luyện nhanh 5 câu, không cần đăng nhập */
+/** Luyện tập không tính giờ, không cần đăng nhập: chấm từng câu ngay khi chọn */
 class PracticeController extends Controller
 {
+    /** Part có câu lẻ; các Part còn lại luyện theo nhóm câu (đoạn hội thoại, đoạn văn) */
+    private const SINGLE_PARTS = [1, 2, 5];
+
     public function daily(Request $request)
     {
         $request->validate(['category' => ['nullable', 'string']]);
@@ -28,9 +32,50 @@ class PracticeController extends Controller
         return QuestionResource::collection($questions);
     }
 
+    /**
+     * Một lượt luyện theo Part (và dạng câu nếu có).
+     * Part 1, 2, 5: lấy ngẫu nhiên `size` câu (mặc định 10).
+     * Part 3, 4, 6, 7: lấy ngẫu nhiên `size` nhóm (mặc định 3) và tất cả câu trong nhóm,
+     * vì câu hỏi của các Part này phải đi kèm đoạn hội thoại/đoạn văn chung.
+     */
+    public function part(Request $request, int $part)
+    {
+        abort_unless($part >= 1 && $part <= 7, 404);
+        $request->validate([
+            'category' => ['nullable', 'string'],
+            'size' => ['nullable', 'integer', 'between:1,30'],
+        ]);
+        $category = $request->category;
+
+        if (in_array($part, self::SINGLE_PARTS)) {
+            $questions = Question::query()
+                ->with(['choices', 'group'])
+                ->where('part', $part)
+                ->when($category, fn ($q) => $q->where('category', $category))
+                ->inRandomOrder()
+                ->limit($request->integer('size', 10))
+                ->get();
+        } else {
+            $groupIds = QuestionGroup::query()
+                ->where('part', $part)
+                ->whereHas('questions', fn ($q) => $q->when($category, fn ($q) => $q->where('category', $category)))
+                ->inRandomOrder()
+                ->limit($request->integer('size', 3))
+                ->pluck('id');
+
+            $questions = Question::query()
+                ->with(['choices', 'group'])
+                ->whereIn('question_group_id', $groupIds)
+                ->orderBy('question_group_id')->orderBy('id')
+                ->get();
+        }
+
+        return QuestionResource::collection($questions);
+    }
+
     public function check(CheckAnswerRequest $request): JsonResponse
     {
-        $question = Question::with('choices')->findOrFail($request->question_id);
+        $question = Question::with(['choices', 'group'])->findOrFail($request->question_id);
 
         return response()->json([
             'correct' => $question->answer === $request->selected,

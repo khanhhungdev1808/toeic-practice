@@ -18,7 +18,10 @@ class TestController extends Controller
             ->withCount('questions')
             ->when($user, fn ($q) => $q
                 ->withMax(['attempts as best_score' => fn ($a) => $a->where('user_id', $user->id)], 'total_score')
-                ->withCount(['attempts as my_attempts_count' => fn ($a) => $a->where('user_id', $user->id)->whereNotNull('submitted_at')]))
+                ->withCount(['attempts as my_attempts_count' => fn ($a) => $a->where('user_id', $user->id)->whereNotNull('submitted_at')])
+                // còn lượt làm dở (chưa nộp, còn giờ) thì hiện nút "Làm tiếp"
+                ->withExists(['attempts as in_progress' => fn ($a) => $a->where('user_id', $user->id)
+                    ->whereNull('submitted_at')->where('deadline_at', '>', now())]))
             ->orderBy('id')
             ->get();
 

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Word;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -46,7 +48,36 @@ class StatsController extends Controller
 
         $totals = (clone $submitted)->selectRaw('count(*) as attempts, sum(correct_count) as correct, sum(total_questions) as questions')->first();
 
+        // Ngày có học: có nộp bài thi hoặc có ôn flashcard (60 ngày gần nhất)
+        $since = today()->subDays(60);
+        $days = (clone $submitted)->where('submitted_at', '>=', $since)->pluck('submitted_at')
+            ->concat($user->words()->wherePivot('last_reviewed_at', '>=', $since)->pluck('user_words.last_reviewed_at'))
+            ->map(fn ($t) => CarbonImmutable::parse($t)->toDateString())
+            ->unique()->sort()->values();
+
+        // Chuỗi ngày học liên tiếp, tính lùi từ hôm nay (hôm nay chưa học thì tính từ hôm qua)
+        $streak = 0;
+        $day = CarbonImmutable::today();
+        if (! $days->contains($day->toDateString())) {
+            $day = $day->subDay();
+        }
+        while ($days->contains($day->toDateString())) {
+            $streak++;
+            $day = $day->subDay();
+        }
+
+        $latestFull = (clone $submitted)->whereNotNull('total_score')->latest('submitted_at')->first();
+
         return response()->json([
+            'activity_days' => $days,
+            'streak' => $streak,
+            'today' => [
+                'words_reviewed' => $user->words()->wherePivot('last_reviewed_at', '>=', today())->count(),
+                'attempts' => (clone $submitted)->where('submitted_at', '>=', today())->count(),
+            ],
+            'words_total' => Word::count(),
+            'best_score' => (clone $submitted)->max('total_score'),
+            'latest_score' => $latestFull?->total_score,
             'attempts' => (int) $totals->attempts,
             'questions_answered' => (int) $totals->questions,
             'accuracy' => $totals->questions ? round(100 * $totals->correct / $totals->questions) : null,

@@ -21,6 +21,7 @@ class TestResource extends JsonResource
             // điểm cao nhất của người đang đăng nhập (nếu có)
             'best_score' => $this->when(isset($this->best_score), fn () => $this->best_score),
             'attempts_count' => $this->when(isset($this->my_attempts_count), fn () => $this->my_attempts_count),
+            'in_progress' => $this->when(isset($this->in_progress), fn () => (bool) $this->in_progress),
         ];
     }
 }

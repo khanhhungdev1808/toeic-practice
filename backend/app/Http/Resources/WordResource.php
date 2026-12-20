@@ -17,6 +17,7 @@ class WordResource extends JsonResource
             'meaning' => $this->meaning,
             'band' => $this->band,
             'example' => $this->example,
+            'topic' => $this->whenLoaded('topic', fn () => ['slug' => $this->topic->slug, 'name' => $this->topic->name]),
             // trạng thái học của người đang đăng nhập: null | learning | known
             'status' => $this->when(array_key_exists('my_status', $this->getAttributes()), fn () => $this->my_status),
         ];

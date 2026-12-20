@@ -20,7 +20,11 @@ Route::get('/questions', [Api\QuestionController::class, 'index']);
 Route::get('/questions/categories', [Api\QuestionController::class, 'categories']);
 Route::get('/questions/{question}', [Api\QuestionController::class, 'show']);
 Route::get('/practice/daily', [Api\PracticeController::class, 'daily']);
+Route::get('/practice/part/{part}', [Api\PracticeController::class, 'part'])->whereNumber('part');
 Route::post('/practice/check', [Api\PracticeController::class, 'check']);
+Route::get('/words', [Api\WordController::class, 'index']);
+Route::get('/words/random', [Api\WordController::class, 'random']);
+Route::get('/words/session', [Api\WordController::class, 'session']);
 Route::get('/tests', [Api\TestController::class, 'index']);
 Route::get('/tests/{test:slug}', [Api\TestController::class, 'show']);
 Route::get('/topics', [Api\TopicController::class, 'index']);
@@ -30,7 +34,9 @@ Route::get('/topics/{topic:slug}/words', [Api\TopicController::class, 'words']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [Api\AuthController::class, 'me']);
     Route::post('/logout', [Api\AuthController::class, 'logout']);
+    Route::put('/me', [Api\ProfileController::class, 'update']);
     Route::get('/me/stats', [Api\StatsController::class, 'show']);
+    Route::get('/me/mistakes', [Api\MistakeController::class, 'index']);
 
     Route::post('/tests/{test:slug}/attempts', [Api\AttemptController::class, 'store']);
     Route::get('/attempts', [Api\AttemptController::class, 'index']);
