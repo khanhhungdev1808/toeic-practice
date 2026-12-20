@@ -1,16 +1,35 @@
 <script setup lang="ts">
-import { ArrowRight, Check, LogOut, Target, User, Wrench } from 'lucide-vue-next'
-import { onMounted, reactive, ref } from 'vue'
+/**
+ * Trang Tài khoản. Markup theo trang hồ sơ gốc (VBdWPW_*): thẻ bưu thiếp Khuê Văn Các,
+ * thanh chọn nhóm, mỗi nhóm một section (chỉ hiện nhóm đang chọn, giống bản gốc).
+ * Bỏ các phần cần dịch vụ ngoài (Google, cộng đồng, gói Pro); avatar dùng chữ cái đầu thay linh vật.
+ */
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, errorMessage } from '@/api/client'
 import type { Stats } from '@/api/types'
-import { SCENES } from '@/lib/places'
+import TmIcon from '@/components/tm/TmIcon.vue'
+import { I } from '@/lib/tmIcons'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
 const router = useRouter()
-const tab = ref<'goal' | 'account'>('goal')
+type Section = 'goal' | 'achievements' | 'account'
+const section = ref<Section>('goal')
+const sections: { k: Section; label: string; icon: string }[] = [
+  { k: 'goal', label: 'Mục tiêu', icon: I.target },
+  { k: 'achievements', label: 'Thành tích', icon: I.award },
+  { k: 'account', label: 'Tài khoản', icon: I.shield },
+]
+
 const stats = ref<Stats | null>(null)
+const mistakes = ref<number | null>(null)
+onMounted(async () => {
+  const [s, m] = await Promise.all([api.get('/me/stats'), api.get('/me/mistakes').catch(() => null)])
+  stats.value = s.data
+  mistakes.value = m ? (m.data.data ?? m.data).length : null
+})
+
 const goal = reactive({
   target_score: auth.user?.target_score ?? 650,
   daily_minutes: auth.user?.daily_minutes ?? 30,
@@ -20,8 +39,6 @@ const name = ref(auth.user?.name ?? '')
 const saving = ref(false)
 const saved = ref(false)
 const err = ref<string | null>(null)
-
-onMounted(async () => { stats.value = (await api.get('/me/stats')).data })
 
 async function save(payload: Record<string, unknown>) {
   saving.value = true
@@ -37,6 +54,14 @@ async function save(payload: Record<string, unknown>) {
   }
 }
 const saveGoal = () => save({ ...goal, exam_date: goal.exam_date || null })
+const saveLabel = computed(() => (saved.value ? 'Đã lưu' : saving.value ? 'Đang lưu…' : 'Lưu thay đổi'))
+
+/** Gợi ý dưới ô ngày thi: còn bao nhiêu ngày */
+const examHint = computed(() => {
+  if (!goal.exam_date) return 'Có thể bổ sung ngày thi sau.'
+  const days = Math.ceil((+new Date(goal.exam_date) - Date.now()) / 86400000)
+  return days >= 0 ? `Còn ${days} ngày tới ngày thi.` : 'Ngày thi đã qua, hãy chọn ngày mới.'
+})
 
 async function logout() {
   await auth.logout()
@@ -46,82 +71,138 @@ const today = new Date().toISOString().slice(0, 10)
 </script>
 
 <template>
-  <!-- Thẻ hồ sơ -->
-  <section class="relative overflow-hidden rounded-[2rem] border border-border bg-white">
-    <img :src="SCENES.khueVan.img" alt="" class="absolute inset-y-0 right-0 hidden h-full w-[45%] object-cover [mask-image:linear-gradient(to_right,transparent,#000_35%)] md:block" />
-    <span class="absolute top-5 right-6 hidden rounded-lg bg-white/95 px-3 py-1.5 text-sm font-extrabold tracking-widest text-fg shadow md:block">KHUÊ VĂN CÁC · HÀ NỘI</span>
-    <div class="relative flex flex-wrap items-center gap-6 p-8">
-      <span class="grid size-24 place-items-center rounded-full border-4 border-white bg-gold text-4xl font-extrabold text-teal-deep shadow-lg">{{ auth.user?.name.charAt(0).toUpperCase() }}</span>
-      <div>
-        <p class="eyebrow">{{ auth.isAdmin ? 'Quản trị viên' : 'Học viên' }}</p>
-        <h1 class="text-4xl font-extrabold tracking-tight md:text-5xl">{{ auth.user?.name }}</h1>
-        <p class="mt-1 text-fg2">{{ auth.user?.email }}</p>
-      </div>
-    </div>
-    <div class="airmail relative h-1.5" />
-    <div class="relative flex flex-wrap items-center justify-between gap-3 px-8 py-4 text-fg2">
-      <p>Tiến độ được lưu trên máy chủ, đăng nhập máy khác vẫn còn.</p>
-      <div class="flex gap-2">
-        <RouterLink v-if="auth.isAdmin" to="/admin" class="btn-pill"><Wrench class="size-4" /> Quản trị</RouterLink>
-        <button class="btn-pill !text-rose-700" @click="logout"><LogOut class="size-4" /> Đăng xuất</button>
-      </div>
-    </div>
-  </section>
-
-  <div class="mt-6 grid grid-cols-2 gap-1 rounded-3xl border border-border bg-white p-1.5">
-    <button v-for="t in [{ k: 'goal', l: 'Mục tiêu', i: Target }, { k: 'account', l: 'Tài khoản', i: User }] as const" :key="t.k"
-      class="flex items-center justify-center gap-2 rounded-2xl py-3 text-lg font-semibold transition"
-      :class="tab === t.k ? 'bg-brand-50 text-brand-700 shadow-[inset_0_-3px_0_#0f766e]' : 'text-fg2 hover:text-fg'" @click="tab = t.k">
-      <component :is="t.i" class="size-5" />{{ t.l }}
-    </button>
-  </div>
-
-  <div v-if="tab === 'goal'" class="mt-6">
-    <div class="mb-5 flex items-center gap-4">
-      <span class="grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-700"><Target class="size-6" /></span>
-      <div><p class="text-2xl font-bold">Mục tiêu của bạn</p><p class="text-fg2">Trang Hôm nay sẽ gợi ý bài theo mục tiêu này.</p></div>
-    </div>
-    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
-      <form class="panel space-y-5 p-6 sm:p-7" @submit.prevent="saveGoal">
-        <div class="grid gap-5 sm:grid-cols-2">
-          <label><span class="mb-2 block font-bold">Mục tiêu điểm số</span>
-            <select v-model.number="goal.target_score" class="field bg-sunken"><option v-for="s in [450, 550, 650, 750, 850, 990]" :key="s" :value="s">{{ s }}+</option></select>
-          </label>
-          <label><span class="mb-2 block font-bold">Phút mỗi ngày</span>
-            <select v-model.number="goal.daily_minutes" class="field bg-sunken"><option v-for="m in [15, 30, 45, 60, 90]" :key="m" :value="m">{{ m }} phút</option></select>
-          </label>
+  <div class="VBdWPW_container">
+    <!-- Thẻ hồ sơ -->
+    <header class="VBdWPW_hero">
+      <div class="VBdWPW_landscape">
+        <div class="VBdWPW_identity">
+          <span aria-hidden="true" style="flex: none; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; border: 4px solid #fff; background: #f4c95d; color: #134e4a; font-size: 2rem; font-weight: 800; box-shadow: 0 6px 16px rgba(15, 118, 110, 0.18)">
+            {{ auth.user?.name.charAt(0).toUpperCase() }}
+          </span>
+          <div>
+            <span class="VBdWPW_level">{{ auth.isAdmin ? 'Quản trị viên' : 'Học viên' }}</span>
+            <h1>{{ auth.user?.name }}</h1>
+            <span class="VBdWPW_place" aria-hidden="true">Khuê Văn Các · Hà Nội</span>
+            <div class="VBdWPW_actions">
+              <RouterLink v-if="auth.isAdmin" class="VBdWPW_edit" to="/admin">Trang quản trị <TmIcon :d="I.arrowRight" :size="16" /></RouterLink>
+              <button type="button" class="VBdWPW_edit" @click="section = 'account'">Sửa hồ sơ <TmIcon :d="I.arrowRight" :size="16" /></button>
+            </div>
+          </div>
         </div>
-        <label class="block"><span class="mb-2 block font-bold">Ngày thi dự kiến</span>
-          <input v-model="goal.exam_date" type="date" :min="today" class="field bg-sunken" />
-          <span class="mt-1.5 block text-sm text-fg2">Có thể bổ sung sau. Từ 60 phút/ngày, lộ trình sẽ gợi ý làm full test.</span>
-        </label>
-        <p v-if="err" class="rounded-xl bg-rose-50 px-4 py-2 text-rose-700">{{ err }}</p>
-        <div class="flex items-center justify-between border-t border-border pt-5">
-          <span class="text-fg2">Mục tiêu {{ goal.target_score }}+</span>
-          <button class="btn-teal" :disabled="saving"><Check v-if="saved" class="size-5" />{{ saved ? 'Đã lưu' : saving ? 'Đang lưu…' : 'Lưu thay đổi' }}</button>
+      </div>
+      <div class="VBdWPW_footer">
+        <span class="VBdWPW_fieldHint">Tiến độ lưu trên máy chủ, đăng nhập máy khác vẫn còn.</span>
+        <span class="VBdWPW_fieldHint">{{ auth.user?.email }}</span>
+      </div>
+    </header>
+
+    <nav class="VBdWPW_sectionNav" aria-label="Nhóm trên trang">
+      <div class="VBdWPW_sectionNavInner" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+        <a v-for="s in sections" :key="s.k" :href="`#profile-${s.k}`" class="VBdWPW_sectionNavChip" :aria-current="section === s.k" @click.prevent="section = s.k">
+          <TmIcon :d="s.icon" :size="18" />{{ s.label }}
+        </a>
+      </div>
+    </nav>
+
+    <!-- Mục tiêu -->
+    <section v-if="section === 'goal'" id="profile-goal" class="VBdWPW_section">
+      <div class="VBdWPW_sectionHead">
+        <span class="VBdWPW_sectionIcon" aria-hidden="true"><TmIcon :d="I.target" :size="22" /></span>
+        <div>
+          <h2 class="VBdWPW_sectionTitle">Mục tiêu của bạn</h2>
+          <p class="VBdWPW_sectionSub">Trang Hôm nay sẽ gợi ý bài theo mục tiêu này.</p>
+        </div>
+      </div>
+      <div class="VBdWPW_goalGrid">
+        <form class="VBdWPW_card" @submit.prevent="saveGoal">
+          <div class="VBdWPW_pair">
+            <div class="VBdWPW_formGroup">
+              <label for="profile-score" class="VBdWPW_formLabel">Mục tiêu điểm số</label>
+              <select id="profile-score" v-model.number="goal.target_score" class="VBdWPW_dateInput">
+                <option v-for="s in [450, 550, 650, 750, 850, 900]" :key="s" :value="s">{{ s }}+</option>
+              </select>
+            </div>
+            <div class="VBdWPW_formGroup">
+              <label for="profile-minutes" class="VBdWPW_formLabel">Phút mỗi ngày</label>
+              <select id="profile-minutes" v-model.number="goal.daily_minutes" class="VBdWPW_dateInput">
+                <option v-for="m in [15, 20, 30, 45, 60, 75, 90, 120]" :key="m" :value="m">{{ m }} phút</option>
+              </select>
+            </div>
+          </div>
+          <div class="VBdWPW_formGroup">
+            <label class="VBdWPW_formLabel" for="profile-exam-date">Ngày thi dự kiến</label>
+            <div class="VBdWPW_dateInputRow">
+              <input id="profile-exam-date" v-model="goal.exam_date" type="date" :min="today" class="VBdWPW_dateInput" />
+            </div>
+            <p class="VBdWPW_fieldHint" role="status">{{ examHint }}</p>
+          </div>
+          <p v-if="err" class="VBdWPW_fieldHint" style="color: var(--danger-text)">{{ err }}</p>
+          <div class="VBdWPW_saveBtnRow">
+            <span class="VBdWPW_saveHint">Mục tiêu {{ goal.target_score }}+</span>
+            <button type="submit" class="btn-primary btn-sm" :disabled="saving">{{ saveLabel }}</button>
+          </div>
+        </form>
+        <div class="VBdWPW_card VBdWPW_scoreCard">
+          <div class="VBdWPW_scoreTop">
+            <span class="VBdWPW_scoreLabel">Điểm dự đoán hiện tại</span>
+          </div>
+          <div v-if="stats?.latest_score" class="VBdWPW_scoreEmpty">
+            <p class="VBdWPW_scoreEmptyTitle" style="font-size: 2.6rem">{{ stats.latest_score }}</p>
+            <p class="VBdWPW_scoreEmptyText">Theo đề full gần nhất · {{ stats.latest_score >= goal.target_score ? 'đã đạt mục tiêu' : `còn ${goal.target_score - stats.latest_score} điểm tới mục tiêu ${goal.target_score}+` }}.</p>
+            <RouterLink class="btn-secondary btn-sm" to="/tien-do">Xem tiến độ <TmIcon :d="I.arrowRight" :size="16" /></RouterLink>
+          </div>
+          <div v-else class="VBdWPW_scoreEmpty">
+            <p class="VBdWPW_scoreEmptyTitle">Bạn đang ở mức nào?</p>
+            <p class="VBdWPW_scoreEmptyText">Làm một đề full 200 câu để biết bạn còn cách mục tiêu {{ goal.target_score }}+ bao nhiêu điểm.</p>
+            <RouterLink class="btn-secondary btn-sm" to="/de-thi">Làm đề thi thử <TmIcon :d="I.arrowRight" :size="16" /></RouterLink>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Thành tích -->
+    <section v-else-if="section === 'achievements'" id="profile-achievements" class="VBdWPW_section">
+      <div class="VBdWPW_sectionHead" data-tone="success">
+        <span class="VBdWPW_sectionIcon" aria-hidden="true"><TmIcon :d="I.award" :size="22" /></span>
+        <div>
+          <h2 class="VBdWPW_sectionTitle">Thành tích</h2>
+          <p class="VBdWPW_sectionSub">Tính từ lịch sử học trên tài khoản của bạn.</p>
+        </div>
+      </div>
+      <div class="VBdWPW_statsMiniGrid">
+        <RouterLink class="VBdWPW_statBox" to="/tien-do"><span class="VBdWPW_statBoxValue" data-tone="warning">{{ stats?.streak ?? 0 }}</span><span class="VBdWPW_statBoxLabel">Ngày liên tiếp</span></RouterLink>
+        <RouterLink class="VBdWPW_statBox" to="/de-thi"><span class="VBdWPW_statBoxValue" data-tone="primary">{{ stats?.best_score ?? '—' }}</span><span class="VBdWPW_statBoxLabel">Điểm cao nhất</span></RouterLink>
+        <RouterLink class="VBdWPW_statBox" to="/hoc"><span class="VBdWPW_statBoxValue" data-tone="success">{{ stats?.words_known ?? 0 }}</span><span class="VBdWPW_statBoxLabel">Từ đã thuộc</span></RouterLink>
+        <RouterLink class="VBdWPW_statBox" to="/hoc/so-tay"><span class="VBdWPW_statBoxValue" data-tone="danger">{{ mistakes ?? '—' }}</span><span class="VBdWPW_statBoxLabel">Câu cần ôn</span></RouterLink>
+      </div>
+    </section>
+
+    <!-- Tài khoản -->
+    <section v-else id="profile-account" class="VBdWPW_section">
+      <div class="VBdWPW_sectionHead">
+        <span class="VBdWPW_sectionIcon" aria-hidden="true"><TmIcon :d="I.shield" :size="22" /></span>
+        <div>
+          <h2 class="VBdWPW_sectionTitle">Quản trị tài khoản</h2>
+          <p class="VBdWPW_sectionSub">Tên hiển thị và đăng xuất.</p>
+        </div>
+      </div>
+      <form class="VBdWPW_card" @submit.prevent="save({ name })">
+        <div class="VBdWPW_pair">
+          <div class="VBdWPW_formGroup">
+            <label for="profile-name" class="VBdWPW_formLabel">Tên hiển thị</label>
+            <input id="profile-name" v-model="name" class="VBdWPW_dateInput" required maxlength="100" />
+          </div>
+          <div class="VBdWPW_formGroup">
+            <label for="profile-email" class="VBdWPW_formLabel">Email</label>
+            <input id="profile-email" :value="auth.user?.email" class="VBdWPW_dateInput" disabled />
+          </div>
+        </div>
+        <p v-if="err" class="VBdWPW_fieldHint" style="color: var(--danger-text)">{{ err }}</p>
+        <div class="VBdWPW_saveBtnRow">
+          <button type="button" class="btn-secondary btn-sm" @click="logout"><TmIcon :d="I.logOut" :size="16" /> Đăng xuất</button>
+          <button type="submit" class="btn-primary btn-sm" :disabled="saving">{{ saveLabel }}</button>
         </div>
       </form>
-      <div class="rounded-[2rem] border border-border bg-gradient-to-br from-brand-50 to-white p-7">
-        <p class="eyebrow">Điểm dự đoán hiện tại</p>
-        <template v-if="stats?.latest_score">
-          <p class="mt-3 text-6xl font-extrabold text-brand-700">{{ stats.latest_score }}</p>
-          <p class="mt-2 text-fg2">Theo đề full gần nhất · {{ stats.latest_score >= goal.target_score ? 'đã đạt mục tiêu 🎉' : `còn ${goal.target_score - stats.latest_score} điểm tới mục tiêu` }}</p>
-        </template>
-        <template v-else>
-          <p class="mt-3 text-3xl font-bold">Bạn đang ở mức nào?</p>
-          <p class="mt-2 text-fg2">Làm một đề full 200 câu để biết còn cách mục tiêu {{ goal.target_score }}+ bao xa.</p>
-        </template>
-        <RouterLink to="/de-thi" class="btn-ghost mt-6">Làm đề thi thử <ArrowRight class="size-5" /></RouterLink>
-      </div>
-    </div>
+    </section>
   </div>
-
-  <form v-else class="panel mt-6 max-w-2xl space-y-5 p-6 sm:p-7" @submit.prevent="save({ name })">
-    <label class="block"><span class="mb-2 block font-bold">Tên hiển thị</span><input v-model="name" class="field bg-sunken" required maxlength="100" /></label>
-    <label class="block"><span class="mb-2 block font-bold">Email</span><input :value="auth.user?.email" class="field bg-sunken text-fg2" disabled /></label>
-    <p v-if="err" class="rounded-xl bg-rose-50 px-4 py-2 text-rose-700">{{ err }}</p>
-    <div class="flex justify-end border-t border-border pt-5">
-      <button class="btn-teal" :disabled="saving"><Check v-if="saved" class="size-5" />{{ saved ? 'Đã lưu' : 'Lưu thay đổi' }}</button>
-    </div>
-  </form>
 </template>
