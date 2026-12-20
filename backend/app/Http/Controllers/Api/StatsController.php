@@ -48,8 +48,8 @@ class StatsController extends Controller
 
         $totals = (clone $submitted)->selectRaw('count(*) as attempts, sum(correct_count) as correct, sum(total_questions) as questions')->first();
 
-        // Ngày có học: có nộp bài thi hoặc có ôn flashcard (60 ngày gần nhất)
-        $since = today()->subDays(60);
+        // Ngày có học: có nộp bài thi hoặc có ôn flashcard (12 tuần gần nhất, khớp lịch học ở trang Tiến độ)
+        $since = today()->subWeeks(12);
         $days = (clone $submitted)->where('submitted_at', '>=', $since)->pluck('submitted_at')
             ->concat($user->words()->wherePivot('last_reviewed_at', '>=', $since)->pluck('user_words.last_reviewed_at'))
             ->map(fn ($t) => CarbonImmutable::parse($t)->toDateString())
