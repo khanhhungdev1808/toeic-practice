@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { ArrowRight, Award, BookOpen, ChevronDown, ChevronRight, Search, Sparkles } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import { api } from '@/api/client'
 import type { Stats } from '@/api/types'
-import Ring from '@/components/ui/Ring.vue'
-import SceneHero from '@/components/ui/SceneHero.vue'
+import LogoMark from '@/components/LogoMark.vue'
+import TmIcon from '@/components/tm/TmIcon.vue'
 import { catHint, catLabel, isVocabCategory } from '@/lib/categories'
-import { SCENES } from '@/lib/places'
+import { I } from '@/lib/tmIcons'
 import { useAuthStore } from '@/stores/auth'
 import LearnTabs from './LearnTabs.vue'
 
 /**
+ * Markup hcFylG_* và bưu thiếp zbRorW_* chép từ trang /ngu-phap gốc.
  * Ngữ pháp Part 5–6, chia 3 chặng theo mức độ hay gặp trong kho đề:
  * chủ điểm chiếm nhiều câu nhất học trước. Trạng thái mỗi chủ điểm lấy từ tỉ lệ đúng của bạn.
  */
@@ -51,10 +51,10 @@ const topics = computed(() => {
 })
 
 const STATUS = {
-  new: { label: 'Chưa học', cls: 'bg-sunken text-fg2' },
-  weak: { label: 'Cần củng cố', cls: 'bg-rose-50 text-rose-700' },
-  practicing: { label: 'Đang luyện', cls: 'bg-amber-50 text-accent-dark' },
-  solid: { label: 'Nắm chắc', cls: 'bg-brand-50 text-brand-700' },
+  new: { label: 'Chưa học', tone: 'hcFylG_toneMuted' },
+  weak: { label: 'Cần củng cố', tone: 'hcFylG_toneAlert' },
+  practicing: { label: 'Đang luyện', tone: 'hcFylG_toneWarn' },
+  solid: { label: 'Nắm chắc', tone: 'hcFylG_toneGood' },
 } as const
 
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase()
@@ -62,9 +62,9 @@ const shown = computed(() => topics.value.filter((t) => (filter.value === 'all' 
   && (!search.value || plain(t.label + ' ' + t.hint).includes(plain(search.value)))))
 
 const STAGES = [
-  { n: 1, title: 'Nền tảng hay gặp nhất', goal: '450+', img: SCENES.hoiAn.img, test: 'Nền tảng', desc: 'Mỗi chủ điểm chiếm trên 8% số câu ngữ pháp trong kho đề. Học trước tiên.', min: 0.08, max: 1 },
-  { n: 2, title: 'Gặp thường xuyên', goal: '650+', img: SCENES.daLat.img, test: 'Trọng tâm Part 5–6', desc: 'Từ 1% đến 8% số câu: xuất hiện gần như đề nào cũng có.', min: 0.01, max: 0.08 },
-  { n: 3, title: 'Ít gặp hơn', goal: '800+', img: SCENES.summit.img, test: 'Nâng cao & bẫy khó', desc: 'Dưới 1% số câu, nhưng hay là câu phân loại điểm cao.', min: 0, max: 0.01 },
+  { n: 1, title: 'Nền tảng hay gặp nhất', goal: '450+', img: '/journey/dong-ho.svg', test: 'Nền tảng', desc: 'Mỗi chủ điểm chiếm trên 8% số câu ngữ pháp trong kho đề. Học trước tiên.', min: 0.08, max: 1 },
+  { n: 2, title: 'Gặp thường xuyên', goal: '650+', img: '/journey/hoi-an.svg', test: 'Trọng tâm Part 5–6', desc: 'Từ 1% đến 8% số câu: xuất hiện gần như đề nào cũng có.', min: 0.01, max: 0.08 },
+  { n: 3, title: 'Ít gặp hơn', goal: '800+', img: '/journey/sa-pa.svg', test: 'Nâng cao & bẫy khó', desc: 'Dưới 1% số câu, nhưng hay là câu phân loại điểm cao.', min: 0, max: 0.01 },
 ]
 const stages = computed(() => STAGES.map((s) => ({
   ...s,
@@ -76,100 +76,140 @@ const learned = computed(() => topics.value.filter((t) => t.status !== 'new').le
 const nextTopic = computed(() => topics.value.find((t) => t.status === 'new' || t.status === 'weak'))
 const count = (k: string) => (k === 'all' ? topics.value.length : topics.value.filter((t) => t.status === k).length)
 const practiceLink = (t: { main: { part: number; category: string } }) => ({ path: `/luyen-tap/part/${t.main.part}`, query: { category: t.main.category } })
+const RING = 2 * Math.PI * 26
+/** Câu/đề: số câu của chủ điểm chia cho số đề trong kho (ước lượng tần suất như cột bên phải bản gốc) */
+const perTest = (total: number) => { const v = total / Math.max(testCount.value, 1); return v < 1 ? '<1' : String(Math.round(v)) }
+const testCount = ref(0)
+onMounted(async () => { testCount.value = (await api.get('/tests')).data.data.length })
 </script>
 
 <template>
   <LearnTabs />
-
-  <SceneHero variant="postcard" :img="SCENES.pottery.img" place="Gốm Lái Thiêu" min-h="280px">
-    <h1 class="text-4xl font-extrabold tracking-tight md:text-5xl">Ngữ pháp TOEIC</h1>
-    <p class="mt-3 text-lg text-fg2">{{ topics.length }} chủ điểm Part 5–6 trong 3 chặng · luyện bằng câu thật trong đề</p>
-    <template #corner>
-      <RouterLink to="/try" class="flex items-center gap-1.5 rounded-full bg-teal-deep px-4 py-2 font-bold text-white shadow-lg">Thử 5 câu <ChevronDown class="size-4" /></RouterLink>
-    </template>
-  </SceneHero>
-
-  <div class="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_370px]">
-    <div>
-      <div class="flex flex-wrap gap-2">
-        <button v-for="f in [['all', 'Tất cả'], ['new', 'Chưa học'], ['weak', 'Cần củng cố'], ['practicing', 'Đang luyện'], ['solid', 'Nắm chắc']] as const" :key="f[0]"
-          class="rounded-full border px-4 py-2 transition" :class="filter === f[0] ? 'border-brand-600 bg-brand-50 font-bold text-brand-700' : 'border-border bg-white hover:border-brand-500'"
-          @click="filter = f[0]">{{ f[1] }} ({{ count(f[0]) }})</button>
-      </div>
-      <label class="mt-4 flex max-w-sm items-center gap-3 rounded-full border border-border bg-white px-4">
-        <Search class="size-4 text-fg2" /><input v-model="search" class="w-full bg-transparent py-3 outline-none" placeholder="Tìm chủ điểm" />
-      </label>
-
-      <template v-for="s in stages" :key="s.n">
-        <div v-if="s.items.length" class="mt-8">
-          <div class="mb-3 flex items-center gap-4">
-            <div class="stamp h-16 w-20 shrink-0 -rotate-3"><img :src="s.img" alt="" class="size-full rounded-sm object-cover" /></div>
-            <div class="flex-1">
-              <span class="tag-teal !text-sm tracking-wide uppercase">Chặng {{ s.n }} · Mục tiêu {{ s.goal }}</span>
-              <p class="mt-1 text-2xl font-bold">{{ s.title }}</p>
-              <p class="text-fg2">{{ s.desc }}</p>
+  <div class="hcFylG_container" data-grammar-hub="true">
+    <div class="zbRorW_postcard" data-scene="dong-ho">
+      <div class="zbRorW_cover">
+        <div class="zbRorW_copy">
+          <header class="hcFylG_headRow">
+            <div class="hcFylG_head">
+              <h1 class="hcFylG_title">Ngữ pháp TOEIC</h1>
+              <p class="hcFylG_subtitle">{{ topics.length }} chủ điểm Part 5–6 trong 3 chặng · luyện bằng câu thật trong đề.</p>
             </div>
-            <span class="font-bold text-fg2">{{ s.learned }}/{{ s.size }}</span>
-          </div>
-          <div class="panel divide-y divide-border overflow-hidden">
-            <RouterLink v-for="(t, i) in s.items" :key="t.label" :to="practiceLink(t)" class="group flex items-center gap-4 px-5 py-4 hover:bg-hover">
-              <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-sunken text-lg font-bold text-fg2">{{ i + 1 }}</span>
-              <div class="min-w-0 flex-1">
-                <p class="text-lg font-bold">{{ t.label }}</p>
-                <p class="mt-0.5 flex flex-wrap items-center gap-2 text-fg2">
-                  <span class="rounded-md px-2 py-0.5 text-sm font-semibold" :class="STATUS[t.status].cls">{{ STATUS[t.status].label }}<template v-if="t.acc !== null"> · {{ t.acc }}%</template></span>
-                  {{ t.hint }}
-                </p>
-              </div>
-              <div class="text-right leading-tight">
-                <p class="text-xl font-extrabold">{{ t.total }}</p><p class="text-sm text-fg2">câu</p>
-              </div>
-              <ChevronRight class="size-5 text-fg2 transition group-hover:translate-x-1" />
-            </RouterLink>
-          </div>
-          <RouterLink :to="{ path: '/luyen-tap/part/5', query: { size: 10 } }"
-            class="mt-4 flex items-center gap-4 rounded-3xl border border-dashed border-brand-500/50 bg-brand-50/60 px-5 py-4 hover:bg-brand-50">
-            <span class="grid size-10 place-items-center rounded-full bg-white text-brand-700"><Award class="size-5" /></span>
-            <div class="flex-1"><p class="font-bold">Kiểm tra chặng {{ s.n }} · {{ s.test }}</p><p class="text-fg2">10 câu Part 5 tổng hợp, chấm từng câu</p></div>
-            <ChevronRight class="size-5" />
-          </RouterLink>
+          </header>
         </div>
-      </template>
-      <p v-if="!shown.length" class="py-16 text-center text-fg2">Không có chủ điểm nào khớp bộ lọc.</p>
-
-      <div class="mt-8 grid gap-4 md:grid-cols-2">
-        <RouterLink to="/ngan-hang" class="panel flex items-center gap-4 p-5 hover:border-brand-500">
-          <span class="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-700"><BookOpen class="size-5" /></span>
-          <div class="flex-1"><p class="font-bold">Từ vựng trong Part 5</p><p class="text-fg2">Câu chọn từ đúng nghĩa không phải ngữ pháp: luyện ở Ngân hàng</p></div><ChevronRight class="size-5" />
-        </RouterLink>
-        <RouterLink to="/hoc/meo-thi" class="panel flex items-center gap-4 p-5 hover:border-brand-500">
-          <span class="grid size-11 place-items-center rounded-xl bg-amber-50 text-accent-dark"><Sparkles class="size-5" /></span>
-          <div class="flex-1"><p class="font-bold">Mẹo giải nhanh</p><p class="text-fg2">Nhìn vị trí chỗ trống để đoán từ loại trong 5 giây</p></div><ChevronRight class="size-5" />
+        <RouterLink class="zbRorW_view" :to="{ path: '/luyen-tap/part/5', query: { size: 1 } }" aria-label="Thử 1 câu Part 5">
+          <span class="zbRorW_landscape" style="background-image: url('/journey/dong-ho.svg')" />
+          <span class="zbRorW_location"><TmIcon :d="I.mapPin" :size="14" /> Tranh Đông Hồ</span>
+          <span class="zbRorW_postage" aria-hidden="true"><LogoMark :size="40" /></span>
+          <span class="zbRorW_open">Thử 1 câu <TmIcon :d="I.chevronDown" /></span>
         </RouterLink>
       </div>
     </div>
 
-    <!-- Cột phải: tiến độ -->
-    <aside class="rounded-[2rem] border border-border bg-gradient-to-b from-brand-50 to-[#e2f2ed] p-6 xl:sticky xl:top-6">
-      <div class="flex items-center gap-5">
-        <Ring :value="learned" :max="topics.length" :size="96" />
-        <div><p class="text-2xl font-bold">Tiến độ từng chặng</p><p class="font-semibold text-fg2">Đã luyện {{ learned }}/{{ topics.length }} chủ điểm</p></div>
-      </div>
-      <div class="mt-5 space-y-2">
-        <div v-for="s in stages" :key="s.n" class="flex items-center gap-3 text-sm">
-          <span class="w-16 font-semibold">Chặng {{ s.n }}</span>
-          <div class="h-2 flex-1 rounded-full bg-white"><div class="h-2 rounded-full bg-brand-600" :style="{ width: `${s.size ? (100 * s.learned) / s.size : 0}%` }" /></div>
-          <span class="w-10 text-right text-fg2">{{ s.learned }}/{{ s.size }}</span>
+    <div class="hcFylG_hubLayout">
+      <div class="hcFylG_hubMain">
+        <div class="hcFylG_filterBar">
+          <div class="hcFylG_filterChips" role="group" aria-label="Lọc trạng thái chủ điểm">
+            <button v-for="k in ['all', 'new', 'weak', 'practicing', 'solid'] as const" :key="k" type="button" class="hcFylG_filterChip" :aria-pressed="filter === k" @click="filter = k">
+              {{ k === 'all' ? 'Tất cả' : STATUS[k].label }} ({{ count(k) }})
+            </button>
+          </div>
+          <select v-model="filter" class="hcFylG_mobileFilter" aria-label="Lọc trạng thái chủ điểm">
+            <option v-for="k in ['all', 'new', 'weak', 'practicing', 'solid'] as const" :key="k" :value="k">{{ k === 'all' ? 'Tất cả' : STATUS[k].label }} ({{ count(k) }})</option>
+          </select>
+          <label class="hcFylG_searchWrap">
+            <TmIcon :d="I.search" />
+            <input v-model="search" type="search" class="hcFylG_searchInput" placeholder="Tìm quy tắc" aria-label="Tìm chủ điểm ngữ pháp" />
+          </label>
         </div>
+
+        <section v-for="s in stages" :key="s.n" class="hcFylG_group" :aria-labelledby="`g-${s.n}`">
+          <div class="hcFylG_groupHead">
+            <span class="zbRorW_stamp" aria-hidden="true" :style="{ backgroundImage: `url(${s.img})` }" />
+            <div>
+              <div class="hcFylG_stageBandRow"><span class="hcFylG_stageBand">Chặng {{ s.n }} · Mục tiêu {{ s.goal }}</span></div>
+              <h2 :id="`g-${s.n}`" class="hcFylG_groupTitle">{{ s.title }}</h2>
+              <p class="hcFylG_groupNote">{{ s.desc }}</p>
+            </div>
+            <span class="hcFylG_groupCount">{{ s.learned }}/{{ s.size }}</span>
+          </div>
+          <ul class="hcFylG_rows">
+            <li v-for="(t, i) in s.items" :key="t.label">
+              <RouterLink class="hcFylG_row" :to="practiceLink(t)">
+                <span class="hcFylG_tile" :class="STATUS[t.status].tone" aria-hidden="true">
+                  <span v-if="t.status === 'new'" class="hcFylG_tileNum">{{ i + 1 }}</span>
+                  <TmIcon v-else :d="t.status === 'solid' ? I.check : I.bookOpen" :size="16" />
+                </span>
+                <span class="hcFylG_rowBody">
+                  <span class="hcFylG_rowTitle">{{ t.label }}</span>
+                  <span class="hcFylG_rowMeta">
+                    <span class="hcFylG_rowStatus" :class="STATUS[t.status].tone">{{ STATUS[t.status].label }}<template v-if="t.acc !== null"> · {{ t.acc }}%</template></span>
+                    <span class="hcFylG_rowSub">{{ t.hint || `Part ${[...t.parts].join(', ')}` }}</span>
+                  </span>
+                </span>
+                <span class="hcFylG_freq" :title="`${t.total} câu trong kho đề`"><b>{{ perTest(t.total) }}</b><small>câu/đề</small></span>
+              </RouterLink>
+            </li>
+          </ul>
+          <RouterLink class="hcFylG_checkpointRow" :to="{ path: '/luyen-tap/part/5', query: { size: 10 } }">
+            <span class="hcFylG_checkpointIcon" aria-hidden="true"><TmIcon :d="I.award" /></span>
+            <span class="hcFylG_checkpointBody">
+              <strong>Kiểm tra chặng {{ s.n }} · {{ s.test }}</strong>
+              <span>10 câu tổng hợp Part 5 · chấm ngay sau khi làm</span>
+            </span>
+            <TmIcon :d="I.chevronRight" />
+          </RouterLink>
+        </section>
+
+        <nav class="hcFylG_moreLinks" aria-label="Học thêm">
+          <RouterLink class="hcFylG_moreCard" to="/hoc">
+            <span class="hcFylG_tile hcFylG_toneInfo" aria-hidden="true"><TmIcon :d="I.bookOpen" :size="16" /></span>
+            <span class="hcFylG_rowBody"><span class="hcFylG_rowTitle">Từ vựng công sở</span><span class="hcFylG_rowSub">Nhiều câu Part 5, 6 là câu từ vựng, không phải ngữ pháp</span></span>
+            <TmIcon :d="I.chevronRight" />
+          </RouterLink>
+          <RouterLink class="hcFylG_moreCard" to="/hoc/meo-thi">
+            <span class="hcFylG_tile hcFylG_toneWarn" aria-hidden="true"><TmIcon :d="I.tip" :size="16" /></span>
+            <span class="hcFylG_rowBody"><span class="hcFylG_rowTitle">Mẹo giải nhanh</span><span class="hcFylG_rowSub">Mẹo và bẫy đề rút ra từ từng câu trong kho đề</span></span>
+            <TmIcon :d="I.chevronRight" />
+          </RouterLink>
+        </nav>
       </div>
-      <RouterLink v-if="nextTopic" :to="practiceLink(nextTopic)" class="mt-6 flex items-center gap-4 rounded-3xl bg-teal-deep p-5 text-white">
-        <div class="flex-1">
-          <p class="text-sm text-white/80">{{ nextTopic.status === 'weak' ? 'Cần củng cố' : 'Học tiếp' }} · ~10 phút</p>
-          <p class="text-xl font-bold">{{ nextTopic.label }}</p>
-        </div>
-        <span class="grid size-12 place-items-center rounded-full bg-white text-teal-deep"><ArrowRight class="size-5" /></span>
-      </RouterLink>
-      <RouterLink to="/luyen-tap/part/5" class="btn-ghost mt-3 w-full">Luyện Part 5 ngẫu nhiên</RouterLink>
-    </aside>
+
+      <aside class="hcFylG_progressRail" aria-label="Tiến độ học tập">
+        <section class="hcFylG_hero">
+          <details class="hcFylG_progressDetails">
+            <summary class="hcFylG_heroTop">
+              <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+                <circle cx="32" cy="32" r="26" class="hcFylG_ringTrack" />
+                <circle cx="32" cy="32" r="26" class="hcFylG_ringValue" :stroke-dasharray="`${topics.length ? (RING * learned) / topics.length : 0} ${RING}`" transform="rotate(-90 32 32)" />
+                <text x="32" y="37" text-anchor="middle" class="hcFylG_ringText">{{ learned }}/{{ topics.length }}</text>
+              </svg>
+              <span class="hcFylG_heroText">
+                <span class="hcFylG_heroTitle">Tiến độ từng chặng</span>
+                <span class="hcFylG_heroSub">Đã học {{ learned }}/{{ topics.length }} chủ điểm</span>
+              </span>
+              <TmIcon :d="I.chevronDown" />
+            </summary>
+            <p class="hcFylG_heroSub">Một chủ điểm tính là đã học khi bạn đã làm ít nhất một câu dạng đó trong đề hoặc phần luyện tập.</p>
+            <div class="hcFylG_railGroups">
+              <div v-for="s in stages" :key="s.n" class="hcFylG_railGroupRow">
+                <div class="hcFylG_railGroupMeta"><span>{{ s.title }}</span><b>{{ s.learned }}/{{ s.size }}</b></div>
+                <div class="hcFylG_railBarTrack" aria-hidden="true"><div class="hcFylG_railBarFill" :style="{ width: `${s.size ? (100 * s.learned) / s.size : 0}%` }" /></div>
+              </div>
+            </div>
+          </details>
+          <RouterLink v-if="nextTopic" class="hcFylG_nextCta" :to="practiceLink(nextTopic)">
+            <span class="hcFylG_nextText">
+              <small>{{ nextTopic.status === 'weak' ? 'Cần củng cố' : 'Chủ điểm tiếp theo' }} · {{ Math.min(nextTopic.total, 10) }} câu</small>
+              <strong>{{ nextTopic.label }}</strong>
+            </span>
+            <span class="hcFylG_nextGo" aria-hidden="true"><TmIcon :d="I.arrowRight" /></span>
+          </RouterLink>
+          <RouterLink class="hcFylG_placementBtn" :to="{ path: '/luyen-tap/part/5', query: { size: 10 } }">
+            <TmIcon :d="I.target" />
+            <span>Tìm bài phù hợp · 10 câu</span>
+          </RouterLink>
+        </section>
+      </aside>
+    </div>
   </div>
 </template>
