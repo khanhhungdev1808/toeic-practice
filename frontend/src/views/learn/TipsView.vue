@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { Bookmark, ChevronDown, Lightbulb, RotateCcw, Search, Target } from 'lucide-vue-next'
-import { onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { api } from '@/api/client'
 import type { Paginated, QuestionDetail } from '@/api/types'
-import ChoiceList from '@/components/ChoiceList.vue'
-import StemText from '@/components/StemText.vue'
+import LogoMark from '@/components/LogoMark.vue'
+import TmIcon from '@/components/tm/TmIcon.vue'
 import { catLabel } from '@/lib/categories'
-import { SCENES } from '@/lib/places'
+import { I } from '@/lib/tmIcons'
 import LearnTabs from './LearnTabs.vue'
 
 /**
+ * Markup NxOAia_* (trang /tips gốc), khối kiểm tra nhanh _49Y9Jq_* và phần chi tiết waiCHq_*.
  * Mẹo thi: mỗi câu trong kho đề có "mẹo giải nhanh". Trang này gom các mẹo đó theo Part,
  * cho tìm kiếm, lưu mẹo (localStorage) và mở lại câu gốc để thử.
  */
@@ -24,7 +24,10 @@ const lastPage = ref(1)
 const loading = ref(false)
 const open = ref<number | null>(null)
 const tried = ref<Record<number, string>>({})
-const showToday = ref(true)
+const more = ref<number | null>(null)
+/** Kết quả "Kiểm tra 10s" lưu trên máy: đúng -> vững, sai -> cần ôn */
+const results = ref<Record<number, 'verified' | 'needs_review'>>(JSON.parse(localStorage.getItem('tip_results') ?? '{}'))
+watch(results, (v) => localStorage.setItem('tip_results', JSON.stringify(v)), { deep: true })
 const saved = ref<number[]>(JSON.parse(localStorage.getItem('saved_tips') ?? '[]'))
 watch(saved, (v) => localStorage.setItem('saved_tips', JSON.stringify(v)), { deep: true })
 
@@ -67,72 +70,145 @@ function split(tip: string | null) {
   const m = t.match(/^(.{20,110}?[.:!?])\s+(.*)$/s)
   return m ? { title: m[1]!.replace(/[.:]$/, ''), body: m[2]! } : { title: t, body: '' }
 }
+
+function check(t: QuestionDetail, label: string) {
+  if (tried.value[t.id]) return
+  tried.value[t.id] = label
+  results.value[t.id] = label === t.answer ? 'verified' : 'needs_review'
+}
+const STATUS = { new: 'Chưa học', verified: 'Vững thực chiến', needs_review: 'Cần ôn lại' } as const
+const statusOf = (id: number) => results.value[id] ?? 'new'
+const audioOf = (t: QuestionDetail) => t.audio_url || t.group?.audio_url || null
+let player: HTMLAudioElement | null = null
+const playing = ref<number | null>(null)
+function play(t: QuestionDetail) {
+  player?.pause()
+  if (playing.value === t.id) return void (playing.value = null)
+  player = new Audio(audioOf(t)!)
+  player.onended = () => (playing.value = null)
+  player.play().catch(() => {})
+  playing.value = t.id
+}
+onBeforeUnmount(() => player?.pause())
 </script>
 
 <template>
   <LearnTabs />
-
-  <!-- Banner tối -->
-  <section class="relative overflow-hidden rounded-[2rem] bg-teal-deep text-white">
-    <img :src="SCENES.khueVan.img" alt="" class="absolute inset-y-0 right-0 hidden h-full w-[55%] object-cover [mask-image:linear-gradient(to_right,transparent,#000_40%)] sm:block" />
-    <div class="relative p-8 sm:p-10">
-      <p class="text-sm font-extrabold tracking-[.14em] text-gold uppercase">Văn Miếu · Hà Nội</p>
-      <h1 class="mt-2 text-5xl font-extrabold tracking-tight">Mẹo thi</h1>
-      <p class="mt-2 text-lg text-white/85">{{ total.toLocaleString('vi-VN') }} mẹo giải nhanh rút từ câu thật · 7 Part</p>
-      <div class="mt-7 flex flex-wrap gap-3">
-        <RouterLink to="/try" class="inline-flex items-center gap-2 rounded-2xl bg-gold px-6 py-3 font-bold text-teal-deep hover:brightness-95"><Target class="size-5" /> Kiểm tra 5 câu</RouterLink>
-        <button class="inline-flex items-center gap-2 rounded-2xl border border-white/30 px-6 py-3 font-bold hover:bg-white/10" @click="part = 'saved'"><Bookmark class="size-5" /> Mẹo đã lưu ({{ saved.length }})</button>
+  <div class="NxOAia_container">
+    <header class="NxOAia_head">
+      <div class="NxOAia_headText">
+        <span class="NxOAia_edition">Văn Miếu · Hà Nội</span>
+        <h1 class="NxOAia_title">Mẹo thi</h1>
+        <p class="NxOAia_subtitle">{{ total.toLocaleString('vi-VN') }} mẹo cho 7 Part · rút từ câu thật trong kho đề</p>
       </div>
-    </div>
-  </section>
+      <div class="NxOAia_headActions">
+        <RouterLink class="NxOAia_drillBtn" to="/try"><TmIcon :d="I.bookOpen" /> Kiểm tra 5 câu</RouterLink>
+        <button type="button" class="NxOAia_pdfBtn" @click="part = 'saved'"><TmIcon :d="I.bookmark" /> Mẹo đã lưu ({{ saved.length }})</button>
+      </div>
+    </header>
 
-  <label class="mt-6 flex items-center gap-3 rounded-2xl border border-border bg-white px-4">
-    <Search class="size-5 text-fg2" /><input v-model="search" class="w-full bg-transparent py-3.5 text-lg outline-none" placeholder="Tìm mẹo hoặc bẫy đề..." />
-  </label>
-  <div class="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-8">
-    <button v-for="p in [null, 1, 2, 3, 4, 5, 6, 7]" :key="String(p)" class="rounded-2xl border px-2 py-2.5 text-center transition"
-      :class="part === p ? 'border-brand-600 bg-brand-600 text-white' : 'border-border bg-white hover:border-brand-500'" @click="part = p">
-      <p class="font-bold">{{ p ? `Part ${p}` : 'Tất cả' }}</p>
-      <p class="text-sm" :class="part === p ? 'text-white/80' : 'text-fg2'">{{ p ? counts[p] ?? '…' : total }}</p>
-    </button>
-  </div>
-
-  <!-- Mẹo nên ôn hôm nay -->
-  <div v-if="today.length && part !== 'saved'" class="mt-5 rounded-3xl border border-amber-200 bg-[#fff8ef] p-5">
-    <button class="flex w-full items-center gap-3 text-left" @click="showToday = !showToday">
-      <span class="grid size-10 place-items-center rounded-full bg-amber-100 text-accent-dark"><Lightbulb class="size-5" /></span>
-      <span class="flex-1 text-lg font-bold">Mẹo nên ôn hôm nay</span>
-      <ChevronDown class="size-5 transition" :class="showToday ? 'rotate-180' : ''" />
-    </button>
-    <ul v-if="showToday" class="mt-4 space-y-2">
-      <li v-for="t in today" :key="t.id" class="rounded-2xl bg-white px-4 py-3"><span class="tag-teal mr-2">Part {{ t.part }}</span>{{ t.tip }}</li>
-    </ul>
-  </div>
-
-  <div class="mt-5 grid gap-4 lg:grid-cols-2" :class="{ 'opacity-60': loading }">
-    <article v-for="t in tips" :key="t.id" class="panel flex flex-col p-6">
-      <div class="flex items-center gap-2">
-        <span class="tag-teal">Part {{ t.part }}</span>
-        <span v-if="t.category" class="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-700">{{ catLabel(t.category) }}</span>
-        <span v-if="t.level" class="tag-teal">{{ t.level }}+</span>
-        <button class="ml-auto grid size-10 place-items-center rounded-xl border border-border" :class="saved.includes(t.id) ? 'bg-brand-600 text-white' : 'text-fg2 hover:bg-hover'" title="Lưu mẹo" @click="toggleSave(t.id)">
-          <Bookmark class="size-4" :class="saved.includes(t.id) ? 'fill-white' : ''" />
+    <section class="NxOAia_toolbar" aria-label="Bộ lọc mẹo">
+      <label class="NxOAia_search">
+        <TmIcon :d="I.search" />
+        <input v-model="search" type="search" placeholder="Tìm mẹo hoặc bẫy đề…" aria-label="Tìm mẹo" />
+      </label>
+      <div class="NxOAia_parts" role="group" aria-label="Chọn phần thi">
+        <button v-for="p in [null, 1, 2, 3, 4, 5, 6, 7]" :key="String(p)" type="button" :aria-pressed="part === p" @click="part = p">
+          {{ p ? `Part ${p}` : 'Tất cả' }} <small>{{ p ? counts[p] ?? '…' : total }}</small>
         </button>
+        <button type="button" :aria-pressed="part === 'saved'" @click="part = 'saved'">Đã lưu <small>{{ saved.length }}</small></button>
       </div>
-      <h3 class="mt-4 text-xl leading-snug font-bold">{{ split(t.tip).title }}</h3>
-      <p v-if="split(t.tip).body" class="mt-2 text-fg2">{{ split(t.tip).body }}</p>
-      <button class="mt-4 flex items-center gap-1 self-start font-semibold text-brand-700" @click="open = open === t.id ? null : t.id">
-        {{ open === t.id ? 'Ẩn câu gốc' : 'Thử câu gốc' }} <ChevronDown class="size-4 transition" :class="open === t.id ? 'rotate-180' : ''" />
-      </button>
-      <div v-if="open === t.id" class="mt-4 space-y-4 border-t border-border pt-4">
-        <audio v-if="t.audio_url || t.group?.audio_url" :src="(t.audio_url || t.group?.audio_url)!" controls class="w-full" />
-        <p v-if="t.group?.passage" class="max-h-56 overflow-auto rounded-2xl bg-app p-4 text-sm whitespace-pre-line">{{ t.group.passage }}</p>
-        <StemText v-if="t.stem" :text="t.stem" />
-        <ChoiceList :choices="t.choices" :selected="tried[t.id]" :answer="tried[t.id] ? t.answer : null" @select="(l) => (tried[t.id] = l)" />
-        <button v-if="tried[t.id]" class="flex items-center gap-1 text-sm text-fg2" @click="delete tried[t.id]"><RotateCcw class="size-4" /> Làm lại</button>
-      </div>
-    </article>
+    </section>
+
+    <section v-if="today.length && part !== 'saved'" class="NxOAia_priorityStrip" aria-label="Ưu tiên kiểm tra cho bạn">
+      <LogoMark :size="36" />
+      <details class="NxOAia_priorityDetails">
+        <summary>Mẹo nên ôn hôm nay <TmIcon :d="I.chevronDown" /></summary>
+        <div class="NxOAia_priorityGrid">
+          <div v-for="t in today" :key="t.id" class="NxOAia_priorityCard">
+            <div class="NxOAia_priorityMeta">
+              <span class="NxOAia_priorityReason">{{ t.level ? `Band ${t.level}+` : catLabel(t.category) }}</span>
+              <span class="NxOAia_priorityPart">Part {{ t.part }}</span>
+            </div>
+            <p class="NxOAia_priorityTitle">{{ split(t.tip).title }}</p>
+            <a class="NxOAia_priorityBtn" :href="`#tip-card-${t.id}`" @click="tips.some((x) => x.id === t.id) || tips.unshift(t); open = t.id"><TmIcon :d="I.bookOpen" /><span>Kiểm tra 10s</span></a>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <div class="NxOAia_tipsGrid" :style="{ opacity: loading ? 0.6 : 1 }">
+      <article v-for="t in tips" :id="`tip-card-${t.id}`" :key="t.id" class="NxOAia_tipCard" :class="{ NxOAia_verifiedCard: statusOf(t.id) === 'verified' }" :data-status="statusOf(t.id)">
+        <div class="NxOAia_badgeRow">
+          <span class="NxOAia_partBadge">Part {{ t.part }}</span>
+          <span v-if="t.category" class="NxOAia_typeBadge" data-type="trap">{{ catLabel(t.category) }}</span>
+          <span v-if="t.level" class="NxOAia_bandBadge">{{ t.level }}+</span>
+          <span class="NxOAia_badgeRight">
+            <span class="NxOAia_statusTag" :data-status="statusOf(t.id)"><span>{{ STATUS[statusOf(t.id)] }}</span></span>
+            <button type="button" class="NxOAia_iconActionBtn" :class="{ NxOAia_bookmarked: saved.includes(t.id) }" :aria-pressed="saved.includes(t.id)" title="Lưu mẹo để ôn lại" aria-label="Lưu mẹo để ôn lại" @click="toggleSave(t.id)"><TmIcon :d="I.bookmark" /></button>
+          </span>
+        </div>
+        <h2 class="NxOAia_tipTitle">{{ split(t.tip).title }}</h2>
+        <p v-if="split(t.tip).body" class="NxOAia_shortSummary">{{ split(t.tip).body }}</p>
+
+        <!-- Kiểm tra nhanh: làm lại chính câu gốc của mẹo -->
+        <div v-if="open === t.id" class="NxOAia_inlineCheckWrap">
+          <section class="_49Y9Jq_box" :class="{ _49Y9Jq_boxSolved: tried[t.id] === t.answer }" aria-label="Kiểm tra nhanh 10 giây">
+            <div class="_49Y9Jq_head">
+              <span class="_49Y9Jq_badge"><TmIcon :d="I.bookOpen" /><span>Kiểm tra 10 giây</span></span>
+              <button v-if="audioOf(t)" type="button" class="_49Y9Jq_audioBtn" :class="{ _49Y9Jq_audioBtnOn: playing === t.id }" @click="play(t)"><TmIcon :d="I.volume" /><span>{{ playing === t.id ? 'Đang phát...' : 'Nghe câu gốc' }}</span></button>
+            </div>
+            <p v-if="t.group?.passage" class="_49Y9Jq_passage" style="white-space: pre-line">{{ t.group.passage }}</p>
+            <p class="_49Y9Jq_question">{{ t.stem || 'Chọn đáp án đúng.' }}</p>
+            <div class="_49Y9Jq_optionList" role="group" aria-label="Chọn đáp án kiểm tra nhanh">
+              <button v-for="c in t.choices" :key="c.label" type="button" class="_49Y9Jq_optBtn" :disabled="!!tried[t.id]"
+                :class="{ _49Y9Jq_optRight: tried[t.id] && c.label === t.answer, _49Y9Jq_optWrong: tried[t.id] === c.label && c.label !== t.answer }" @click="check(t, c.label)">
+                <span class="_49Y9Jq_optKey">{{ c.label }}</span>
+                <span class="_49Y9Jq_optBody"><strong>{{ c.text || `Đáp án ${c.label}` }}</strong></span>
+              </button>
+            </div>
+            <div v-if="tried[t.id]" :class="tried[t.id] === t.answer ? '_49Y9Jq_fbRight' : '_49Y9Jq_fbWrong'">
+              <TmIcon :d="tried[t.id] === t.answer ? I.checkCircle : I.alertCircle" />
+              <div :class="tried[t.id] === t.answer ? '_49Y9Jq_fbRightBody' : '_49Y9Jq_fbWrongBody'">
+                <p><strong>{{ tried[t.id] === t.answer ? 'Chính xác, bạn đã áp dụng được mẹo.' : `Chưa đúng, đáp án là ${t.answer}.` }}</strong></p>
+                <p v-if="t.explanation">{{ t.explanation }}</p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Chi tiết: lời giải, bản dịch -->
+        <div v-if="more === t.id" class="NxOAia_details">
+          <div class="waiCHq_body">
+            <div class="waiCHq_formulaBox" role="note" aria-label="Mẹo">
+              <div class="waiCHq_formulaLabel"><TmIcon :d="I.zap" /><span>Mẹo chốt</span></div>
+              <p class="waiCHq_prose">{{ t.tip }}</p>
+            </div>
+            <p v-if="t.explanation" class="waiCHq_prose">{{ t.explanation }}</p>
+            <div v-if="t.translation" class="waiCHq_examplesStack">
+              <div class="waiCHq_exampleCard">
+                <div class="waiCHq_exampleHead"><span class="waiCHq_exampleTitle">Bản dịch</span></div>
+                <p class="waiCHq_exContext"><span>{{ t.translation }}</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="NxOAia_cardBottom">
+          <button type="button" class="NxOAia_verifyBtn" :class="{ NxOAia_verifyBtnOpen: open === t.id }" :aria-expanded="open === t.id" @click="open = open === t.id ? null : t.id">
+            <TmIcon :d="I.bookOpen" /><span>{{ open === t.id ? 'Ẩn kiểm tra' : 'Kiểm tra 10s' }}</span>
+          </button>
+          <button type="button" class="NxOAia_moreBtn" :aria-expanded="more === t.id" @click="more = more === t.id ? null : t.id">
+            <span>{{ more === t.id ? 'Thu gọn' : 'Chi tiết' }}</span><TmIcon :d="I.chevronDown" />
+          </button>
+          <RouterLink class="NxOAia_practiceLink" :to="{ path: `/luyen-tap/part/${t.part}`, query: t.category ? { category: t.category } : {} }">Luyện dạng này <TmIcon :d="I.arrowRight" /></RouterLink>
+        </div>
+      </article>
+    </div>
+    <div v-if="!tips.length && !loading" class="NxOAia_emptyState">
+      <p class="NxOAia_emptyTitle">{{ part === 'saved' ? 'Bạn chưa lưu mẹo nào' : 'Không tìm thấy mẹo nào' }}</p>
+      <p>{{ part === 'saved' ? 'Bấm biểu tượng dấu trang trên thẻ mẹo để lưu.' : 'Thử từ khoá khác hoặc chọn Part khác.' }}</p>
+    </div>
+    <div v-if="page < lastPage" class="NxOAia_loadMoreRow"><button type="button" class="btn-secondary" :disabled="loading" @click="page++; load(false)">Xem thêm mẹo</button></div>
   </div>
-  <p v-if="!tips.length && !loading" class="py-16 text-center text-fg2">{{ part === 'saved' ? 'Bạn chưa lưu mẹo nào. Bấm biểu tượng dấu trang trên thẻ mẹo để lưu.' : 'Không tìm thấy mẹo nào.' }}</p>
-  <div v-if="page < lastPage" class="mt-6 text-center"><button class="btn-ghost" :disabled="loading" @click="page++; load(false)">Xem thêm mẹo</button></div>
 </template>
