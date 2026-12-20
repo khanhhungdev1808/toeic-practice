@@ -2,6 +2,7 @@
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { errorMessage } from '@/api/client'
+import AuthShell from '@/components/AuthShell.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -25,28 +26,29 @@ async function submit() {
 </script>
 
 <template>
-  <div class="container-page grid place-items-center py-16">
-    <form class="card w-full max-w-md space-y-4 p-8" @submit.prevent="submit">
-      <h1 class="text-2xl font-bold">Tạo tài khoản</h1>
-      <p v-if="error" class="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{{ error }}</p>
+  <AuthShell eyebrow="Đăng ký" title="Lấy vé lên đường" subtitle="Tạo tài khoản miễn phí trong 30 giây để bắt đầu hành trình TOEIC.">
+    <form class="space-y-4" @submit.prevent="submit">
+      <p v-if="error" class="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{{ error }}</p>
       <div>
         <label class="label" for="name">Họ tên</label>
         <input id="name" v-model="form.name" class="input" required autocomplete="name" />
       </div>
       <div>
         <label class="label" for="email">Email</label>
-        <input id="email" v-model="form.email" class="input" type="email" required autocomplete="email" />
+        <input id="email" v-model="form.email" class="input" type="email" required autocomplete="email" placeholder="ban@example.com" />
       </div>
-      <div>
-        <label class="label" for="password">Mật khẩu (ít nhất 8 ký tự)</label>
-        <input id="password" v-model="form.password" class="input" type="password" required minlength="8" autocomplete="new-password" />
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="label" for="password">Mật khẩu (≥ 8 ký tự)</label>
+          <input id="password" v-model="form.password" class="input" type="password" required minlength="8" autocomplete="new-password" />
+        </div>
+        <div>
+          <label class="label" for="password2">Nhập lại mật khẩu</label>
+          <input id="password2" v-model="form.password_confirmation" class="input" type="password" required autocomplete="new-password" />
+        </div>
       </div>
-      <div>
-        <label class="label" for="password2">Nhập lại mật khẩu</label>
-        <input id="password2" v-model="form.password_confirmation" class="input" type="password" required autocomplete="new-password" />
-      </div>
-      <button class="btn-primary w-full" :disabled="loading">{{ loading ? 'Đang tạo…' : 'Đăng ký' }}</button>
-      <p class="text-center text-sm text-muted">Đã có tài khoản? <RouterLink to="/login" class="font-semibold text-brand-700">Đăng nhập</RouterLink></p>
+      <button class="btn-primary w-full !py-3.5 text-base" :disabled="loading">{{ loading ? 'Đang tạo…' : 'Tạo tài khoản →' }}</button>
     </form>
-  </div>
+    <p class="mt-5 text-center text-sm text-muted">Đã có tài khoản? <RouterLink to="/login" class="font-semibold text-brand-700 hover:underline">Đăng nhập</RouterLink></p>
+  </AuthShell>
 </template>

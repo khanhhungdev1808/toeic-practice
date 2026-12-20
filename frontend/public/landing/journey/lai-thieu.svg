@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260">
+  <title>Gốm hoa lam ở Lái Thiêu</title>
+  <defs>
+    <linearGradient id="sun" x2=".2" y2="1"><stop stop-color="#ffbb76"/><stop offset="1" stop-color="#ffebb5"/></linearGradient>
+    <linearGradient id="porcelain"><stop stop-color="#a6cbce"/><stop offset=".5" stop-color="#fff9dc"/><stop offset=".89" stop-color="#fcf0c8"/><stop offset="1" stop-color="#b2c8b1"/></linearGradient>
+    <g id="blossom" fill="#265575">
+      <ellipse rx="6" ry="12" cy="-10"/><ellipse rx="6" ry="12" cy="10"/>
+      <ellipse rx="6" ry="12" cy="-10" transform="rotate(60)"/><ellipse rx="6" ry="12" cy="10" transform="rotate(60)"/>
+      <ellipse rx="6" ry="12" cy="-10" transform="rotate(120)"/><ellipse rx="6" ry="12" cy="10" transform="rotate(120)"/>
+      <circle fill="#f6e8b6" r="6"/>
+    </g>
+    <g id="jar">
+      <path fill="url(#porcelain)" d="M-29 0h58q-15 16-6 31c5 10 35 25 35 60q0 31-26 64h-64q-26-33-26-64c0-35 30-50 35-60q9-15-6-31"/>
+      <path fill="none" stroke="#1f5166" stroke-width="5" d="M-28 2h56M-22 29q22 4 44 0m-53 122q31 4 62 0m-70-10q39 7 78 0"/>
+      <path stroke="#28748a" stroke-width="2.5" fill="none" d="M-27 34q27 6 54 0M-50 120Q8 110 23 64M0 101q-3-25-17-38m27 28q21-10 29 19"/>
+      <path fill="#2a7989" d="M-7 106q-28 5-42-25 26 4 42 25m19-19q12-24 39-15-11 17-39 15m-44 45q4-17 22-24-3 19-22 24M2 94q-12-26 5-42 12 19-5 42"/>
+      <use href="#blossom" transform="translate(-22 68) scale(.83)"/><use href="#blossom" transform="translate(25 106) scale(1.1)"/><use href="#blossom" transform="translate(28 54) scale(.61)"/>
+    </g>
+  </defs>
+  <path fill="url(#sun)" d="M0 0h480v260H0z"/>
+  <circle fill="#fff5c7" cx="302" cy="98" r="76"/>
+  <path fill="#c97853" d="M0 112 68 78l49 34 167 44 144-54 52 4v100H0Z"/>
+  <path fill="#914742" d="M0 141q78-48 121 19l80-6 148-40 16-101h12l5 33 62 91 36 29v39H0Z"/>
+  <path fill="#4b4541" d="M0 175Q38 99 94 140l110 24 101-9q77-76 175-58v137H0Z"/>
+  <path fill="#27615b" d="M0 112q41-22 71 39 25-17 56 20l134 8 111-20q-3-34 25-38 6-40 45-23 12-29 38-23v147H0Z"/>
+  <path fill="#ae5734" d="M0 196h480v64H0z"/><path fill="#e09754" d="M0 185h480v48H0z"/>
+  <ellipse cx="227" cy="212" rx="185" ry="16" fill="#995236"/>
+  <use href="#jar" transform="translate(140 71) scale(.87)"/>
+  <use href="#jar" transform="translate(247 28) scale(1.19)"/>
+  <use href="#jar" transform="translate(343 114) scale(.9 .68)"/>
+  <path d="M60 174q14 48 59 48t59-48Z" fill="url(#porcelain)"/>
+  <path d="M60 174q59 6 118 0M71 195q48 8 97 0M99 219h40" stroke="#224b6b" stroke-width="4" fill="none"/>
+</svg>

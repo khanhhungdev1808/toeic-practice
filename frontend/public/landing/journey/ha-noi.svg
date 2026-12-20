@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260">
+  <title>Tháp Rùa và cành phượng bên hồ Gươm</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#86ccec"/><stop offset=".62" stop-color="#fff7db"/></linearGradient>
+    <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#89d0be"/><stop offset="1" stop-color="#3594a5"/></linearGradient>
+    <g id="gate"><path fill="#ffe4b4" d="M0 33V0h39v33z"/><path fill="#345466" d="M6 33V17L19 5l14 12v16z"/><path fill="#b57555" d="M7 33V17L19 5l14 12-13-7-9 9v14z"/></g>
+    <path id="tree" d="M-55 0q-18-37 13-38 10-30 32-19 26-25 45 5 32-10 26 21Q91-6 46 0z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h480v260H0z"/><circle cx="253" cy="95" r="58" fill="#ffce73"/>
+  <path fill="#fffdeb" d="M80 94q5-14 31-11 13-31 36-16 20-28 44-7 27-2 27 13l56 8-77-1-14 6zm155 10 30-6 55-1 42 6z"/>
+  <path fill="#8bbac0" d="M0 171h147v-46h18v28h12v-44h9v-5h4v-9h3v10h7v45h7v-10h20v15h36v-17h37v11h58v-27h23v10h31v-21h15v30h53v70H0z"/>
+  <g fill="#589887"><use href="#tree" x="110" y="177"/><use href="#tree" x="197" y="193"/><use href="#tree" x="402" y="185"/><use href="#tree" x="454" y="157"/></g>
+  <path fill="#206270" d="M0 182q51-62 110-39 53-21 84 7 82-2 113 19 56-27 108-18 39-39 65-37v80H0z"/>
+  <path fill="url(#lake)" d="M0 178h480v82H0z"/>
+  <path fill="#236877" opacity=".7" d="M190 191h199l-30 7 11 8-47 3 19 6-14 3 28 4-50 2 10 5-8 3 10 6-42-1 9-6-25-3 14-5-50-8 20-3-18-8 35-5z"/>
+  <g transform="translate(231 150)">
+    <use href="#gate"/><use href="#gate" x="39"/><use href="#gate" x="78"/>
+    <path fill="#bd7d51" d="M117 1l32-8v35l-32 5z"/><path fill="#203b51" d="m121 32 1-18 5-8 4 6v18zm16-3V10l4-6 4 6v18z"/>
+    <g transform="translate(13 -34) scale(.81)"><use href="#gate"/><use href="#gate" x="39"/><use href="#gate" x="78"/></g>
+    <path fill="#ae704c" d="m108-33 24-4v31l-24 3z"/><path fill="#f6c784" d="M29-38v-24h59v24z"/><path fill="#93594b" d="M88-62h20v24H88z"/>
+    <path fill="#284959" d="M-7 1v-8h130l30-4v6l-31 6zm13-34v-6h128v4l-25 2zm39-8v-12l13-7 12 7v12zM22-62 38-75h52l19 12z"/>
+    <path fill="#984132" d="M12-77q17 14 78-5l27 9-12 9H23z"/>
+    <path d="M16-76q12 9 29-4h36q18 11 32 0M60-78v-9" fill="none" stroke="#ec9b54" stroke-width="4"/>
+    <path d="M-4-7h125M9-38h120M-3 33h120" stroke="#ffd88e" stroke-width="4"/>
+  </g>
+  <path fill="#224952" d="M186 191q16-19 58-8l74 3q65-23 81 6z"/><path fill="#74a54d" d="M184 189q15-17 59-9l91 4q42-16 54 4z"/>
+  <path stroke="#fff8ce" stroke-width="2" d="M148 202h95m22 11h59m-17-14h110m-242 27h94m8 16h38m22-17h52m19-11h25"/>
+  <path fill="#213f4c" d="M480 0H350l77 27-58 28-46 1 31 4-44 14 77-17 54-21-17 37-32 19 35-12-8 31 17-35 44-46z"/>
+  <g fill="#c23c36"><use href="#tree" transform="translate(412 33) scale(.93)"/><use href="#tree" transform="translate(341 42) scale(.51)"/><use href="#tree" transform="translate(470 89) scale(.66)"/></g>
+  <g fill="#ff6534"><use href="#tree" transform="translate(368 23) scale(.8)"/><use href="#tree" transform="translate(455 55) scale(.82)"/><use href="#tree" transform="translate(308 41) scale(.27)"/></g>
+  <path fill="#ffb13d" d="m355 6 13-6 11 9-16 6zm74 16q8-21 30-4l-10 7zm-113 5 16-5 5 7-12 5zm76 16 11-6 3 8-6 3z"/>
+  <path d="M186 35q11 1 16 10 2-12 13-17m10 19q9 0 11 6 3-7 10-10" stroke="#2b5260" fill="none" stroke-width="2.5"/>
+</svg>

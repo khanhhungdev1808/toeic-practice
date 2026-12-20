@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260">
+  <title>Hải đăng trên ghềnh đá Mũi Điện</title>
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#83cee8"/><stop offset=".6" stop-color="#fff5da"/></linearGradient></defs>
+  <path fill="url(#sky)" d="M0 0h480v260H0z"/><circle fill="#ffca68" cx="273" cy="111" r="62"/>
+  <path fill="#fffbe3" d="M0 96q46-33 73-16 20-24 44-21 37-62 75 2 30-3 41 12l75 6-107 3-8 9zm313 11 94-11q38-36 73-37v48z"/>
+  <path fill="#7cacc2" d="m0 151 158-46 50 13 52 28 12-6 97-20 44-26 38-1 29-17v96H0z"/>
+  <path fill="#499eb9" d="M0 150h480v110H0z"/><path fill="#58cac2" d="m0 192 372-35 108 103H0z"/>
+  <path fill="#174b67" d="M188 260V243l105-35 16-37 40-13 21-26 51 7 59-18v139z"/>
+  <path fill="#2d756e" d="m222 231 95-61 45-3 23-25 95 1v65l-35-20-62 33-18-23z"/>
+  <path fill="#a2c661" d="M276 203q61-81 161-68l43-18v38l-63 12-40-9z"/>
+  <path fill="#ffe4ac" d="M310 158q64-29 124-19l46-11v8l-51 11z"/>
+  <path fill="#fffce4" d="m347 146 9-82h31l9 79z"/>
+  <path fill="#b9ccc9" d="M375 64h12l9 79-19 3z"/>
+  <path fill="#dc442f" d="m354 81 35-2 2 19-39 3zm-5 37 44-4 2 15-48 4zm-3-56h50v6l-50 3zm4-20 21-15 22 14z"/>
+  <path fill="#233e51" d="M356 44h31v16h-31zM368 26V15h4v12zm-4 120v-11a5 5 0 0 1 10 0v11zm1-32v-11h7v11z"/>
+  <path fill="#ffda80" d="M359 47h6v11h-6zm9 0h7v11h-7zm10 0h6v11h-6z"/>
+  <path stroke="#25465a" stroke-width="2" fill="none" d="M346 62V52h9m41 10V52h-9M224 38q9 1 13 8 4-11 13-12m12 25q5-1 11 5 1-7 9-9m-93 1q7-2 10 3 3-7 10-8"/>
+  <path fill="#fff7d9" d="M200 178h40l-18-24v22h-3v-17zm-44 32 17-4-3 3 34 4-24 1zm131-12-39 21-42 5 43 3z"/>
+  <path fill="#235972" d="M196 178h47l-9 5h-29zm155 82 81-53 48-4v57z"/>
+  <path stroke="#fffada" stroke-width="2" d="M114 160h114m19 0h34m-98 26h51m-55 10h19m33 3h17m-99 42h39"/>
+</svg>

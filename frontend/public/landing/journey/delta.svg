@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260">
+  <title>Ghe trái cây giữa mùa nước nổi</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ffc789"/><stop offset=".6" stop-color="#fff5be"/><stop offset="1" stop-color="#639f8d"/></linearGradient>
+    <linearGradient id="river" x2=".1" y2="1"><stop stop-color="#86bf9d"/><stop offset="1" stop-color="#207478"/></linearGradient>
+    <g id="palm">
+      <path d="M0 150Q38 75 19 0q31 74-4 150Z" fill="#574641"/>
+      <path fill="currentColor" d="M20 0Q62-35 98 7L60-6l6 8-32-4q44 7 36 56L54 26l1 10-21-24q10 32-17 58L22 34l-9 10L20 8q-34 9-48 38l-1-12-14 26Q-44 6 10 2l-31 2 3-6-32 8Q-34-13 12-8q-17-24-44-17 36-19 50 11Q20-49 55-54Z"/>
+    </g>
+    <g id="fruit">
+      <circle r="12" fill="#e38d31"/><circle cx="15" cy="3" r="12" fill="#fbc744"/><circle cx="6" cy="-9" r="9" fill="#fac140"/>
+      <path d="M2-17q-16 6-14-12 11-1 14 12m4-1q13-16 17 0Z" fill="#4b853f"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h480v260H0z"/>
+  <circle fill="#fff9d9" cx="184" cy="106" r="66"/>
+  <path d="M0 102q44-15 77 13 38-42 92 18l25-4q25-11 36 3l57-15 55 1 87-39 51 37v81H0Z" fill="#91b892"/>
+  <use href="#palm" color="#508b69" transform="translate(333 64) scale(.62)"/><use href="#palm" color="#2e695e" transform="translate(399 31) scale(.86)"/>
+  <path d="M0 138q77-19 169 12l116-9q21-27 38-14l55-5q34-22 102-20v67H0Z" fill="#417e62"/>
+  <path d="M0 152h480v108H0z" fill="url(#river)"/><path d="M88 154h192l-74 7 47 6-92 6 49 4-122 5 65-19Z" fill="#fffaaa" opacity=".8"/>
+  <use href="#palm" color="#184d49" transform="translate(8 47) scale(1.1)"/>
+  <path d="M112 200h255l-21 16H142zm50 24h158l-9 6H208Z" fill="#103c49" opacity=".45"/>
+  <path fill="#144b50" d="m177 178 21-5 7-29 13 4 17 27-9 14-30-2z"/>
+  <path stroke="#703d27" stroke-width="4" d="m230 138-86 92"/>
+  <path fill="#b14b39" d="M193 186q-14-46 12-48 21 17 11 48z"/>
+  <path fill="#512e2b" d="M189 129h24v18h-24z"/>
+  <path fill="#ffdf8b" d="m166 137 35-29 31 24Z"/>
+  <use href="#fruit" x="247" y="181"/><use href="#fruit" x="288" y="180"/><use href="#fruit" x="324" y="178"/>
+  <path fill="#7e342a" d="M94 168q141 41 308-6l-58 43H146Z"/>
+  <path fill="#ff9747" d="M100 173q151 43 292-3l-19 15q-138 33-253 2z"/>
+  <path stroke="#eafacf" stroke-width="3" stroke-linecap="round" d="M19 224h69m116-17h87m-113 37h86m21-10h37m31-22h45m9 22h44"/>
+</svg>

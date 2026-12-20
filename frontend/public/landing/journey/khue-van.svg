@@ -1,0 +1,67 @@
+<svg viewBox="0 0 480 260" xmlns="http://www.w3.org/2000/svg">
+  <title>Khuê Văn Các giữa vòm cây ở Văn Miếu, Hà Nội</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8bd8d1"/><stop offset=".62" stop-color="#fff0b6"/></linearGradient>
+    <linearGradient id="pond" x2="0" y2="1"><stop stop-color="#85c4a9"/><stop offset="1" stop-color="#216767"/></linearGradient>
+    <pattern id="roof" width="6" height="5" patternUnits="userSpaceOnUse">
+      <path fill="#cc5432" d="M0 0h6v5H0z"/>
+      <path stroke="#ed8956" d="M2 0v5M0 5h6"/>
+    </pattern>
+    <pattern id="fence" width="9" height="16" patternUnits="userSpaceOnUse">
+      <path fill="#83342d" d="M0 0h9v4H0zM2 4h4v12H2z"/>
+      <circle cx="4" cy="10" r="3.5" fill="#b64229"/>
+    </pattern>
+    <g id="tree">
+      <path fill="#225852" d="M-19 0Q1-66-28-112l14 10 17 24q5-24 28-33Q3-62 19 0Z"/>
+      <path fill="#16655b" d="M-5-96q-50 24-59-14-42-12-13-41-13-58 38-48 24-50 69-15 50-6 40 45 48 25 9 55-3 43-84 18Z"/>
+      <path fill="#3e9169" d="M-78-168q-14-39 39-31 19-49 69-15 46-7 40 45-19-10-35 5-15-28-45-4-30-22-68 0Z"/>
+      <path fill="#7db657" d="M-77-188q14-17 38-11 19-49 69-15-24-2-30 16-27-10-34 8Z"/>
+      <path stroke="#febe55" stroke-width="4" stroke-linecap="round" d="M-32-153l-4 2m42 14 4-2m39-14 6-2m-47-44 4 4m28-6-8 1m-94 36-7-4"/>
+    </g>
+    <g id="pillar">
+      <path fill="#ffdf94" d="M0 0h27v67H0z"/>
+      <path fill="#b87750" d="M0 0h27v7H5v54h22v6H0z"/>
+      <path d="M-5 3h37M-3 12h32M-4 60h34M-5 69h37" stroke="#542f2b" stroke-width="5"/>
+      <path fill="#bc6541" d="M9 17h10v37H9z"/>
+      <path stroke="#ffdc90" stroke-width="2" stroke-dasharray="3 3" d="M14 20v32"/>
+    </g>
+    <g id="eave">
+      <path fill="url(#roof)" d="M-63 0h126Q68 16 108 24L0 31l-108-7Q-68 16-63 0Z"/>
+      <path fill="#6b3028" d="M-115 15q15 17 115 9 100 8 115-9l-12 15-103 6-103-6Z"/>
+      <path stroke="#efb956" fill="none" stroke-width="3" d="M-110 18Q-93 27 0 23q93 4 110-5M-73-7l10 8H63l10-8"/>
+      <path fill="#96362c" d="M-76-8l14 6H62l14-6-9 12H-67Z"/>
+    </g>
+    <g id="rays" stroke="#ffc460" stroke-width="3">
+      <path d="M0-32v64M-32 0h64M-24-24l48 48M-24 24l48-48"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h480v260H0z"/>
+  <circle cx="182" cy="93" r="80" fill="#fff3b6"/>
+  <path fill="#fff9da" d="M8 66l36-6q10-15 24-6 15-25 42-6 12-2 23 10l47 8zm285 16 49-6q22-26 48-4l78 10Z"/>
+  <path fill="#80ab68" d="M0 136q99-51 130-14 31-40 81 8 79-37 104-1 57-52 165-22v109H0z"/>
+  <use href="#tree" transform="translate(121 196) scale(.55)"/><use href="#tree" transform="translate(360 189) scale(.67)"/>
+  <path fill="#f0c074" d="M0 154h480v50H0z"/>
+  <path stroke="#7d4333" stroke-width="6" d="M0 154h480M0 194h480"/>
+  <path fill="#ae492d" d="M0 144h480v9H0z"/>
+  <path fill="#30554d" d="M190 124h100v76H190z"/>
+  <path fill="#f5c771" d="M225 182q15-40 30 0v20h-30Z"/>
+  <use href="#pillar" x="163" y="132"/><use href="#pillar" x="290" y="132"/>
+  <path fill="#8b3024" d="M169 57h142v73H169z"/>
+  <path fill="#ea6e3d" d="M177 54h12v68h-12zm114 0h12v68h-12z"/>
+  <use href="#eave" transform="translate(240 39) scale(.97 .87)"/>
+  <use href="#eave" transform="translate(240 19) scale(.69 .78)"/>
+  <path fill="#db6632" d="M195 64h90v59h-90z"/>
+  <g transform="translate(240 92)">
+    <use href="#rays"/><use href="#rays" transform="rotate(22.5)"/>
+    <circle r="24" fill="#713023"/><circle r="18" fill="#ffdc83"/><circle r="15" fill="#fffac9"/>
+  </g>
+  <path fill="url(#fence)" d="M146 112h188v16H146z"/>
+  <path stroke="#672f2b" stroke-width="6" d="M141 127h198M143 112h194M134 204h212"/>
+  <path stroke="#ffbc4b" stroke-width="4" d="M145 131h190M152 198h176"/>
+  <use href="#tree" transform="translate(57 204) scale(1.13)"/><use href="#tree" transform="translate(428 205) scale(-1.14 1.04)"/>
+  <path fill="#24574e" d="M0 178q42-24 85-1 42-18 73 25h161q48-46 94-24 31-22 67-6v47H0z"/>
+  <path fill="url(#pond)" d="M0 211h480v49H0z"/>
+  <path fill="#ffd078" d="M136 215h197l-41 5 16 1-6 4h-43l8 4-59-1 17-5-47 2 20-6-44 2z"/>
+  <path fill="#174d48" d="M0 211h136l-42 6 61 4-77 3 33 6-73 2 61 16L0 255zm480 0H345l26 9-17 3 53 5-59 5 89 6-47 13 90 4z"/>
+  <path stroke="#fff3ba" stroke-width="2" stroke-linecap="round" d="M40 221h61m37 16h54m48 6h68m-124 8h36m84-24h38m37 4h24"/>
+</svg>
