@@ -1,0 +1,30 @@
+<svg viewBox="0 0 480 260" xmlns="http://www.w3.org/2000/svg">
+  <title>Cần cẩu và tàu hàng ở cảng Hải Phòng</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#80cfdf"/><stop offset="1" stop-color="#fff6c4"/></linearGradient>
+    <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#68c9c5"/><stop offset="1" stop-color="#1d7884"/></linearGradient>
+    <g id="crane" fill="none" stroke="currentColor">
+      <path stroke-width="7" d="M10 164 36 42l30 122M-8 72h130M34 41l2-32 7 32"/>
+      <path stroke-width="2" d="M-4 71 37 14l82 57-79-32-43 33M22 108l37 31H14l38-32H22m82-33v31m-11-31v31"/>
+      <path fill="#283e55" d="M83 101h32v15H83zM23 62h21v19H23z"/>
+    </g>
+    <g id="box">
+      <rect width="49" height="19" rx="1.5" fill="currentColor"/>
+      <path d="M6 3v13m7 0V3m6 0v13m7 0V3m7 0v13m7 0V3" stroke="#2c394a" opacity=".25" stroke-width="2"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h480v188H0z"/><circle cx="321" cy="87" r="54" fill="#ffcc65"/>
+  <path fill="#fff5d6" d="M142 46l34-5q13-25 33-6 8-6 19 3l38 6zm143 56 95-6 42 8zM3 65l66-9 35 8z"/>
+  <path fill="#86adb1" d="m0 166 68-24 93 22 134-38 43 9 52-30 90 14v77H0Z"/>
+  <use href="#crane" transform="translate(0 70) scale(.7)" color="#598d96"/>
+  <use href="#crane" transform="translate(245 64) scale(.73)" color="#598d96"/>
+  <use href="#crane" transform="translate(59 19)" color="#c65740"/>
+  <use href="#crane" transform="translate(465 31) scale(-.94 .94)" color="#b14739"/>
+  <path fill="#1a5060" d="M0 177h480v15H0z"/><path fill="url(#sea)" d="M0 189h480v71H0z"/>
+  <path fill="#164757" d="M108 170h233l46-7-35 48H126Z"/><path fill="#d26a41" d="M119 196h244l-12 17H125z"/>
+  <path fill="#fff8da" d="M126 126h59v38h-59zm-7-12h71v21h-71z"/><path fill="#224c5f" d="M125 118h60v9h-60zm8 19h18v12h-18z"/>
+  <use href="#box" x="188" y="149" color="#ebac3a"/><use href="#box" x="239" y="149" color="#cd4931"/><use href="#box" x="290" y="149" color="#26887c"/>
+  <use href="#box" x="188" y="128" color="#308f89"/><use href="#box" x="239" y="128" color="#e27737"/><use href="#box" x="290" y="128" color="#ffba40"/>
+  <path d="M16 203h66m255 11h72m-178 9h42m17 13h75m-320-3h70m270 13h51m-24-44h48M89 221h145" stroke="#c0f5df" stroke-width="4" stroke-linecap="round"/>
+  <path fill="none" d="M257 37q13-4 19 5 3-10 14-10m17-12q8-3 14 4 2-7 11-7" stroke="#245664" stroke-width="2.5"/>
+</svg>

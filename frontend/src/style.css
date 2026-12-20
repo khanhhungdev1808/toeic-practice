@@ -1,3 +1,5 @@
+/* Thứ tự lớp: CSS gốc toeicmaster (tm) nằm sau base, trước components/utilities */
+@layer theme, base, tm, components, utilities;
 @import 'tailwindcss';
 @import '@fontsource-variable/plus-jakarta-sans';
 

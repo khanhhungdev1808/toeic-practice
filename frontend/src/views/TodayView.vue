@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { ArrowRight, Award, BookOpen, CalendarDays, Check, Flame, Target, Trophy, Zap } from 'lucide-vue-next'
+import { useRouter } from 'vue-router'
 import { computed, onMounted, ref } from 'vue'
 import { api } from '@/api/client'
 import type { Stats } from '@/api/types'
-import PostcardRow from '@/components/ui/PostcardRow.vue'
-import SceneHero from '@/components/ui/SceneHero.vue'
-import { currentWeek, daysUntil, greeting, isDone, longDate, todayKey, weekdayShort } from '@/lib/daily'
-import { PARTS, partInfo, SCENES } from '@/lib/places'
+import { currentWeek, daysUntil, greeting, isDone, todayKey, weekdayShort } from '@/lib/daily'
+import { PARTS, partInfo } from '@/lib/places'
 import { useAuthStore } from '@/stores/auth'
 
 /**
  * Trang "Hôm nay": gợi ý 3 bước học trong ngày dựa trên dữ liệu thật
  * (số từ đã ôn hôm nay, dạng câu yếu nhất, đề đã làm hôm nay).
+ * Markup và class (_8aEwW_*, WhYrzq_*...) chép từ trang Hôm nay gốc, CSS ở src/styles/tm.css.
  */
+const router = useRouter()
 const auth = useAuthStore()
 const stats = ref<Stats | null>(null)
 const loaded = ref(false)
@@ -67,151 +67,184 @@ const week = computed(() => currentWeek().map((d) => ({
 const stationToday = computed(() => PARTS[(new Date().getDay() + 6) % 7]!)
 
 const examDays = computed(() => (auth.user?.exam_date ? daysUntil(auth.user.exam_date) : null))
+const dateShort = computed(() => {
+  const d = new Date()
+  return `${['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][d.getDay()]}, ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`
+})
+const totalMinutes = computed(() => steps.value.reduce((t, s) => t + (s.done ? 0 : s.minutes), 0))
+
+/** Bản đồ điểm: số câu đúng cần có cho mỗi mức điểm (ước tính theo bảng quy đổi phổ biến) */
+const NEEDED: Record<number, number> = { 450: 100, 550: 118, 650: 136, 750: 152, 850: 170, 990: 196 }
+const target = computed(() => auth.user?.target_score ?? 650)
+const needed = computed(() => NEEDED[target.value] ?? Math.round((target.value / 990) * 200))
+const neededListen = computed(() => Math.round(needed.value * 0.47))
+/** Ước lượng số câu đúng hiện tại từ điểm đề gần nhất (nếu có) */
+const nowCorrect = computed(() => (stats.value?.latest_score ? Math.round((stats.value.latest_score / 990) * 200) : null))
+
 const accuracyText = computed(() => (stats.value?.accuracy == null ? '—' : `${stats.value.accuracy}%`))
 </script>
-
 <template>
-  <!-- Lời chào -->
-  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
-    <div>
-      <h1 class="text-2xl font-bold">{{ greeting() }}<span v-if="auth.user">, {{ auth.user.name }}</span></h1>
-      <p class="text-fg2">{{ longDate() }}</p>
+  <div class="_8aEwW_container">
+    <div class="_8aEwW_welcome">
+      <div class="_8aEwW_hello">
+        <p>
+          <strong>{{ greeting() }}{{ auth.user ? `, ${auth.user.name}` : '' }}</strong>
+          <span class="_8aEwW_greetingDate">{{ dateShort }}<span v-if="stats?.streak">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg> {{ stats.streak }} ngày liên tiếp</span>
+          </span>
+        </p>
+      </div>
+      <div class="_8aEwW_heroChips">
+        <RouterLink class="_8aEwW_heroChip _8aEwW_heroChipTarget" to="/tai-khoan">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></svg>
+          TOEIC {{ target }}{{ auth.user?.target_score ? '' : ' · bạn chưa chọn' }} – Đổi
+        </RouterLink>
+        <span class="_8aEwW_heroChip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2" /><line x1="16" x2="16" y1="2" y2="6" /><line x1="8" x2="8" y1="2" y2="6" /><line x1="3" x2="21" y1="10" y2="10" /></svg>
+          {{ examDays != null ? `Còn ${examDays} ngày tới ngày thi` : 'Chưa chọn ngày thi' }}
+        </span>
+      </div>
     </div>
-    <div class="flex flex-wrap items-center gap-x-6 gap-y-2 font-semibold">
-      <RouterLink to="/tai-khoan" class="flex items-center gap-1.5 text-brand-700 hover:underline">
-        <Target class="size-4" />
-        <template v-if="auth.user?.target_score">TOEIC {{ auth.user.target_score }}+ · Đổi</template>
-        <template v-else>Chưa chọn mục tiêu · Chọn</template>
-      </RouterLink>
-      <RouterLink to="/tai-khoan" class="flex items-center gap-1.5 text-fg2 hover:text-fg">
-        <CalendarDays class="size-4" />
-        <template v-if="examDays !== null">Còn <b class="text-accent-dark">{{ examDays }}</b> ngày tới ngày thi</template>
-        <template v-else>Chưa chọn ngày thi</template>
-      </RouterLink>
-    </div>
-  </div>
 
-  <!-- Banner: bước tiếp theo -->
-  <SceneHero :img="SCENES.hoiAn.img" badge="HỘI AN" badge-note="Đèn lồng bên sông Hoài" img-pos="70% 40%">
-    <template v-if="current">
-      <p class="eyebrow mb-3">Bước {{ currentIndex + 1 }}/3 · {{ current.eyebrow }}</p>
-      <h2 class="text-4xl leading-tight font-extrabold tracking-tight md:text-5xl">{{ current.title }}</h2>
-      <div class="mt-7 flex items-center gap-3">
-        <RouterLink :to="current.to" class="btn-teal px-7 py-4 text-lg">Học ngay · {{ current.minutes }} phút <ArrowRight class="size-5" /></RouterLink>
-        <span class="grid size-7 place-items-center rounded-lg border border-border bg-white text-sm font-bold">{{ currentIndex + 1 }}</span>
+    <!-- Bưu thiếp Hội An: bước đang cần làm -->
+    <section class="_8aEwW_postcard" aria-labelledby="home-title">
+      <div class="_8aEwW_landscape" style="background-image: url('/journey/hoi-an.svg')" />
+      <div class="_8aEwW_focusCopy">
+        <template v-if="current">
+          <p class="_8aEwW_eyebrow">Bước {{ currentIndex + 1 }}/3 · {{ current.eyebrow }}</p>
+          <h1 id="home-title" class="_8aEwW_focusTitle">{{ current.title }}</h1>
+          <div class="_8aEwW_actionRow">
+            <RouterLink class="btn-primary _8aEwW_start" :to="current.to">Học ngay<span>· {{ current.minutes }} phút</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
+            </RouterLink>
+            <kbd class="_8aEwW_shortcutKeyBadge">{{ currentIndex + 1 }}</kbd>
+          </div>
+        </template>
+        <template v-else>
+          <p class="_8aEwW_eyebrow">Xong 3/3 bước</p>
+          <h1 id="home-title" class="_8aEwW_focusTitle">Hôm nay bạn đã học đủ, hẹn mai nhé!</h1>
+          <div class="_8aEwW_actionRow">
+            <RouterLink class="btn-primary _8aEwW_start" to="/tien-do">Xem tiến độ</RouterLink>
+          </div>
+        </template>
       </div>
-    </template>
-    <template v-else>
-      <p class="eyebrow mb-3">Hoàn thành 3/3 bước</p>
-      <h2 class="text-4xl leading-tight font-extrabold tracking-tight md:text-5xl">Xong lộ trình hôm nay! 🎉</h2>
-      <p class="mt-3 text-lg text-fg2">Còn sức thì thử thêm một bài nhanh, không thì hẹn mai nhé.</p>
-      <RouterLink to="/hoc/quiz" class="btn-teal mt-7 w-fit">Quiz 10 từ <ArrowRight class="size-5" /></RouterLink>
-    </template>
-  </SceneHero>
-
-  <PostcardRow class="mt-6" to="/luyen-tap" :img="stationToday.img" title="7 ngày vòng quanh Việt Nam"
-    :subtitle="`Trạm hôm nay: ${stationToday.place} · Part ${stationToday.part} ${stationToday.name}`" />
-
-  <div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
-    <!-- Lộ trình hôm nay -->
-    <section class="panel p-6 sm:p-8">
-      <div class="flex items-start justify-between gap-4">
-        <div>
-          <h2 class="text-2xl font-bold">Lộ trình hôm nay</h2>
-          <p class="text-fg2">Dự kiến {{ steps.reduce((s, x) => s + (x.minutes > 60 ? 0 : x.minutes), 0) }} phút · mục tiêu {{ minutes }} phút/ngày</p>
-        </div>
-        <RouterLink to="/tien-do" class="flex items-center gap-1 font-semibold text-brand-700">Tiến độ <ArrowRight class="size-4" /></RouterLink>
-      </div>
-      <div class="mt-6 flex items-center gap-3">
-        <div class="flex flex-1 gap-1.5">
-          <span v-for="s in steps" :key="s.key" class="h-2 flex-1 rounded-full" :class="s.done ? 'bg-brand-600' : 'bg-sunken'" />
-        </div>
-        <span class="font-bold">{{ doneCount }}/3 <span class="font-normal text-fg2">bước</span></span>
-      </div>
-
-      <ol class="mt-6 space-y-2">
-        <li v-for="(s, i) in steps" :key="s.key">
-          <RouterLink :to="s.to" class="group flex items-center gap-4 rounded-2xl border px-4 py-4 transition"
-            :class="s === current ? 'border-brand-500/40 bg-brand-50' : 'border-transparent hover:bg-hover'">
-            <span class="grid size-9 shrink-0 place-items-center rounded-full font-bold"
-              :class="s.done ? 'bg-emerald-500 text-white' : s === current ? 'bg-brand-600 text-white' : 'bg-sunken text-fg2'">
-              <Check v-if="s.done" class="size-5" /><template v-else>{{ i + 1 }}</template>
-            </span>
-            <span class="min-w-0 flex-1">
-              <span class="block text-lg font-bold" :class="s.done ? 'text-fg2 line-through' : ''">{{ s.title }}</span>
-              <span class="block truncate text-fg2">{{ s.sub }}</span>
-            </span>
-            <span class="shrink-0 font-semibold" :class="s === current ? 'text-brand-700' : 'text-fg2'">{{ s.done ? 'Xong' : `${s.minutes} phút` }}</span>
-          </RouterLink>
-        </li>
-      </ol>
-
-      <RouterLink to="/try" class="mt-5 flex items-center gap-2 border-t border-border pt-5 text-fg2 hover:text-fg">
-        <Zap class="size-4 text-brand-600" /> Chỉ có 5 phút? <b class="text-fg">Phản xạ nhanh 5 câu Part 5</b>
-        <ArrowRight class="ml-auto size-4" />
-      </RouterLink>
+      <div class="_8aEwW_postmark"><strong>Hội An</strong><span>Đèn lồng bên sông Hoài</span></div>
     </section>
 
-    <div class="space-y-6">
-      <!-- Nhịp học tuần này -->
-      <section class="panel p-6">
-        <div class="flex items-start justify-between">
-          <div>
-            <p class="font-bold">Nhịp học tuần này</p>
-            <p class="text-lg text-fg2">{{ stats?.streak ? `Chuỗi ${stats.streak} ngày liên tiếp` : 'Bắt đầu chuỗi học' }}</p>
+    <!-- Vé "7 ngày vòng quanh Việt Nam": mỗi ngày một Part -->
+    <RouterLink class="PCwMZa_ticket" :to="`/luyen-tap/part/${stationToday.part}`">
+      <span class="PCwMZa_picture" :style="{ backgroundImage: `url(${stationToday.img})` }" />
+      <span>
+        <strong>7 ngày vòng quanh Việt Nam</strong>
+        <small>Trạm hôm nay: {{ stationToday.place }} · Part {{ stationToday.part }} {{ stationToday.name }}</small>
+      </span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
+    </RouterLink>
+
+    <div class="_8aEwW_todayGrid">
+      <section class="_8aEwW_todaySection" aria-labelledby="today-title">
+        <div class="_8aEwW_dailyCard">
+          <div class="_8aEwW_dailyHeader">
+            <div>
+              <h2 id="today-title" class="_8aEwW_dailyTitle">Lộ trình hôm nay</h2>
+              <span class="_8aEwW_dailyMeta">Dự kiến {{ totalMinutes }} phút · mục tiêu {{ minutes }} phút/ngày</span>
+            </div>
+            <RouterLink class="_8aEwW_planLink" to="/tien-do">Tiến độ
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
+            </RouterLink>
           </div>
-          <span class="flex items-center gap-1 rounded-full bg-orange-50 px-3 py-1 text-sm font-bold text-accent-dark"><Flame class="size-4" />{{ stats?.streak ?? 0 }}</span>
-        </div>
-        <div class="mt-5 grid grid-cols-7 gap-1 text-center">
-          <div v-for="d in week" :key="d.key">
-            <span class="mx-auto grid size-10 place-items-center rounded-full border-2 transition"
-              :class="d.active ? 'border-brand-600 bg-brand-600 text-white' : d.today ? 'border-brand-600 bg-brand-50' : 'border-transparent bg-sunken'">
-              <Check v-if="d.active" class="size-4" />
-            </span>
-            <span class="mt-1.5 block text-sm" :class="d.today ? 'font-bold text-brand-700' : 'text-fg2'">{{ d.label }}</span>
+          <div class="_8aEwW_questBar">
+            <div class="_8aEwW_questTrack" role="progressbar" aria-valuemin="0" aria-valuemax="3" :aria-valuenow="doneCount">
+              <span v-for="(s, i) in steps" :key="s.key" class="_8aEwW_questSeg" :data-done="s.done" :data-current="i === currentIndex" />
+            </div>
+            <span class="_8aEwW_questCount"><strong>{{ doneCount }}/3</strong> bước</span>
+          </div>
+          <ol class="_8aEwW_routineContainer">
+            <li v-for="(s, i) in steps" :key="s.key" class="_8aEwW_routineStepCard" :data-completed="s.done" :data-current="i === currentIndex"
+              style="cursor: pointer" @click="router.push(s.to)">
+              <span class="_8aEwW_stepNode">{{ s.done ? '✓' : i + 1 }}</span>
+              <div class="_8aEwW_stepBody">
+                <span class="_8aEwW_stepTitleText">{{ s.title }}</span>
+                <span class="_8aEwW_stepPreview">{{ s.sub }}</span>
+              </div>
+              <span class="_8aEwW_taskTime">{{ s.done ? 'Xong' : `${s.minutes} phút` }}</span>
+            </li>
+          </ol>
+          <div class="_8aEwW_quickFooterRow">
+            <RouterLink class="_8aEwW_quickSessionLine" to="/try">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
+              <span class="_8aEwW_quickSessionLabel">Chỉ có ~5 phút? <strong>Phản xạ nhanh 5 câu Part 5</strong></span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
+            </RouterLink>
           </div>
         </div>
       </section>
 
-      <!-- Ngày thi / mục tiêu -->
-      <section class="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-brand-50 to-white p-6">
-        <div class="flex gap-4">
-          <div class="stamp h-20 w-24 shrink-0 rotate-[-3deg]"><img :src="SCENES.summit.img" alt="" class="size-full rounded-sm object-cover" /></div>
-          <div>
-            <p class="eyebrow">Đích đến</p>
-            <p class="text-xl font-bold">{{ auth.user?.target_score ? `TOEIC ${auth.user.target_score}+` : 'Chọn điểm mục tiêu' }}</p>
-            <p class="text-fg2">
-              <template v-if="examDays !== null">Thi ngày {{ auth.user!.exam_date!.split('-').reverse().join('/') }} · còn {{ examDays }} ngày</template>
-              <template v-else>Đặt ngày thi để có đếm ngược</template>
-            </p>
+      <aside class="_8aEwW_sidebar" aria-label="Nhịp học và mục tiêu">
+        <div class="_8aEwW_rhythmCard">
+          <div class="_8aEwW_rhythmTop">
+            <div class="_8aEwW_rhythmHeadText">
+              <span class="_8aEwW_rhythmLabel">Nhịp học tuần này</span>
+              <span class="_8aEwW_rhythmValue"><strong>{{ stats?.streak ?? 0 }}</strong> ngày liên tiếp</span>
+            </div>
+          </div>
+          <div class="_8aEwW_weekStrip" role="list" aria-label="7 ngày trong tuần">
+            <div v-for="d in week" :key="d.key" class="_8aEwW_weekCol" role="listitem">
+              <span class="_8aEwW_weekDot" :class="{ _8aEwW_weekDotActive: d.active, _8aEwW_weekDotToday: d.today, _8aEwW_weekDotFuture: d.future }" :title="`${d.label}: ${d.active ? 'Đã học' : 'Chưa học'}`">
+                <svg v-if="d.active" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+              </span>
+              <span class="_8aEwW_weekDay" :class="{ _8aEwW_weekDayToday: d.today }">{{ d.label }}</span>
+            </div>
           </div>
         </div>
-        <RouterLink to="/tai-khoan" class="mt-4 inline-flex items-center gap-1 font-semibold text-brand-700">Chỉnh mục tiêu <ArrowRight class="size-4" /></RouterLink>
+
+        <div class="_8aEwW_nextVisit">
+          <span class="_8aEwW_nextArt" style="background-image: url('/journey/mui-dien.svg')" />
+          <div>
+            <span class="_8aEwW_eyebrow">Đích đến</span>
+            <h2>TOEIC {{ target }}+</h2>
+            <span class="_8aEwW_dailyMeta">{{ auth.user?.exam_date ? `Thi ngày ${new Date(auth.user.exam_date).toLocaleDateString('vi-VN')} · còn ${examDays} ngày` : 'Chưa chọn ngày thi' }}</span>
+          </div>
+          <p>Tỉ lệ đúng hiện tại: {{ accuracyText }}</p>
+        </div>
+
+        <RouterLink class="GoTIAa_travelStep" :data-done="isDone('notebook')" to="/hoc/so-tay">
+          <span class="GoTIAa_travelNode"><span class="GoTIAa_travelPicture" /></span>
+          <span>
+            <small>Thêm · ~3 phút · giữ chuỗi</small>
+            <strong>Ôn sổ tay câu sai</strong>
+            <small>Làm lại câu sai trước khi xem lời giải</small>
+          </span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
+        </RouterLink>
+      </aside>
+    </div>
+
+    <section class="_8aEwW_block" aria-labelledby="score-title">
+      <div class="_8aEwW_blockHeader">
+        <h2 id="score-title" class="_8aEwW_blockTitle">Tiến độ của bạn</h2>
+        <RouterLink class="_8aEwW_blockLink" to="/tien-do">Thống kê chi tiết
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
+        </RouterLink>
+      </div>
+      <section class="WhYrzq_card" aria-labelledby="score-map-title">
+        <div class="WhYrzq_header">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="WhYrzq_icon"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" /><line x1="9" x2="9" y1="3" y2="18" /><line x1="15" x2="15" y1="6" y2="21" /></svg>
+          <h2 id="score-map-title" class="WhYrzq_title">Bản đồ điểm</h2>
+        </div>
+        <p class="WhYrzq_headline">Để đạt <strong>{{ target }}</strong> bạn cần đúng khoảng <strong>{{ needed }}/200</strong> câu</p>
+        <p class="WhYrzq_split">Nghe {{ neededListen }}/100 · Đọc {{ needed - neededListen }}/100 (mục tiêu của bạn)</p>
+        <div class="WhYrzq_track">
+          <div v-if="nowCorrect != null" class="WhYrzq_fill" :style="{ width: `${nowCorrect / 2}%` }" />
+          <div class="WhYrzq_targetMark" :style="{ left: `${needed / 2}%` }" />
+        </div>
+        <div class="WhYrzq_legend">
+          <span v-if="nowCorrect != null" class="WhYrzq_legendNow">Hiện tại: ~{{ nowCorrect }} câu</span>
+          <span class="WhYrzq_legendTarget">Cần: {{ needed }} câu</span>
+        </div>
+        <p class="WhYrzq_gap">{{ nowCorrect != null ? `Còn thiếu khoảng ${Math.max(0, needed - nowCorrect)} câu so với mục tiêu.` : 'Làm một đề thi thử để biết bạn đang đúng khoảng bao nhiêu câu và còn thiếu bao nhiêu.' }}</p>
+        <p class="WhYrzq_note">Ước tính theo bảng quy đổi điểm phổ biến. Điểm thật còn tùy độ khó từng đề.</p>
       </section>
-
-      <PostcardRow to="/hoc/so-tay" :img="SCENES.muiDien.img" title="Sổ tay câu sai" subtitle="Làm lại câu sai, hẹn mai ôn tiếp" tone="mint" />
-    </div>
-  </div>
-
-  <!-- Tiến độ -->
-  <div class="mt-10 mb-4 flex items-center justify-between">
-    <h2 class="text-2xl font-bold">Tiến độ của bạn</h2>
-    <RouterLink to="/tien-do" class="flex items-center gap-1 font-semibold text-brand-700">Thống kê chi tiết <ArrowRight class="size-4" /></RouterLink>
-  </div>
-  <div v-if="auth.isLoggedIn" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-    <div v-for="t in [
-      { icon: Flame, label: 'Chuỗi ngày học', value: stats?.streak ?? 0, unit: 'ngày' },
-      { icon: BookOpen, label: 'Từ đã thuộc', value: stats?.words_known ?? 0, unit: `/ ${stats?.words_total ?? 0}` },
-      { icon: Award, label: 'Tỉ lệ đúng', value: accuracyText, unit: `${stats?.questions_answered ?? 0} câu` },
-      { icon: Trophy, label: 'Điểm cao nhất', value: stats?.best_score ?? '—', unit: '/ 990' },
-    ]" :key="t.label" class="panel p-6">
-      <component :is="t.icon" class="size-6 text-brand-600" />
-      <p class="mt-3 text-fg2">{{ t.label }}</p>
-      <p class="text-3xl font-extrabold">{{ t.value }} <span class="text-base font-semibold text-fg2">{{ t.unit }}</span></p>
-    </div>
-  </div>
-  <div v-else class="panel flex flex-wrap items-center justify-between gap-4 p-6">
-    <p class="text-fg2">Đăng nhập để lưu chuỗi ngày học, từ đã thuộc và điểm các lần thi.</p>
-    <RouterLink to="/register" class="btn-teal">Tạo tài khoản miễn phí</RouterLink>
+    </section>
   </div>
 </template>

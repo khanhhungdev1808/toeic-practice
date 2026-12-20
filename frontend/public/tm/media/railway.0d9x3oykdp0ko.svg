@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260">
+  <title>Chuyến tàu qua rừng thông Đà Lạt</title>
+  <!-- The existing Đà Lạt postcard, with the train moving independently along the bridge. -->
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      #train { animation: arrive 3.6s cubic-bezier(.25,.55,.33,1) backwards }
+      #steam { transform-origin: 372px 117px; animation: puff 1.2s ease-in-out 3 }
+      #birds { animation: soar 3.9s ease-out backwards }
+      #cloud { animation: drift 4s ease-out backwards }
+    }
+    @keyframes arrive { from { transform: translateX(-320px) } }
+    @keyframes puff { 0%,100% { opacity: 1 } 52% { transform: scale(1.2,.87); opacity: .65 } }
+    @keyframes soar { from { opacity: 0; transform: translate(-110px,32px) } }
+    @keyframes drift { from { transform: translateX(48px) } }
+  </style>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#90d4dc"/><stop offset=".55" stop-color="#fff1ca"/></linearGradient>
+    <g id="pine"><path fill="#104854" d="M0 0l-9 31 5-2-10 23 6-2-12 25 17-4v14h5V70l17 5L7 50l7 3-11-24 6 3z"/><path fill="#208078" d="M0 0l-9 31 5-2-10 23 6-2-12 25 19-9z"/></g>
+    <g id="car">
+      <path d="M4 0h67l3 3v25H2V4z" fill="#ffcf78"/><path fill="#e85435" d="M2 15h72v12H2z"/><path d="M0 3Q1-2 7-2h60q6 0 9 5zM1 26h74v4H1zM8 5h9v8H8zm13 0h9v8h-9zm13 0h9v8h-9zm13 0h9v8h-9zm13 0h8v17h-8z" fill="#1d4449"/>
+      <path stroke="#fff2ce" stroke-width="2" d="M2 18h58m8 0h6"/><path stroke="#133744" stroke-width="6" stroke-dasharray="10 37" d="M9 30h56"/>
+    </g>
+    <g id="arch"><path d="M0 100V0h68v100H57V43a23 23 0 0 0-46 0v57z" fill="#ab6050"/><path fill="#ffad76" d="M0 100V3h68v97h-6V39a27 27 0 0 0-54 0v61z"/><path stroke="#814649" stroke-width="2" opacity=".7" d="M0 9h68M2 16h10m38 0h16m-1 24h4M0 52h7M0 67h7M22 7v4m18 0v5"/></g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h480v260H0z"/><circle fill="#ffcb64" cx="304" cy="81" r="52"/>
+  <path id="cloud" fill="#fff9df" d="M95 85q12-10 39-10 12-19 27-13 20-38 56-7 29-6 30 10l47 4-127 5-5 7zm219-17 32-5q5-13 23-9 20-30 42-5 20-4 27 8l37 4zm-101 31 56-7h71l-52 4z"/>
+  <path fill="#83b3a5" d="M0 144 94 88l38 9 16-6 54 29 83-39 35 13 9-5 55 18 96-56v209H0z"/>
+  <path fill="#568d83" d="m78 142 94-36 49 11 23-3 63 18 71-43 13 5 89-38v204H0z"/>
+  <path fill="#b1cc78" d="M0 128q157-55 305 30l175-46v148H0z"/>
+  <path fill="#489c79" d="M0 155q154-54 312 17l168-59v147H0z"/>
+  <path fill="#f7e49a" d="M80 149q73-21 196 14-100-24-196-14m105-9 39-1 46 12z"/>
+  <g transform="rotate(-4 238 174)">
+    <use href="#arch" x="-61" y="169"/><use href="#arch" x="7" y="169"/><use href="#arch" x="75" y="169"/><use href="#arch" x="143" y="169"/><use href="#arch" x="211" y="169"/><use href="#arch" x="279" y="169"/><use href="#arch" x="347" y="169"/>
+    <path fill="#1b4950" d="M-5 163h434v8H-5z"/>
+    <g id="train">
+    <use href="#car" x="98" y="130"/><use href="#car" x="174" y="130"/><use href="#car" x="250" y="130"/>
+    <path fill="#143e4d" d="M328 161v-34h-4v-4h31v5h-4v9h17v-10h-3v-6h13v6h-3v10h6v17l8 7z"/>
+    <path fill="#eb5231" d="M327 153h54l10 7h-64zm1-25h23v22h-23z"/><path fill="#ffe9b1" d="M332 132h6v8h-6zm9 0h6v8h-6zm13 9h28v3h-28z"/>
+    <circle cx="341" cy="157" r="7" fill="#163641"/><circle cx="363" cy="158" r="5" fill="#163641"/><circle cx="376" cy="158" r="5" fill="#163641"/>
+    <path id="steam" fill="#fffce6" d="M372 117q10-8-4-12 4-13-17-13-6-17-25-14-19-18-42-4-33-9-47 5l60 1q6 13 25 10 4 9 20 8 7 8 19 11z"/>
+    </g>
+  </g>
+  <path fill="#0b6465" d="M0 180q83-40 174 24t155 8q56-54 151-87v135H0z"/>
+  <use href="#pine" transform="translate(403 99) scale(.87)"/><use href="#pine" transform="translate(454 35) scale(1.68)"/><use href="#pine" transform="translate(424 78) scale(1.4)"/>
+  <use href="#pine" transform="translate(151 139) scale(1.24)"/><use href="#pine" transform="translate(189 167) scale(.95)"/><use href="#pine" transform="translate(338 176) scale(.86)"/>
+  <path fill="#123e4c" d="M0 194q50-53 190 37t290-65v94H0z"/>
+  <path fill="#77b978" d="M264 260q62-23 128-31l-22 10 67-22-14 12 57-28v59z"/>
+  <path id="birds" fill="none" stroke="#245464" stroke-width="2.4" stroke-linecap="round" d="M227 28q7-2 11 5 3-8 10-9m9 16q4 1 6 4 1-4 7-6m-73 1q5-2 8 3 3-5 8-6"/>
+</svg>
