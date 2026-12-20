@@ -5,7 +5,8 @@ defineProps<{ question: QuestionDetail }>()
 </script>
 
 <template>
-  <div class="space-y-3 rounded-xl bg-cream p-4 text-sm leading-relaxed">
+  <!-- whitespace-pre-line: giải thích nhập từ file có nhiều dòng (dịch từng đáp án, bẫy...) -->
+  <div class="space-y-3 rounded-xl bg-cream p-4 text-sm leading-relaxed [&>p]:whitespace-pre-line">
     <p><span class="font-semibold text-emerald-700">Đáp án đúng: ({{ question.answer }})</span>
       {{ question.choices.find((c) => c.label === question.answer)?.text ?? '' }}</p>
     <details v-if="question.transcript" class="rounded-lg bg-white px-3 py-2">

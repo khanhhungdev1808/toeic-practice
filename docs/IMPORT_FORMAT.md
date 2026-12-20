@@ -101,3 +101,6 @@ Script tạo các file mp3 còn thiếu. Giọng máy chưa tự nhiên như đ�
 2. Soạn câu hỏi và đáp án vào test.json theo mẫu. Có thể nhờ Claude chuyển phần chữ đã OCR sang JSON.
 3. Đổi tên file audio theo số câu, bỏ vào `audio/`.
 4. Chạy `--dry-run`, sửa hết lỗi, rồi nhập thật.
+
+## Nhập đề từ TOEICMaster
+Xem `scripts/toeicmaster/README.md`: tải dữ liệu và audio bằng trình duyệt đã đăng nhập, rồi `convert.py` + `import_all.sh` để nhập 46 đề full.
