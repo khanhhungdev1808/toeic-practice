@@ -53,7 +53,7 @@ class AttemptController extends Controller
             ]);
         }
 
-        $questions = $test->questions()->with('choices')->get();
+        $questions = $test->questions()->with(['choices', 'group'])->get();
 
         return response()->json([
             'attempt' => new AttemptResource($attempt->load('test')),
@@ -123,7 +123,7 @@ class AttemptController extends Controller
         abort_unless($attempt->isSubmitted(), 403, 'Bài chưa nộp.');
 
         $selected = $attempt->answers()->pluck('selected', 'question_id');
-        $questions = $attempt->test->questions()->with('choices')->get();
+        $questions = $attempt->test->questions()->with(['choices', 'group'])->get();
 
         return response()->json([
             'attempt' => new AttemptResource($attempt->load('test')),

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Services\TestImporter;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -22,5 +23,8 @@ class DatabaseSeeder extends Seeder
             QuestionSeeder::class,
             TestSeeder::class,
         ]);
+
+        // Đề mẫu đủ 7 Part, nhập bằng cùng công cụ với lệnh: php artisan toeic:import
+        (new TestImporter(database_path('data/example-test')))->import();
     }
 }

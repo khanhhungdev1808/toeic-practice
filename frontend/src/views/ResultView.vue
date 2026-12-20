@@ -5,6 +5,7 @@ import { api } from '@/api/client'
 import type { Attempt, QuestionDetail } from '@/api/types'
 import ChoiceList from '@/components/ChoiceList.vue'
 import ExplanationBox from '@/components/ExplanationBox.vue'
+import GroupBlock from '@/components/GroupBlock.vue'
 import LoadingState from '@/components/LoadingState.vue'
 import StemText from '@/components/StemText.vue'
 import { useAsync } from '@/composables/useAsync'
@@ -26,6 +27,13 @@ const minutes = computed(() => {
   if (!attempt.value?.submitted_at) return 0
   return Math.max(1, Math.round((+new Date(attempt.value.submitted_at) - +new Date(attempt.value.started_at)) / 60000))
 })
+/** "Câu 4–6" theo id nhóm */
+const groupRanges = computed(() => {
+  const map: Record<number, number[]> = {}
+  questions.value.forEach((q, i) => { if (q.group) (map[q.group.id] ??= []).push(i + 1) })
+  return Object.fromEntries(Object.entries(map).map(([id, n]) => [id, `Câu ${n[0]}–${n[n.length - 1]}`]))
+})
+
 const shown = computed(() => questions.value
   .map((q, i) => ({ q, n: i + 1 }))
   .filter(({ q }) => filter.value === 'all'
@@ -68,7 +76,7 @@ const byCategory = computed(() => {
           <div class="card p-6">
             <p class="text-sm text-muted">{{ attempt.total_score ? 'Tổng điểm' : 'Listening ước tính' }}</p>
             <p class="text-5xl font-extrabold">{{ attempt.total_score ?? attempt.listening_score ?? '—' }}</p>
-            <p class="mt-1 text-sm text-muted">{{ attempt.total_score ? 'thang 10–990' : 'đề không có phần nghe' }}</p>
+            <p class="mt-1 text-sm text-muted">{{ attempt.total_score ? `Listening ${attempt.listening_score} + Reading ${attempt.reading_score}` : 'đề không có phần nghe' }}</p>
           </div>
         </div>
 
@@ -97,7 +105,9 @@ const byCategory = computed(() => {
           </div>
         </div>
         <div class="mt-4 space-y-4">
-          <div v-for="{ q, n } in shown" :key="q.id" class="card space-y-4 p-6">
+          <template v-for="({ q, n }, k) in shown" :key="q.id">
+          <GroupBlock v-if="q.group && shown[k - 1]?.q.group?.id !== q.group.id" :group="q.group" :range="groupRanges[q.group.id]" />
+          <div class="card space-y-4 p-6">
             <div class="flex items-center gap-2">
               <span class="font-semibold">Câu {{ n }}</span>
               <span class="chip">{{ q.category }}</span>
@@ -105,10 +115,13 @@ const byCategory = computed(() => {
                 {{ q.selected === q.answer ? 'Đúng' : q.selected ? `Sai (chọn ${q.selected})` : 'Bỏ trống' }}
               </span>
             </div>
-            <StemText :text="q.stem" />
+            <img v-if="q.image_url" :src="q.image_url" alt="" class="max-h-72 rounded-xl border border-line" />
+            <audio v-if="q.audio_url" :src="q.audio_url" controls class="w-full" />
+            <StemText v-if="q.stem" :text="q.stem" />
             <ChoiceList :choices="q.choices" :selected="q.selected" :answer="q.answer" />
             <ExplanationBox :question="q" />
           </div>
+          </template>
           <p v-if="!shown.length" class="py-8 text-center text-muted">Không có câu nào.</p>
         </div>
       </template>

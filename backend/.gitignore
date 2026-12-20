@@ -25,3 +25,7 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Đề lấy từ sách có bản quyền: chỉ dùng cá nhân, KHÔNG đưa lên GitHub
+/database/private-data/*
+!/database/private-data/README.md

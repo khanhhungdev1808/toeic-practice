@@ -9,7 +9,7 @@ const router = useRouter()
 const isNew = computed(() => route.params.id === 'new')
 
 const form = reactive({
-  code: '', part: 5, category: '', level: '' as number | '', passage: '', stem: '', answer: 'A',
+  code: '', part: 5, category: '', level: '' as number | '', passage: '', transcript: '', stem: '', answer: 'A',
   translation: '', explanation: '', tip: '', vocabulary: '',
   choices: ['A', 'B', 'C', 'D'].map((label) => ({ label, text: '' })),
 })
@@ -21,8 +21,9 @@ const saving = ref(false)
 onMounted(async () => {
   if (isNew.value) return
   const q = (await api.get(`/admin/questions/${route.params.id}`)).data.data
+  // chỉ lấy các trường có trong form (bỏ id, group, audio_url...)
   Object.assign(form, {
-    ...Object.fromEntries(Object.entries(q).map(([k, v]) => [k, v ?? ''])),
+    ...Object.fromEntries(Object.keys(form).map((k) => [k, q[k] ?? ''])),
     choices: ['A', 'B', 'C', 'D'].map((label) => ({ label, text: q.choices.find((c: { label: string }) => c.label === label)?.text ?? '' })),
   })
 })
@@ -72,6 +73,7 @@ async function save() {
         <div><label class="label">Mục tiêu điểm</label><input v-model.number="form.level" class="input" type="number" /></div>
       </div>
       <div><label class="label">Đoạn văn / transcript (Part 3, 4, 6, 7)</label><textarea v-model="form.passage" class="input" rows="3" /></div>
+      <div v-if="form.part <= 2"><label class="label">Lời thoại / transcript (chỉ hiện khi xem lại bài)</label><textarea v-model="form.transcript" class="input" rows="3" /></div>
       <div><label class="label">Câu hỏi (dùng ____ cho chỗ trống)</label><textarea v-model="form.stem" class="input" rows="2" /></div>
       <div class="grid gap-3 sm:grid-cols-2">
         <div v-for="c in (form.part === 2 ? form.choices.slice(0, 3) : form.choices)" :key="c.label" class="flex items-center gap-2">

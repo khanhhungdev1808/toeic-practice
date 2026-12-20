@@ -1,6 +1,6 @@
 # Kế hoạch dự án
 
-Cập nhật lần cuối: 20/12/2026.
+Cập nhật lần cuối: 20/12/2026 (giai đoạn 8).
 
 ## Mục tiêu
 Làm web luyện TOEIC (giao diện tham khảo toeicmaster.com.vn) để học stack Laravel API + Vue SPA phục vụ đi làm. Chạy local, chưa deploy.
@@ -38,6 +38,14 @@ Trang tiến độ: số lượt, tỉ lệ đúng, biểu đồ 10 lượt gầ
 ### ✅ Giai đoạn 7 – Quản trị (xong, bản cơ bản)
 CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ tự).
 
+### ✅ Giai đoạn 8 – Nhập đề và nhóm câu (xong)
+- Bảng `question_groups` cho Part 3, 4, 6, 7; cột `transcript` (chỉ hiện khi xem lại).
+- Lệnh `php artisan toeic:import <thư mục> [--dry-run]` (`app/Services/TestImporter.php`): validate, báo lỗi từng câu, chạy lại không trùng. Định dạng: `docs/IMPORT_FORMAT.md`.
+- Đề mẫu 17 câu đủ 7 Part (`database/data/example-test`), audio tạo bằng `scripts/generate_audio.py` (espeak-ng).
+- Phòng thi: nhóm câu hiện audio/đoạn văn dùng chung, Part 6–7 chia 2 cột, phiếu trả lời chia theo Part. Trang kết quả hiện transcript và bản dịch.
+- Quyết định: nhập đề bằng lệnh artisan, không làm trang upload (dự án một người dùng, chạy local).
+- Đề lấy từ sách: để trong `database/private-data/` (đã .gitignore), chỉ dùng cá nhân.
+
 ### ⏭️ Việc tiếp theo (gợi ý, theo thứ tự)
 1. **Chạy dự án trên máy cá nhân** theo README. Ghi lại lỗi gặp phải.
 2. **Đọc hiểu code** theo `docs/ARCHITECTURE.md`. Tự thử: thêm 1 field, 1 API, 1 test.
@@ -47,7 +55,7 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
    - [ ] Luyện theo dạng câu: chọn dạng → làm 10 câu ngẫu nhiên
    - [ ] Bảng xếp hạng theo tuần
    - [ ] Lặp lại ngắt quãng (spaced repetition) cho flashcard
-4. Đề Full 200 câu: cần dữ liệu Part 1-4 (audio, ảnh) và Part 6-7 (đoạn văn, nhóm câu chung đoạn). Bảng `questions` đã có `passage`, `audio_path`, `image_path`. Câu chung một đoạn có thể cần thêm bảng `question_groups`.
+4. Đề Full 200 câu: chuyển đề từ sách vào `database/private-data/<tên đề>/test.json` theo `docs/IMPORT_FORMAT.md`, chạy `toeic:import`. Hoặc nhờ Claude soạn đề Reading/Listening mới.
 5. Nâng cao: chấm Writing bằng AI (queue + API AI), đăng nhập Google (Socialite), test frontend (Vitest), deploy.
 
 ## Ghi chú cho phiên làm việc sau

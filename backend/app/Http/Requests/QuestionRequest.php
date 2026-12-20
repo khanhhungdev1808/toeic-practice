@@ -18,6 +18,7 @@ class QuestionRequest extends FormRequest
             'category' => ['nullable', 'string', 'max:100'],
             'level' => ['nullable', 'integer', 'between:10,990'],
             'passage' => ['nullable', 'string'],
+            'transcript' => ['nullable', 'string'],
             'stem' => ['nullable', 'string'],
             'answer' => ['required', 'in:A,B,C,D'],
             'translation' => ['nullable', 'string'],

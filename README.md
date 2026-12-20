@@ -9,6 +9,7 @@ Web luyện thi TOEIC: **Laravel REST API** + **Vue 3 SPA**. Dự án học tậ
 - 2.150 từ vựng theo 25 chủ đề: bảng từ, flashcard, phát âm, lưu từ đã thuộc.
 - Trang tiến độ: lịch sử làm bài, biểu đồ, dạng câu yếu nhất.
 - Trang quản trị: thêm, sửa, xóa câu hỏi (có upload audio, ảnh) và đề thi.
+- Nhập cả đề (đến 200 câu, đủ 7 Part) từ file JSON + audio bằng lệnh `php artisan toeic:import`. Có đề mẫu 17 câu đủ 7 Part.
 
 | Trang chủ | Phòng thi |
 |---|---|
@@ -89,6 +90,7 @@ Mở http://localhost:5173. Tài khoản mẫu:
 | `php artisan migrate:fresh --seed` | Xóa sạch database và nạp lại dữ liệu mẫu |
 | `php artisan route:list --path=api` | Xem danh sách API |
 | `php artisan tinker` | Gõ lệnh PHP trực tiếp với database |
+| `php artisan toeic:import <thư mục> [--dry-run]` | Nhập một đề từ test.json + audio/ảnh ([định dạng](docs/IMPORT_FORMAT.md)) |
 | `npm run build` | Kiểm tra kiểu TypeScript và build frontend |
 
 ## Tài liệu
@@ -96,6 +98,7 @@ Mở http://localhost:5173. Tài khoản mẫu:
 - [docs/API.md](docs/API.md): danh sách API
 - [docs/DATABASE.md](docs/DATABASE.md): thiết kế database
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): giải thích kiến trúc, luồng đăng nhập, luồng làm bài
+- [docs/IMPORT_FORMAT.md](docs/IMPORT_FORMAT.md): định dạng file đề và cách nhập đề
 
 ## Nguồn dữ liệu
-Câu hỏi Part 5 và từ vựng được trích từ bản sao giao diện toeicmaster.com.vn, với sự cho phép của chủ trang (xem `scripts/extract_data.py`). Điểm quy đổi chỉ là ước tính, không phải bảng chính thức của ETS.
+Câu hỏi Part 5 và từ vựng được trích từ bản sao giao diện toeicmaster.com.vn, với sự cho phép của chủ trang (xem `scripts/extract_data.py`). Đề mẫu 7 Part do Claude tự soạn, audio tạo bằng giọng đọc máy (`scripts/generate_audio.py`). Đề lấy từ sách có bản quyền để trong `backend/database/private-data/` (không đưa lên GitHub). Điểm quy đổi chỉ là ước tính, không phải bảng chính thức của ETS.

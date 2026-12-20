@@ -16,7 +16,7 @@ class QuestionController extends Controller
 {
     public function index(Request $request)
     {
-        $questions = Question::with('choices')
+        $questions = Question::with(['choices', 'group'])
             ->when($request->part, fn ($q, $p) => $q->where('part', $p))
             ->when($request->search, fn ($q, $s) => $q->where(fn ($w) => $w
                 ->where('stem', 'like', "%$s%")->orWhere('code', 'like', "%$s%")))

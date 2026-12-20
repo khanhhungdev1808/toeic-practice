@@ -4,6 +4,7 @@ import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import { api, errorMessage } from '@/api/client'
 import type { Attempt, Question } from '@/api/types'
 import ChoiceList from '@/components/ChoiceList.vue'
+import GroupBlock from '@/components/GroupBlock.vue'
 import LoadingState from '@/components/LoadingState.vue'
 import StemText from '@/components/StemText.vue'
 
@@ -32,6 +33,26 @@ let timer: number | undefined
 const storageKey = computed(() => `attempt_${attempt.value?.id}_answers`)
 const current = computed(() => questions.value[index.value])
 const answeredCount = computed(() => Object.keys(answers.value).length)
+
+/** "Câu 4–6" cho nhóm câu đang làm */
+const groupRange = computed(() => {
+  const gid = current.value?.group?.id
+  if (!gid) return ''
+  const idx = questions.value.flatMap((q, i) => (q.group?.id === gid ? [i + 1] : []))
+  return `Câu ${idx[0]}–${idx[idx.length - 1]}`
+})
+/** Đoạn văn dài (Part 6, 7) thì chia 2 cột */
+const twoColumns = computed(() => !!current.value?.group?.passage)
+
+/** Phiếu trả lời chia theo Part: [{ part: 1, items: [{ q, i }] }, ...] */
+const sheet = computed(() => {
+  const out: { part: number; items: { q: Question; i: number }[] }[] = []
+  questions.value.forEach((q, i) => {
+    if (out[out.length - 1]?.part !== q.part) out.push({ part: q.part, items: [] })
+    out[out.length - 1]!.items.push({ q, i })
+  })
+  return out
+})
 
 onMounted(async () => {
   try {
@@ -126,38 +147,48 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         </div>
       </header>
 
-      <div class="container-page grid gap-6 py-6 lg:grid-cols-[1fr_280px]">
+      <div class="mx-auto grid w-full max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_280px]">
         <!-- Câu hỏi -->
-        <section class="card space-y-5 p-6">
-          <div class="flex items-center justify-between">
-            <p class="font-semibold">Câu {{ index + 1 }} <span class="text-muted">/ {{ questions.length }}</span></p>
-            <button class="text-sm" :class="flagged.has(current.id) ? 'font-semibold text-accent-dark' : 'text-muted'" @click="toggleFlag">
-              {{ flagged.has(current.id) ? '★ Đã đánh dấu' : '☆ Đánh dấu xem lại' }}
-            </button>
+        <section class="grid gap-5" :class="twoColumns ? 'xl:grid-cols-2' : ''">
+          <GroupBlock v-if="current.group" :group="current.group" :range="groupRange" :class="twoColumns ? 'xl:sticky xl:top-24 xl:max-h-[calc(100vh-8rem)] xl:overflow-auto' : ''" />
+
+          <div class="card h-fit space-y-5 p-6">
+            <div class="flex items-center justify-between">
+              <p class="font-semibold">Câu {{ index + 1 }} <span class="text-muted">/ {{ questions.length }}</span> <span class="chip ml-2">Part {{ current.part }}</span></p>
+              <button class="text-sm" :class="flagged.has(current.id) ? 'font-semibold text-accent-dark' : 'text-muted'" @click="toggleFlag">
+                {{ flagged.has(current.id) ? '★ Đã đánh dấu' : '☆ Đánh dấu xem lại' }}
+              </button>
+            </div>
+            <img v-if="current.image_url" :src="current.image_url" alt="" class="max-h-80 rounded-xl border border-line" />
+            <audio v-if="current.audio_url" :key="current.audio_url" :src="current.audio_url" controls class="w-full" />
+            <p v-if="current.passage" class="whitespace-pre-line rounded-xl bg-cream p-4 text-sm leading-relaxed">{{ current.passage }}</p>
+            <StemText v-if="current.stem" :text="current.stem" />
+            <p v-else-if="current.part <= 2" class="text-muted">Nghe audio và chọn đáp án đúng.</p>
+            <ChoiceList :choices="current.choices" :selected="answers[current.id]" @select="choose" />
+            <div class="flex justify-between pt-2">
+              <button class="btn-outline" :disabled="index === 0" @click="index--">← Câu trước</button>
+              <button class="btn-outline" :disabled="index === questions.length - 1" @click="index++">Câu sau →</button>
+            </div>
+            <p class="text-xs text-muted">Mẹo: bấm phím A–D để chọn, ← → để chuyển câu.</p>
           </div>
-          <img v-if="current.image_url" :src="current.image_url" alt="" class="max-h-80 rounded-xl" />
-          <audio v-if="current.audio_url" :src="current.audio_url" controls class="w-full" />
-          <p v-if="current.passage" class="whitespace-pre-line rounded-xl bg-cream p-4 text-sm leading-relaxed">{{ current.passage }}</p>
-          <StemText :text="current.stem" />
-          <ChoiceList :choices="current.choices" :selected="answers[current.id]" @select="choose" />
-          <div class="flex justify-between pt-2">
-            <button class="btn-outline" :disabled="index === 0" @click="index--">← Câu trước</button>
-            <button class="btn-outline" :disabled="index === questions.length - 1" @click="index++">Câu sau →</button>
-          </div>
-          <p class="text-xs text-muted">Mẹo: bấm phím A–D để chọn, ← → để chuyển câu.</p>
         </section>
 
         <!-- Bảng câu hỏi (phiếu trả lời) -->
         <aside class="card h-fit p-5 lg:sticky lg:top-24">
           <p class="mb-3 text-sm font-semibold">Đã làm {{ answeredCount }}/{{ questions.length }}</p>
-          <div class="grid grid-cols-6 gap-1.5">
-            <button v-for="(q, i) in questions" :key="q.id"
-              class="relative aspect-square rounded-lg text-xs font-semibold"
-              :class="[i === index ? 'ring-2 ring-brand-600' : '', answers[q.id] ? 'bg-brand-600 text-white' : 'bg-cream']"
-              @click="index = i">
-              {{ i + 1 }}
-              <span v-if="flagged.has(q.id)" class="absolute -top-1 -right-1 size-2.5 rounded-full bg-accent" />
-            </button>
+          <div class="max-h-[60vh] space-y-3 overflow-auto pr-1">
+            <div v-for="block in sheet" :key="block.part">
+              <p class="mb-1.5 text-xs font-semibold text-muted">Part {{ block.part }}</p>
+              <div class="grid grid-cols-6 gap-1.5">
+                <button v-for="{ q, i } in block.items" :key="q.id"
+                  class="relative aspect-square rounded-lg text-xs font-semibold"
+                  :class="[i === index ? 'ring-2 ring-brand-600' : '', answers[q.id] ? 'bg-brand-600 text-white' : 'bg-cream']"
+                  @click="index = i">
+                  {{ i + 1 }}
+                  <span v-if="flagged.has(q.id)" class="absolute -top-1 -right-1 size-2.5 rounded-full bg-accent" />
+                </button>
+              </div>
+            </div>
           </div>
         </aside>
       </div>

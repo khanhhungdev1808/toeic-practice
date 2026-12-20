@@ -22,7 +22,7 @@ class QuestionController extends Controller
         ]);
 
         $questions = Question::query()
-            ->with('choices')
+            ->with(['choices', 'group'])
             ->when($request->part, fn ($q, $part) => $q->where('part', $part))
             ->when($request->category, fn ($q, $cat) => $q->where('category', $cat))
             ->when($request->level, fn ($q, $level) => $q->where('level', $level))

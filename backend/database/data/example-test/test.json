@@ -1,0 +1,249 @@
+{
+  "slug": "de-mau-7-part",
+  "title": "Đề mẫu 7 Part (17 câu)",
+  "description": "Đề ngắn minh họa đủ 7 Part của TOEIC: nghe có audio, đọc có đoạn văn. Nội dung tự soạn, audio tạo bằng giọng đọc tổng hợp.",
+  "duration_minutes": 15,
+  "expected_questions": 17,
+  "items": [
+    {
+      "part": 1,
+      "category": "Tả người",
+      "image": "images/p1-watering.svg",
+      "audio": "audio/q1.mp3",
+      "answer": "B",
+      "transcript": "N: Number 1. Look at the picture marked number 1 in your test book.\nN: (A) She's planting a tree.\nN: (B) She's watering some plants.\nN: (C) She's opening a window.\nN: (D) She's sweeping the floor.",
+      "explanation": "Người phụ nữ đang cầm bình tưới nước cho các chậu cây: (B). (A) trồng cây, (C) mở cửa sổ, (D) quét nhà đều không đúng hành động trong tranh.",
+      "tip": "Part 1: tập trung vào ĐỘNG TỪ chỉ hành động đang diễn ra (V-ing)."
+    },
+    {
+      "part": 2,
+      "category": "Câu hỏi Wh-",
+      "audio": "audio/q2.mp3",
+      "answer": "B",
+      "transcript": "N: Number 2.\nW: When does the marketing meeting start?\nM: (A) In the conference room.\nM: (B) At ten thirty.\nM: (C) Yes, I met him yesterday.",
+      "explanation": "Hỏi \"When\" (khi nào) → trả lời thời gian: (B) At ten thirty. (A) trả lời địa điểm (Where), (C) Yes/No không dùng cho câu hỏi Wh-."
+    },
+    {
+      "part": 2,
+      "category": "Lời đề nghị",
+      "audio": "audio/q3.mp3",
+      "answer": "A",
+      "transcript": "N: Number 3.\nM: Would you like me to print the report for you?\nW: (A) That would be great, thanks.\nW: (B) It's on page four.\nW: (C) The printer is brand new.",
+      "explanation": "\"Would you like me to...?\" là lời đề nghị giúp → đáp lại bằng chấp nhận/từ chối: (A). (C) là bẫy lặp từ \"print/printer\"."
+    },
+    {
+      "group": {
+        "part": 3,
+        "audio": "audio/q4-6.mp3",
+        "transcript": "N: Questions 4 through 6 refer to the following conversation.\nW: Hi Daniel, have the new office chairs arrived yet? We need them for the training room tomorrow.\nM: Unfortunately not. The supplier called this morning. There was a problem at their warehouse, so the delivery will be two days late.\nW: That's a problem. Twenty new employees start their training tomorrow morning.\nM: How about borrowing some chairs from the cafeteria? They won't need them until lunch.\nW: Good idea. I'll ask the cafeteria manager right away.",
+        "translation": "W: Chào Daniel, ghế văn phòng mới đã tới chưa? Mai mình cần cho phòng đào tạo. M: Tiếc là chưa. Nhà cung cấp gọi sáng nay, kho của họ gặp sự cố nên hàng sẽ giao trễ hai ngày. W: Rắc rối rồi. Sáng mai có 20 nhân viên mới bắt đầu đào tạo. M: Hay mượn ghế ở căng-tin? Họ chưa cần tới trước giờ trưa. W: Ý hay. Mình sẽ hỏi quản lý căng-tin ngay."
+      },
+      "questions": [
+        {
+          "stem": "What are the speakers mainly discussing?",
+          "choices": {
+            "A": "A late delivery",
+            "B": "A job interview",
+            "C": "A broken printer",
+            "D": "A lunch menu"
+          },
+          "answer": "A",
+          "category": "Ý chính",
+          "explanation": "Cả đoạn nói về ghế văn phòng giao trễ (\"the delivery will be two days late\")."
+        },
+        {
+          "stem": "What will happen tomorrow morning?",
+          "choices": {
+            "A": "A warehouse will be inspected",
+            "B": "A training session will begin",
+            "C": "A supplier will visit",
+            "D": "The cafeteria will close"
+          },
+          "answer": "B",
+          "category": "Chi tiết",
+          "explanation": "\"Twenty new employees start their training tomorrow morning.\""
+        },
+        {
+          "stem": "What will the woman most likely do next?",
+          "choices": {
+            "A": "Call the supplier",
+            "B": "Cancel a meeting",
+            "C": "Speak with a manager",
+            "D": "Order more chairs"
+          },
+          "answer": "C",
+          "category": "Hành động tiếp theo",
+          "explanation": "\"I'll ask the cafeteria manager right away.\" → nói chuyện với quản lý (paraphrase: ask → speak with)."
+        }
+      ]
+    },
+    {
+      "group": {
+        "part": 4,
+        "audio": "audio/q7-9.mp3",
+        "transcript": "N: Questions 7 through 9 refer to the following announcement.\nW: Attention, all staff. This is a reminder that the main parking lot will be closed this Friday for repainting. Please park in the garage on Elm Street instead. A free shuttle bus will run between the garage and our building every fifteen minutes, starting at seven a.m. If you have any questions, please contact Maria in the facilities department.",
+        "translation": "Xin thông báo tới toàn thể nhân viên: bãi đỗ xe chính sẽ đóng cửa thứ Sáu này để sơn lại. Vui lòng đỗ xe ở nhà xe trên phố Elm. Xe đưa đón miễn phí chạy giữa nhà xe và tòa nhà mỗi 15 phút, bắt đầu từ 7 giờ sáng. Có thắc mắc xin liên hệ Maria ở phòng cơ sở vật chất."
+      },
+      "questions": [
+        {
+          "stem": "Why will the parking lot be closed?",
+          "choices": {
+            "A": "It will be repainted",
+            "B": "It will be expanded",
+            "C": "A company event will be held",
+            "D": "It is being sold"
+          },
+          "answer": "A",
+          "category": "Chi tiết",
+          "explanation": "\"closed this Friday for repainting\"."
+        },
+        {
+          "stem": "How often will the shuttle bus run?",
+          "choices": {
+            "A": "Every five minutes",
+            "B": "Every ten minutes",
+            "C": "Every fifteen minutes",
+            "D": "Every hour"
+          },
+          "answer": "C",
+          "category": "Chi tiết",
+          "explanation": "\"every fifteen minutes, starting at seven a.m.\""
+        },
+        {
+          "stem": "Who is Maria?",
+          "choices": {
+            "A": "A bus driver",
+            "B": "A facilities staff member",
+            "C": "A new employee",
+            "D": "A parking attendant"
+          },
+          "answer": "B",
+          "category": "Danh tính người nói/được nhắc",
+          "explanation": "\"contact Maria in the facilities department\" → nhân viên phòng cơ sở vật chất."
+        }
+      ]
+    },
+    {
+      "part": 5,
+      "category": "Từ loại",
+      "level": 450,
+      "stem": "The new software allows employees to complete their reports more ____.",
+      "choices": {
+        "A": "efficient",
+        "B": "efficiency",
+        "C": "efficiently",
+        "D": "efficiencies"
+      },
+      "answer": "C",
+      "translation": "Phần mềm mới giúp nhân viên hoàn thành báo cáo hiệu quả hơn.",
+      "explanation": "Sau động từ complete + tân ngữ, cần trạng từ bổ nghĩa cho động từ: efficiently (C). (A) tính từ, (B)(D) danh từ.",
+      "tip": "Cuối câu, sau \"more\" bổ nghĩa cho hành động → trạng từ đuôi -ly."
+    },
+    {
+      "part": 5,
+      "category": "Giới từ & liên từ",
+      "level": 550,
+      "stem": "____ the heavy rain, the outdoor concert was held as scheduled.",
+      "choices": {
+        "A": "Although",
+        "B": "Despite",
+        "C": "Because",
+        "D": "Unless"
+      },
+      "answer": "B",
+      "translation": "Mặc dù trời mưa to, buổi hòa nhạc ngoài trời vẫn diễn ra theo lịch.",
+      "explanation": "Sau chỗ trống là cụm danh từ (the heavy rain) → cần giới từ: Despite (B). Although, Because, Unless là liên từ, phải đi với mệnh đề.",
+      "tip": "Cụm danh từ → giới từ (despite, because of); mệnh đề → liên từ (although, because)."
+    },
+    {
+      "group": {
+        "part": 6,
+        "passage": "To: All Employees\nFrom: Human Resources\nSubject: Updated vacation policy\n\nStarting next month, employees will be able to request vacation days through our new online system. ___(12)___ requests must be submitted at least two weeks in advance. Managers will review each request and ___(13)___ a decision within three business days.\n\n___(14)___. If you have trouble logging in, please contact the IT help desk.\n\nWe believe this change will make the process faster and more ___(15)___ for everyone.",
+        "translation": "Từ tháng sau, nhân viên có thể xin nghỉ phép qua hệ thống trực tuyến mới. Mọi yêu cầu phải gửi trước ít nhất hai tuần. Quản lý sẽ xem xét và đưa ra quyết định trong vòng ba ngày làm việc. Hướng dẫn sử dụng hệ thống đã được gửi qua email. Nếu không đăng nhập được, hãy liên hệ bộ phận hỗ trợ IT. Chúng tôi tin thay đổi này giúp quy trình nhanh và thuận tiện hơn cho mọi người."
+      },
+      "questions": [
+        {
+          "stem": "Câu (12)",
+          "choices": {
+            "A": "All",
+            "B": "Every",
+            "C": "Each",
+            "D": "Much"
+          },
+          "answer": "A",
+          "category": "Từ hạn định",
+          "explanation": "\"requests\" là danh từ số nhiều → All (A). Every/Each đi với danh từ số ít, Much đi với danh từ không đếm được."
+        },
+        {
+          "stem": "Câu (13)",
+          "choices": {
+            "A": "make",
+            "B": "makes",
+            "C": "making",
+            "D": "made"
+          },
+          "answer": "A",
+          "category": "Cấu trúc song song",
+          "explanation": "\"will review ... and ___\" → hai động từ song song sau will, dùng nguyên mẫu: make (A)."
+        },
+        {
+          "stem": "Câu (14)",
+          "choices": {
+            "A": "The cafeteria will be closed for renovations.",
+            "B": "Instructions for using the system have been sent by e-mail.",
+            "C": "Our sales increased by ten percent last quarter.",
+            "D": "Please return your old badge to the front desk."
+          },
+          "answer": "B",
+          "category": "Điền câu",
+          "explanation": "Câu sau nói về việc đăng nhập hệ thống → câu trước phải liên quan đến cách dùng hệ thống: (B)."
+        },
+        {
+          "stem": "Câu (15)",
+          "choices": {
+            "A": "convenience",
+            "B": "conveniently",
+            "C": "convenient",
+            "D": "convene"
+          },
+          "answer": "C",
+          "category": "Từ loại",
+          "explanation": "\"faster and more ___\": song song với tính từ faster → tính từ convenient (C)."
+        }
+      ]
+    },
+    {
+      "group": {
+        "part": 7,
+        "passage": "GREENVILLE PUBLIC LIBRARY\nCommunity Workshop: Starting Your Own Small Business\n\nDate: Saturday, March 14\nTime: 10:00 A.M. – 12:30 P.M.\nPlace: Room B, second floor\n\nLocal business owner Hannah Price will share practical advice on writing a business plan, finding funding, and marketing on a small budget. The workshop is free, but space is limited to 30 people. Please register at the front desk or on our Web site by March 10. Light refreshments will be provided.",
+        "translation": "Thư viện công cộng Greenville – Hội thảo cộng đồng: Bắt đầu kinh doanh nhỏ. Thứ Bảy 14/3, 10:00–12:30, phòng B tầng 2. Chủ doanh nghiệp địa phương Hannah Price chia sẻ cách viết kế hoạch kinh doanh, tìm vốn, tiếp thị với ngân sách nhỏ. Miễn phí nhưng giới hạn 30 người. Đăng ký tại quầy hoặc trên website trước 10/3. Có phục vụ đồ ăn nhẹ."
+      },
+      "questions": [
+        {
+          "stem": "What is the purpose of the notice?",
+          "choices": {
+            "A": "To announce a new library manager",
+            "B": "To advertise an educational event",
+            "C": "To request funding for a business",
+            "D": "To explain library opening hours"
+          },
+          "answer": "B",
+          "category": "Mục đích văn bản",
+          "explanation": "Thông báo giới thiệu một buổi hội thảo (workshop) → sự kiện mang tính giáo dục (B)."
+        },
+        {
+          "stem": "What is indicated about the workshop?",
+          "choices": {
+            "A": "It is held every month.",
+            "B": "It requires a registration fee.",
+            "C": "It has a limited number of seats.",
+            "D": "It will take place on the first floor."
+          },
+          "answer": "C",
+          "category": "Thông tin được nêu",
+          "explanation": "\"space is limited to 30 people\" → số chỗ có hạn (C). Miễn phí (sai B), tầng 2 (sai D)."
+        }
+      ]
+    }
+  ]
+}

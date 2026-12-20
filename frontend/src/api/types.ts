@@ -12,6 +12,17 @@ export interface Choice {
   text: string | null
 }
 
+/** Nhóm câu dùng chung đoạn hội thoại / đoạn văn (Part 3, 4, 6, 7) */
+export interface QuestionGroup {
+  id: number
+  part: number
+  passage?: string
+  audio_url?: string
+  image_url?: string
+  transcript?: string // chỉ có khi xem lại bài
+  translation?: string
+}
+
 export interface Question {
   id: number
   code: string | null
@@ -23,11 +34,13 @@ export interface Question {
   image_url: string | null
   stem: string | null
   choices: Choice[]
+  group?: QuestionGroup | null
 }
 
 /** Câu hỏi kèm đáp án và lời giải */
 export interface QuestionDetail extends Question {
   answer: string
+  transcript: string | null
   translation: string | null
   explanation: string | null
   tip: string | null

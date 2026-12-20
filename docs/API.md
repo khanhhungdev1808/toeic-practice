@@ -3,6 +3,8 @@
 Gốc: `http://localhost:8000/api`. Gửi header `Accept: application/json`.
 Route có 🔒 cần header `Authorization: Bearer <token>`. Route có 👑 cần quyền admin.
 
+Câu hỏi thuộc nhóm (Part 3, 4, 6, 7) có thêm trường `group: {id, part, passage, audio_url, image_url}`. Khi xem lại bài, `group` và câu hỏi có thêm `transcript`, `translation`.
+
 Lỗi validate trả **422**: `{ "message": "...", "errors": { "field": ["..."] } }`.
 
 ## Xác thực
