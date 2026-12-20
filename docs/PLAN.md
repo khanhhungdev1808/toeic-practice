@@ -50,8 +50,14 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
 - Bố cục mới: `components/shell/AppShell.vue` (sidebar thu gọn được, drawer trên điện thoại, tìm nhanh Ctrl/⌘K). Route chọn bố cục qua `meta.layout` (`landing` | `bare` | mặc định là app).
 - Các khu: Hôm nay (`/hom-nay`), Học (`/hoc/*`: từ vựng, flashcard, bắn từ, quiz, tra từ, bài học, ngữ pháp, mẹo thi, sổ tay), Luyện tập (`/luyen-tap`, `/luyen-tap/part/:n`), Đề thi (`/de-thi`), Tiến độ (`/tien-do`), Tài khoản (`/tai-khoan`).
 - API mới: `PUT /me` (mục tiêu điểm, phút/ngày, ngày thi), `/practice/part/{n}`, `/words`, `/words/random`, `/words/session`, `/me/mistakes`; `/me/stats` thêm streak, activity_days. Migration thêm cột mục tiêu vào `users`.
-- Icon: `lucide-vue-next`. Ảnh minh hoạ ở `frontend/public/scenes/`. Thư viện tiện ích ở `src/lib/` (places, daily, words, categories, stamps).
+- Icon: ban đầu `lucide-vue-next`, nay thay bằng `TmIcon` (xem Giai đoạn 10). Ảnh minh hoạ ở `frontend/public/scenes/` và `frontend/public/journey/`. Thư viện tiện ích ở `src/lib/` (places, daily, words, categories, stamps).
 - Trạng thái nhỏ phía trình duyệt (việc đã xong hôm nay, tem Part, kỷ lục, mẹo đã lưu) lưu trong localStorage.
+
+### ✅ Giai đoạn 10 – Giao diện theo trang gốc (xong)
+- Mở trang gốc bằng trình duyệt tự động (Playwright, chế độ khách), lấy nguyên markup, CSS và hình đang hiển thị; CSS lọc theo các class dùng vào `frontend/src/styles/tm.css`.
+- Đã làm lại: trang chủ (Hạ Long động), sidebar, Hôm nay, Học (từ vựng, flashcard, bắn từ, quiz, tra từ, bài học, ngữ pháp, mẹo, sổ tay), Luyện tập (gợi ý, trang Part, màn làm bài, Phản xạ 5 câu, ngân hàng Part 5), Đề thi (kho đề, phòng chờ, phòng thi, kết quả), Tiến độ, Tài khoản.
+- Backend: `/practice/part/{n}?test=slug` (luyện 1 Part của 1 đề), `/tests` trả số câu theo Part, `/me/stats` tính ngày học trong 12 tuần.
+- Repo phải để **Private** vì có CSS và hình của trang gốc.
 
 ### ⏭️ Việc tiếp theo (gợi ý, theo thứ tự)
 1. **Chạy dự án trên máy cá nhân** theo README. Ghi lại lỗi gặp phải.

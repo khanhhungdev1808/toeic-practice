@@ -30,9 +30,13 @@ Hướng dẫn cho Claude (và người) khi làm việc với repo này.
 - Gọi API qua instance `api` trong `src/api/client.ts` (tự gắn token, xử lý 401). Kiểu dữ liệu ở `src/api/types.ts`, khớp với Resource ở backend.
 - Trạng thái đăng nhập ở `src/stores/auth.ts`. Route cần đăng nhập đánh dấu `meta: { auth: true }`.
 - Dùng `useAsync` (`src/composables`) và `LoadingState` cho trang có tải dữ liệu.
-- Màu và class dùng chung (`panel`, `btn-teal`, `btn-ghost`, `btn-pill`, `field`, `eyebrow`, `tag`, `airmail`, `stamp`...) định nghĩa trong `src/style.css`. Giao diện tham khảo theo toeicmaster.com.vn: nền xanh xám nhạt, teal #0f766e, phong cách bưu thiếp.
-- Bố cục: trang trong app tự nằm trong `AppShell` (sidebar). Trang không cần sidebar đặt `meta.layout: 'landing'` hoặc `'bare'` trong router. Thêm mục menu ở `components/shell/navItems.ts`.
-- Icon dùng `lucide-vue-next`. Component giao diện dùng chung ở `components/ui/` (SceneHero, PageTabs, SegTabs, Ring, EmptyState...).
+- Giao diện dựng theo **markup và CSS gốc của toeicmaster.com.vn** (chụp bằng trình duyệt tự động), không tự vẽ:
+  - CSS gốc đã lọc nằm ở `src/styles/tm.css` (bọc trong `@layer tm`). Template dùng đúng tên class gốc có hash (vd. `ulbD1q_score`, `mjCUuq_ticket`); class có dấu `-` phải để trong ngoặc kép khi dùng `:class`.
+  - Hình minh hoạ gốc ở `public/journey/*.svg`, bản đồ ảnh theo Part ở `lib/places.ts` (`PARTS`, `partInfo`, `JOURNEY`).
+  - Giữ thương hiệu riêng "TOEIC Practice" và `LogoMark`; không dùng tên hay linh vật của toeicmaster.
+- Icon: `components/tm/TmIcon.vue` với path trong `lib/tmIcons.ts` (đối tượng `I`). Trình phát audio: `components/tm/TmAudio.vue`. Chế độ tập trung (ẩn sidebar): `composables/useFocusMode.ts`. Trạng thái chuyên đề luyện tập: `lib/practice.ts`.
+- Thanh tab theo khu: `PracticeTabs.vue` (Luyện tập), `views/learn/LearnTabs.vue` (Học); markup `sm0v6q_*`.
+- Vì repo chứa CSS và hình của toeicmaster, **repo phải để Private**.
 - `npm run build` phải pass (không lỗi TypeScript) trước khi commit.
 
 ## Git
