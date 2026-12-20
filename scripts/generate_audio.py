@@ -2,6 +2,7 @@
 
 Mỗi dòng transcript bắt đầu bằng người nói:
   N: người dẫn (giọng Anh-Anh)   W: nữ (Anh-Mỹ)   M: nam (Anh-Mỹ)
+  W2, M2: người nói thứ hai cùng giới (hội thoại 3 người), giọng Anh-Anh để dễ phân biệt
 Chỉ tạo cho câu / nhóm câu có trường "audio" và "transcript". File đã có thì bỏ qua (dùng --force để tạo lại).
 
 Cài đặt (Ubuntu):  sudo apt install espeak-ng ffmpeg
@@ -11,7 +12,8 @@ Giọng đọc máy nghe chưa tự nhiên như đề thật, nhưng đủ để
 """
 import json, os, re, subprocess, sys, tempfile
 
-VOICES = {'N': ('en-gb', 150), 'W': ('en-us+f3', 155), 'M': ('en-us+m3', 150)}
+VOICES = {'N': ('en-gb', 150), 'W': ('en-us+f3', 155), 'M': ('en-us+m3', 150),
+          'W2': ('en-gb+f4', 150), 'M2': ('en-gb-x-rp+m1', 145)}
 GAP = 0.6  # giây im lặng giữa hai câu nói
 
 
@@ -19,7 +21,7 @@ def synth(transcript: str, out: str) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         parts = []
         for i, line in enumerate(l.strip() for l in transcript.splitlines() if l.strip()):
-            m = re.match(r'^([NWM]):\s*(.*)$', line)
+            m = re.match(r'^([NWM]2?):\s*(.*)$', line)
             who, text = (m.group(1), m.group(2)) if m else ('N', line)
             text = re.sub(r'\(([A-D])\)', r'\1.', text)  # "(A)" -> "A." cho dễ nghe
             voice, speed = VOICES[who]

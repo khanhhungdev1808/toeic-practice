@@ -16,7 +16,11 @@ const passages = computed(() => (props.group.passage ?? '').split(/\n-{3,}\n/).f
   <div class="space-y-4 rounded-2xl border border-line bg-cream/60 p-5">
     <p v-if="range" class="text-xs font-semibold tracking-wide text-muted uppercase">Part {{ group.part }} · {{ range }}</p>
     <audio v-if="group.audio_url" :key="group.audio_url" :src="group.audio_url" controls class="w-full" />
-    <img v-if="group.image_url" :src="group.image_url" alt="" class="max-h-96 rounded-xl border border-line bg-white" />
+    <!-- Ảnh văn bản Part 7 thường cao và nhiều chữ: bấm để mở cỡ gốc ở tab mới -->
+    <a v-if="group.image_url" :href="group.image_url" target="_blank" rel="noopener" class="block w-fit cursor-zoom-in" title="Bấm để xem ảnh cỡ lớn">
+      <img :src="group.image_url" alt="" class="max-h-[32rem] rounded-xl border border-line bg-white" />
+      <span class="mt-1 block text-xs text-muted">Bấm vào ảnh để phóng to</span>
+    </a>
     <div v-for="(p, i) in passages" :key="i" class="rounded-xl border border-line bg-white p-5 text-[15px] leading-relaxed whitespace-pre-line">{{ p }}</div>
     <details v-if="group.transcript" class="rounded-xl bg-white p-4 text-sm">
       <summary class="cursor-pointer font-semibold">Lời thoại (transcript)</summary>

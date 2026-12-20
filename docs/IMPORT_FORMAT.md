@@ -89,7 +89,7 @@ Số câu được **đánh tự động theo thứ tự** trong `items` (1, 2, 
 Đặt `"duration_minutes": 120` và `"expected_questions": 200`. Khi làm bài, điểm Listening (Part 1–4) và Reading (Part 5–7) được quy đổi riêng, cộng lại thành tổng 10–990.
 
 ## Tạo audio bằng giọng đọc máy (cho đề tự soạn)
-Nếu đề không có file nghe, viết `transcript` (mỗi dòng bắt đầu bằng `N:` người dẫn, `W:` nữ, `M:` nam) và khai báo `audio`, rồi chạy:
+Nếu đề không có file nghe, viết `transcript` (mỗi dòng bắt đầu bằng `N:` người dẫn, `W:` nữ, `M:` nam; hội thoại 3 người dùng thêm `M2:` hoặc `W2:` cho người thứ hai cùng giới) và khai báo `audio`, rồi chạy:
 ```bash
 sudo apt install espeak-ng ffmpeg
 python3 scripts/generate_audio.py backend/database/private-data/ten-de
