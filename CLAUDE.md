@@ -16,7 +16,8 @@ Hướng dẫn cho Claude (và người) khi làm việc với repo này.
 ## Lệnh
 - Backend: `cd backend && php artisan serve` · test: `php artisan test` · reset dữ liệu: `php artisan migrate:fresh --seed`
 - Frontend: `cd frontend && npm run dev` · kiểm tra kiểu và build: `npm run build`
-- MySQL: `docker compose up -d` ở thư mục gốc
+- Docker (cách chạy chính): `docker compose up -d --build` ở thư mục gốc. web :5173, api :8010, mysql :3316. Lệnh artisan: `docker compose exec api php artisan ...`
+- Container api chạy `php -S` với router của Laravel, KHÔNG dùng `php artisan serve` (lệnh đó bỏ biến môi trường của compose như DB_HOST, APP_URL).
 
 ## Quy ước backend
 - Controller API ở `app/Http/Controllers/Api`, admin ở `Api/Admin`. Controller mỏng: validate bằng Form Request (`app/Http/Requests`), định dạng JSON bằng API Resource (`app/Http/Resources`), logic tính toán đặt ở `app/Services`.

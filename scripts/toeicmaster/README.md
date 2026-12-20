@@ -34,8 +34,8 @@ bash scripts/toeicmaster/import_all.sh
 ```
 - `convert.py` tạo `private-data/toeicmaster/tm-testN/` (test.json + images + audio) cho từng đề. Ảnh còn thiếu thì tự tải, nghỉ 0,5 giây giữa mỗi file. Nếu thiếu file audio, script báo đề nào thiếu.
 - Chỉ chuyển vài đề: thêm `--only test1,test2`.
-- `import_all.sh` gọi `php artisan toeic:import` cho từng thư mục. Chạy lại không tạo trùng.
-- Nhớ chạy `php artisan storage:link` một lần để app đọc được audio và ảnh.
+- `import_all.sh` gọi `php artisan toeic:import` cho từng thư mục. Nếu đang chạy bằng Docker (`docker compose up -d`), script tự chạy lệnh trong container `api`. Chạy lại không tạo trùng.
+- Chạy không dùng Docker thì nhớ `php artisan storage:link` một lần (bản Docker tự làm).
 
 ## Dữ liệu được chuyển thế nào
 | TOEICMaster | App |

@@ -1,8 +1,17 @@
-# Chạy MySQL cho môi trường dev: docker compose up -d
+# Chạy toàn bộ dự án bằng Docker (môi trường dev):
+#   docker compose up -d --build        lần đầu (build image backend)
+#   docker compose up -d                các lần sau
+#   docker compose exec api php artisan ...   chạy lệnh artisan trong container
+#
+# Cổng trên máy (chọn khác các dự án khác để chạy song song được):
+#   web  http://localhost:5173   Vue (Vite dev server)
+#   api  http://localhost:8010   Laravel API
+#   mysql localhost:3316         kết nối bằng DBeaver/TablePlus: toeic / secret
+name: toeic-practice
+
 services:
   mysql:
     image: mysql:8.4
-    container_name: toeic-mysql
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: toeic
@@ -10,13 +19,51 @@ services:
       MYSQL_PASSWORD: secret
       MYSQL_ROOT_PASSWORD: root
     ports:
-      - "3306:3306"
+      - "3316:3306"
     volumes:
       - mysql-data:/var/lib/mysql   # dữ liệu không mất khi tắt container
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
       interval: 5s
-      retries: 10
+      retries: 20
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    # Chạy bằng user của máy (uid 1000 trên WSL) để file tạo ra (vendor, log...) không thuộc về root
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    environment:
+      # Biến môi trường thật được ưu tiên hơn file .env, nên .env vẫn giữ cấu hình chạy ngoài Docker
+      DB_CONNECTION: mysql
+      DB_HOST: mysql                # tên service, Docker tự phân giải thành IP container MySQL
+      DB_PORT: 3306
+      DB_DATABASE: toeic
+      DB_USERNAME: toeic
+      DB_PASSWORD: secret
+      APP_URL: http://localhost:8010   # để link audio/ảnh trả về đúng cổng trên máy
+    volumes:
+      - ./backend:/app              # mount code: sửa file trên máy, container thấy ngay
+    ports:
+      - "8010:8000"
+    depends_on:
+      mysql:
+        condition: service_healthy  # đợi MySQL sẵn sàng rồi mới chạy migrate
+
+  web:
+    image: node:22-slim
+    restart: unless-stopped
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    working_dir: /app
+    environment:
+      HOME: /tmp
+      VITE_API_URL: http://localhost:8010/api   # trình duyệt gọi API qua cổng trên máy
+    volumes:
+      - ./frontend:/app
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
 
 volumes:
   mysql-data:

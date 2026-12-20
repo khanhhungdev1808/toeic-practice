@@ -26,67 +26,72 @@ toeic-practice/
 └── docker-compose.yml  MySQL cho môi trường dev
 ```
 
-## Cài đặt trên Ubuntu (chỉ làm lần đầu)
+## Chạy bằng Docker (khuyên dùng)
 
-```bash
-# Git, PHP 8.3 và các extension Laravel cần
-sudo apt update
-sudo apt install -y git unzip php8.3-cli php8.3-mbstring php8.3-xml php8.3-curl \
-  php8.3-mysql php8.3-sqlite3 php8.3-zip php8.3-intl php8.3-bcmath
-
-# Composer (trình quản lý thư viện PHP)
-php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
-sudo php composer-setup.php --install-dir=/usr/local/bin --filename=composer && rm composer-setup.php
-
-# Node.js 22 (qua nvm)
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
-source ~/.bashrc && nvm install 22
-
-# Docker (để chạy MySQL)
-sudo apt install -y docker.io docker-compose-v2
-sudo usermod -aG docker $USER   # đăng xuất rồi đăng nhập lại để có hiệu lực
-```
-
-Kiểm tra: `php -v` (8.3+), `composer -V`, `node -v` (22+), `docker compose version`.
-
-## Chạy dự án
+Chỉ cần **Docker** (Docker Desktop có bật WSL integration cho Ubuntu) và **Git**. Không phải cài PHP, Composer, Node.
 
 ```bash
 git clone <địa chỉ repo> toeic-practice && cd toeic-practice
+docker compose up -d --build                       # lần đầu: build image, cài thư viện (vài phút)
+docker compose logs -f api                         # đợi dòng "Development Server ... started", Ctrl+C để thoát
+docker compose exec api php artisan db:seed        # nạp dữ liệu mẫu, chỉ chạy một lần
+```
 
-# 1. Database
-docker compose up -d
+| Service | Địa chỉ trên máy | Vai trò |
+|---|---|---|
+| web | http://localhost:5173 | Vue (Vite dev server), sửa code là tự cập nhật |
+| api | http://localhost:8010 | Laravel API |
+| mysql | localhost:3316 (toeic / secret) | MySQL 8.4, kết nối bằng DBeaver, TablePlus... |
 
-# 2. Backend (terminal 1)
+Cổng chọn khác các dự án Docker khác (3306, 8000, 8080...) để chạy song song được.
+
+- Code được mount vào container (`./backend:/app`, `./frontend:/app`), sửa file trên máy là container thấy ngay.
+- `backend/docker/entrypoint.sh` tự chạy khi container khởi động: `composer install` (lần đầu), tạo `.env` và `APP_KEY`, `migrate`, tạo link `public/storage`.
+- Lệnh artisan chạy trong container: `docker compose exec api php artisan <lệnh>`.
+- Tắt: `docker compose down` (dữ liệu MySQL vẫn giữ trong volume). Xóa sạch cả dữ liệu: `docker compose down -v`.
+- uid trên máy không phải 1000 (xem bằng `id -u`): chạy `HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose up -d`.
+
+## Chạy không dùng Docker (cài trực tiếp trên Ubuntu)
+
+```bash
+# PHP và các extension Laravel cần, Composer, Node.js 22
+sudo apt update
+sudo apt install -y git unzip php-cli php-mbstring php-xml php-curl php-mysql php-sqlite3 php-zip php-intl php-bcmath
+php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
+sudo php composer-setup.php --install-dir=/usr/local/bin --filename=composer && rm composer-setup.php
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+source ~/.bashrc && nvm install 22
+
+# Backend (terminal 1), dùng SQLite cho gọn
 cd backend
 composer install
 cp .env.example .env
+sed -i 's/^DB_CONNECTION=.*/DB_CONNECTION=sqlite/; /^DB_\(HOST\|PORT\|DATABASE\|USERNAME\|PASSWORD\)=/d' .env
+touch database/database.sqlite
 php artisan key:generate
-php artisan migrate --seed      # tạo bảng và nạp dữ liệu mẫu
-php artisan storage:link        # để xem được file audio/ảnh upload
-php artisan serve               # http://localhost:8000
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve                 # http://localhost:8000
 
-# 3. Frontend (terminal 2)
+# Frontend (terminal 2)
 cd frontend
 npm install
-cp .env.example .env
-npm run dev                     # http://localhost:5173
+cp .env.example .env              # VITE_API_URL=http://localhost:8000/api
+npm run dev                       # http://localhost:5173
 ```
 
-Mở http://localhost:5173. Tài khoản mẫu:
+Tài khoản mẫu (cả hai cách):
 
 | Email | Mật khẩu | Quyền |
 |---|---|---|
 | student@example.com | password | học viên |
 | admin@example.com | password | quản trị |
 
-**Không muốn dùng Docker?** Trong `backend/.env` đổi `DB_CONNECTION=sqlite` và xóa các dòng `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, rồi chạy lại `php artisan migrate --seed`.
-
 ## Lệnh hay dùng
 
 | Lệnh | Tác dụng |
 |---|---|
-| `php artisan test` | Chạy test backend |
+| `php artisan test` | Chạy test backend (Docker: `docker compose exec api php artisan test`) |
 | `php artisan migrate:fresh --seed` | Xóa sạch database và nạp lại dữ liệu mẫu |
 | `php artisan route:list --path=api` | Xem danh sách API |
 | `php artisan tinker` | Gõ lệnh PHP trực tiếp với database |
