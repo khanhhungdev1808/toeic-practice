@@ -1,15 +1,21 @@
 <script setup lang="ts">
-import { ArrowRight, BookOpen, Clock, FileText, Headphones, Stamp, Zap } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import { api } from '@/api/client'
 import type { Stats } from '@/api/types'
 import PracticeTabs from '@/components/PracticeTabs.vue'
-import SceneHero from '@/components/ui/SceneHero.vue'
+import TmIcon from '@/components/tm/TmIcon.vue'
 import { catLabel } from '@/lib/categories'
-import { PARTS, partInfo, SCENES } from '@/lib/places'
+import { JOURNEY, PARTS, partInfo } from '@/lib/places'
+import { topicStatus } from '@/lib/practice'
 import { getStamps } from '@/lib/stamps'
+import { I } from '@/lib/tmIcons'
 import { useAuthStore } from '@/stores/auth'
 
+/**
+ * Trang Luyện tập (markup gốc iO-g2q_* và _3hhUVa_*).
+ * "Chuyên đề" của bản gốc = dạng câu (category) của mình; trạng thái từng dạng lấy từ
+ * thống kê /me/stats (xem lib/practice.ts).
+ */
 const auth = useAuthStore()
 const cats = ref<{ part: number; category: string | null; total: number }[]>([])
 const stats = ref<Stats | null>(null)
@@ -20,76 +26,119 @@ onMounted(async () => {
   if (auth.isLoggedIn) stats.value = (await api.get('/me/stats')).data
 })
 
-const count = (p: number) => cats.value.filter((c) => c.part === p).reduce((s, c) => s + c.total, 0)
-const kinds = (p: number) => cats.value.filter((c) => c.part === p && c.category).length
+const statusOf = (part: number, category: string | null) => topicStatus(stats.value, part, category)
+const topics = (p: number) => cats.value.filter((c) => c.part === p && c.category)
 
-/** Gợi ý: dạng câu yếu nhất (đã làm >= 3 câu), chưa có dữ liệu thì Part chưa có dấu */
-const weak = computed(() => stats.value?.by_category.find((c) => c.total >= 3))
-const suggestPart = computed(() => partInfo(weak.value?.part ?? PARTS.find((p) => !stamps.value.includes(p.part))?.part ?? 5))
-const suggestLink = computed(() => ({ path: `/luyen-tap/part/${suggestPart.value.part}`, query: weak.value ? { category: weak.value.category } : {} }))
+/** Thông tin hiển thị cho mỗi Part: dòng phụ, thanh tiến độ, tông màu (data-tone) */
+const partRow = (p: number) => {
+  const list = topics(p).map((c) => statusOf(p, c.category))
+  const started = list.filter((s) => s !== 'new').length
+  const weak = list.includes('weak')
+  return {
+    meter: started ? list : [],
+    tone: weak ? 'weak' : started ? 'learning' : 'new',
+    line: !list.length ? `${cats.value.filter((c) => c.part === p).reduce((s, c) => s + c.total, 0)} câu` : started ? `Đang luyện ${started}/${list.length}` : `${list.length} chuyên đề`,
+  }
+}
 
-const boosts = [
-  { to: '/try', icon: Zap, title: 'Phản xạ 5 câu Part 5', text: 'Khởi động nhanh, chấm từng câu' },
-  { to: '/hoc/quiz?mode=sprint', icon: Clock, title: 'Nước rút 60 giây', text: 'Chọn nghĩa từ vựng đua với đồng hồ' },
-  { to: '/ngan-hang', icon: BookOpen, title: 'Ngân hàng Part 5', text: 'Lọc theo dạng, xem lời giải ngay' },
-  { to: '/de-thi', icon: FileText, title: 'Thi thử 200 câu', text: 'Đủ 7 Part, có đồng hồ 120 phút' },
+const passedTotal = computed(() => cats.value.filter((c) => c.category && statusOf(c.part, c.category) === 'passed').length)
+const topicTotal = computed(() => cats.value.filter((c) => c.category).length)
+
+/** Gợi ý hôm nay: dạng yếu nhất (đã làm ≥ 3 câu), chưa có dữ liệu thì Part chưa có dấu */
+const weakest = computed(() => [...(stats.value?.by_category ?? [])].filter((c) => c.total >= 3).sort((a, b) => a.accuracy - b.accuracy)[0])
+const suggestPart = computed(() => partInfo(weakest.value?.part ?? PARTS.find((p) => !stamps.value.includes(p.part))?.part ?? 5))
+const suggest = computed(() =>
+  weakest.value
+    ? {
+        eyebrow: 'Gợi ý hôm nay · Dạng bạn sai nhiều',
+        title: `Part ${weakest.value.part}: ${catLabel(weakest.value.category)}`,
+        reason: `Bạn đang đúng ${weakest.value.accuracy}% (${weakest.value.correct}/${weakest.value.total} câu). Luyện thêm để kéo lên.`,
+        to: { path: `/luyen-tap/part/${weakest.value.part}`, query: { category: weakest.value.category } },
+      }
+    : {
+        eyebrow: 'Gợi ý hôm nay · Trạm chưa đi qua',
+        title: `Part ${suggestPart.value.part}: ${suggestPart.value.name}`,
+        reason: suggestPart.value.desc,
+        to: { path: `/luyen-tap/part/${suggestPart.value.part}` },
+      },
+)
+
+const groups = [
+  { key: 'listening', title: 'Luyện Nghe', sub: 'Part 1–4', icon: I.headphones },
+  { key: 'reading', title: 'Luyện Đọc', sub: 'Part 5–7', icon: I.bookOpen },
+]
+const extras = [
+  { to: '/try', icon: I.zap, title: 'Phản xạ 5 câu Part 5', text: 'Khởi động nhanh, chấm từng câu' },
+  { to: '/hoc/quiz?mode=sprint', icon: I.clock, title: 'Nước rút 60 giây', text: 'Chọn nghĩa từ vựng đua với đồng hồ' },
+  { to: '/ngan-hang', icon: I.book, title: 'Ngân hàng Part 5', text: 'Lọc theo dạng, xem lời giải ngay' },
+  { to: '/de-thi', icon: I.flag, title: 'Thi thử 200 câu', text: 'Đủ 7 Part, có đồng hồ 120 phút' },
 ]
 </script>
 
 <template>
   <PracticeTabs />
-  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-4xl font-extrabold tracking-tight md:text-5xl">Luyện tập</h1>
-    <span v-if="auth.user?.target_score" class="text-fg2">Mục tiêu {{ auth.user.target_score }}</span>
-  </div>
+  <div class="iO-g2q_container">
+    <header class="iO-g2q_head">
+      <h1 class="iO-g2q_title">Luyện tập</h1>
+      <p class="iO-g2q_progressNote">
+        {{ auth.user?.target_score ? `Mục tiêu ${auth.user.target_score}` : 'Luyện theo Part' }}<span>{{ passedTotal }}/{{ topicTotal }} chuyên đề đạt mốc</span>
+      </p>
+    </header>
 
-  <SceneHero :img="SCENES.daLat.img" min-h="280px" class="!border-brand-500/40 !bg-gradient-to-r !from-paper !via-paper !to-white">
-    <p class="eyebrow mb-3">Gợi ý hôm nay · {{ weak ? 'dạng bạn sai nhiều nhất' : 'trạm chưa đi qua' }}</p>
-    <h2 class="text-3xl font-extrabold tracking-tight md:text-4xl">
-      Part {{ suggestPart.part }}: {{ weak ? catLabel(weak.category) : suggestPart.name }}
-    </h2>
-    <p class="mt-3 text-lg text-fg2">{{ weak ? `Bạn đang đúng ${weak.accuracy}% (${weak.correct}/${weak.total} câu). Luyện thêm để kéo lên.` : suggestPart.desc }}</p>
-    <div class="mt-6 flex items-center gap-5">
-      <RouterLink :to="suggestLink" class="btn-teal">Bắt đầu <ArrowRight class="size-5" /></RouterLink>
-      <span class="flex items-center gap-1.5 text-fg2"><Clock class="size-4" /> khoảng 10 phút</span>
-    </div>
-  </SceneHero>
-
-  <h2 class="mt-10 mb-4 text-2xl font-bold">Tự chọn bài luyện</h2>
-  <div class="grid gap-6 lg:grid-cols-2">
-    <div v-for="col in [{ title: 'Luyện Nghe', sub: 'Part 1–4', icon: Headphones, skill: 'listening', tone: 'text-brand-700' }, { title: 'Luyện Đọc', sub: 'Part 5–7', icon: BookOpen, skill: 'reading', tone: 'text-accent-dark' }]" :key="col.title">
-      <div class="mb-3 flex items-center justify-between">
-        <p class="flex items-center gap-2 text-xl font-bold" :class="col.tone"><component :is="col.icon" class="size-5" />{{ col.title }}</p>
-        <span class="text-fg2">{{ col.sub }}</span>
-      </div>
-      <div class="space-y-4">
-        <RouterLink v-for="p in PARTS.filter((x) => x.skill === col.skill)" :key="p.part" :to="`/luyen-tap/part/${p.part}`"
-          class="group flex items-center gap-5 rounded-3xl border border-border bg-white p-3 pr-6 transition hover:border-brand-500 hover:shadow-[var(--shadow-soft)]">
-          <div class="relative h-24 w-36 shrink-0 overflow-hidden rounded-2xl">
-            <img :src="p.img" alt="" class="size-full object-cover transition duration-500 group-hover:scale-110" />
-            <span v-if="stamps.includes(p.part)" class="absolute top-1.5 right-1.5 grid size-7 place-items-center rounded-full border-2 border-white bg-accent-dark text-white" title="Đã có dấu"><Stamp class="size-3.5" /></span>
-          </div>
-          <div class="min-w-0 flex-1">
-            <p class="font-semibold"><span class="font-extrabold" :class="col.tone">PART {{ p.part }}</span> · {{ p.place }}</p>
-            <p class="text-xl font-bold">{{ p.name }}</p>
-            <p class="text-fg2">{{ count(p.part) }} câu · {{ kinds(p.part) }} dạng</p>
-          </div>
-          <ArrowRight class="size-5 text-brand-700 transition group-hover:translate-x-1" />
+    <section class="iO-g2q_picks" aria-label="Gợi ý luyện hôm nay">
+      <div class="iO-g2q_suggest">
+        <RouterLink class="iO-g2q_smartCard" :to="suggest.to">
+          <span class="iO-g2q_railway" aria-hidden="true" />
+          <span class="iO-g2q_smartText">
+            <span class="iO-g2q_smartEyebrow">{{ suggest.eyebrow }}</span>
+            <span class="iO-g2q_smartTitle">{{ suggest.title }}</span>
+            <span class="iO-g2q_smartReason" data-intro="false">{{ suggest.reason }}</span>
+          </span>
+          <span class="iO-g2q_smartMeta"><TmIcon :d="I.clock" :size="16" /> khoảng 10 phút</span>
+          <span class="iO-g2q_smartCta">Bắt đầu <TmIcon :d="I.arrowRight" :size="16" /></span>
         </RouterLink>
-        <div v-if="col.skill === 'reading'" class="flex items-center gap-5 rounded-3xl border border-dashed border-accent/60 bg-[#fff8ef] p-5">
-          <span class="grid size-16 shrink-0 place-items-center rounded-full border-2 border-accent-dark/70 text-xl font-extrabold text-accent-dark">{{ stamps.length }}/7</span>
-          <div><p class="text-lg font-bold">Dấu bưu thiếp</p><p class="text-fg2">Hoàn thành một lượt luyện ở mỗi Part để nhận dấu của trạm đó.</p></div>
+      </div>
+    </section>
+
+    <section class="_3hhUVa_block" aria-labelledby="skill-map-title">
+      <h2 id="skill-map-title" class="_3hhUVa_heading">Tự chọn bài luyện</h2>
+      <div class="_3hhUVa_mapGrid">
+        <div v-for="g in groups" :key="g.key" class="_3hhUVa_group" :data-section="g.key">
+          <h3 class="_3hhUVa_groupHead"><TmIcon :d="g.icon" :size="18" /> {{ g.title }} <small>{{ g.sub }}</small></h3>
+          <ul class="_3hhUVa_partList">
+            <li v-for="p in PARTS.filter((x) => x.skill === g.key)" :key="p.part">
+              <RouterLink class="_3hhUVa_partMain" :data-tone="partRow(p.part).tone" :aria-label="`Part ${p.part}: ${p.name}`" :to="`/luyen-tap/part/${p.part}`">
+                <span class="_3hhUVa_landscape" aria-hidden="true" :style="{ backgroundImage: `url(${JOURNEY[p.part]})` }" />
+                <span class="_3hhUVa_partInfo">
+                  <span class="_3hhUVa_number">Part {{ p.part }}<span class="_3hhUVa_place"> · {{ p.place }}</span></span>
+                  <strong>{{ p.name }}</strong>
+                  <span class="_3hhUVa_line">{{ partRow(p.part).line }}{{ stamps.includes(p.part) ? ' · đã có dấu' : '' }}</span>
+                  <span v-if="partRow(p.part).meter.length" class="_3hhUVa_meter" aria-hidden="true">
+                    <i v-for="(s, i) in partRow(p.part).meter" :key="i" :data-status="s" />
+                  </span>
+                </span>
+                <TmIcon :d="I.arrowRight" :size="18" />
+              </RouterLink>
+            </li>
+          </ul>
+          <div v-if="g.key === 'reading'" class="_3hhUVa_collection" role="group" aria-label="Bảy bưu thiếp luyện tập">
+            <strong>{{ stamps.length }}/7</strong>
+            <span><b>Dấu bưu thiếp</b><small>Hoàn thành một lượt luyện ở mỗi Part để nhận dấu của trạm đó.</small></span>
+          </div>
         </div>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <h2 class="mt-10 mb-4 text-2xl font-bold">Luyện tăng tốc & thử sức</h2>
-  <div class="grid gap-4 md:grid-cols-2">
-    <RouterLink v-for="b in boosts" :key="b.to" :to="b.to" class="panel group flex items-center gap-4 p-5 hover:border-brand-500">
-      <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700"><component :is="b.icon" class="size-5" /></span>
-      <div class="flex-1"><p class="text-lg font-bold">{{ b.title }}</p><p class="text-fg2">{{ b.text }}</p></div>
-      <ArrowRight class="size-5 text-fg2 transition group-hover:translate-x-1" />
-    </RouterLink>
+    <section class="iO-g2q_extraSection" aria-labelledby="extra-practice-title">
+      <h2 id="extra-practice-title" class="iO-g2q_extraHeading">Luyện tăng tốc &amp; thử sức</h2>
+      <div class="iO-g2q_extraGrid">
+        <RouterLink v-for="x in extras" :key="x.to" class="iO-g2q_dictLink" :to="x.to">
+          <span class="iO-g2q_dictIcon" aria-hidden="true"><TmIcon :d="x.icon" :size="20" /></span>
+          <span class="iO-g2q_dictText"><strong>{{ x.title }}</strong><small>{{ x.text }}</small></span>
+          <TmIcon class="iO-g2q_dictArrow" :d="I.arrowRight" :size="18" />
+        </RouterLink>
+      </div>
+    </section>
+    <div class="iO-g2q_panelTop" aria-hidden="true" />
   </div>
 </template>
