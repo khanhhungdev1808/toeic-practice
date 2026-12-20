@@ -15,7 +15,7 @@ Cách chạy (từ thư mục gốc repo):
 --download-images: tải ảnh còn thiếu từ trang (ảnh không cần đăng nhập), nghỉ 0.5 giây giữa mỗi file.
 Dữ liệu này chỉ để học cá nhân: giữ trong private-data (đã gitignore), không commit, không chia sẻ.
 """
-import argparse, html, json, os, re, shutil, sys, time, urllib.request
+import argparse, html, json, os, re, shutil, subprocess, sys, time
 
 BASE_URL = 'https://www.toeicmaster.com.vn'
 
@@ -175,12 +175,14 @@ def download_images(all_data: dict, media_dir: str) -> None:
                 if os.path.isfile(dst) and os.path.getsize(dst) > 0:
                     continue
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
-                try:
-                    with urllib.request.urlopen(BASE_URL + path, timeout=30) as r, open(dst, 'wb') as f:
-                        f.write(r.read())
+                # Dùng curl: trang chặn thư viện urllib mặc định của Python (lỗi 403) nhưng cho curl tải bình thường
+                r = subprocess.run(['curl', '-sS', '-f', '-o', dst, BASE_URL + path], capture_output=True, text=True)
+                if r.returncode == 0:
                     print('tải ảnh:', key, os.path.basename(path))
-                except Exception as e:  # noqa: BLE001
-                    print('LỖI tải ảnh:', path, e)
+                else:
+                    print('LỖI tải ảnh:', path, r.stderr.strip())
+                    if os.path.exists(dst):
+                        os.remove(dst)
                 time.sleep(0.5)
 
 
