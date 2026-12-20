@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 480" width="1600" height="480" preserveAspectRatio="none">
+  <title>Vịnh Hạ Long</title>
+  <defs>
+    <linearGradient id="sea" x2="0" y2="1">
+      <stop stop-color="#93ded1"/><stop offset=".48" stop-color="#48bbc0"/><stop offset="1" stop-color="#269cac"/>
+    </linearGradient>
+    <linearGradient id="rock" x2=".3" y2="1">
+      <stop stop-color="#347e78"/><stop offset="1" stop-color="#175468"/>
+    </linearGradient>
+    <linearGradient id="light" x2="0" y2="1">
+      <stop stop-color="#a9cf7e"/><stop offset="1" stop-color="#419d8c"/>
+    </linearGradient>
+    <g id="isle">
+      <path d="M0 236l16-28 10-37 7-4 6-22 8-6 1-24 8-16 6-37 8-12 7 1 6-18 7-3 11-16 15-4 5-8 18-2 8 6 10 1 5 8 11 3 8 12 13 8 4 15 7 7 3 33 8 22-3 27 5 10-5 37 15 27 11 3 12 17z" fill="url(#rock)"/>
+      <path fill="url(#light)" d="M0 236l16-28 10-37 7-4 6-22 8-6 1-24 8-16 6-37 8-12 7 1 6-18 7-3 11-16 15-4 5-8 18-2 8 6 10 1 5 8 11 3 8 12-25-10 5 17-19-8-20 19-6 30-14 12-11 54-8-12-3 30-10 13-5 29-11-18-10 34-10 1-6 15z"/>
+      <path fill="#71b19b" d="M146 57l23-21 9 34-10-11-1 39-7 19-5-12-8 38-13 16 12-67-9 10zm47 48 7 55-8 29-9-33zM85 188l30-56-19 67-25 28z"/>
+      <path fill="#10435a" opacity=".55" d="M112 236l18-50 6 3 10-20 18-3 9-45 9 55-4 20 10 5 10-12 17 42 20 5zM55 225l6-62 9-14 16-58 8-6-10 66-14 19z"/>
+      <path fill="#c1d88e" d="M62 103l19-48 15-16-15 37-6 1zm23-59 13-25 19-7-6 14-14 5zm14 58 15-49-6 38z"/>
+    </g>
+    <g id="cloud" fill="#fffdf3">
+      <path d="M0 52h28c4-14 19-21 36-16 12-42 75-52 93-7 22-11 43 3 46 14h20q20 0 33 9z"/>
+      <path d="M62 63h144q-63 7-144 0z"/>
+    </g>
+    <path id="bird" fill="#164559" d="M0 4Q12-2 22 6 30-3 45 1 29 2 23 11 15 4 0 4Z"/>
+    <g id="shore">
+      <path fill="#124354" d="M0 39Q6 7 29 20q10-31 32-13 19-4 20 16 10 3 15 11 17-6 26 9h20l23 15H0z"/>
+      <path fill="#1f7568" d="M0 31Q16 10 28 24q4-24 30-18l17 10-20-2-8 8-12-1-10 13-13-7z"/>
+    </g>
+  </defs>
+  <g opacity=".84">
+    <use xlink:href="#cloud" transform="translate(-30 25) scale(.81)"/>
+    <use xlink:href="#cloud" transform="translate(1420 48) scale(.92)"/>
+    <use xlink:href="#cloud" transform="translate(575 144) scale(.7)"/>
+    <use xlink:href="#cloud" transform="translate(900 207) scale(.66)"/>
+  </g>
+  <g opacity=".88">
+    <use xlink:href="#bird" transform="translate(707 93) rotate(-14) scale(.76)"/>
+    <use xlink:href="#bird" transform="translate(759 119) rotate(12) scale(.46)"/>
+    <use xlink:href="#bird" transform="translate(770 54) rotate(9) scale(.51)"/>
+    <use xlink:href="#bird" transform="translate(1376 109) rotate(-4) scale(.65)"/>
+  </g>
+  <!-- Successive ridgelines show through one another like layers of ink. -->
+  <path fill="#7cbbb4" opacity=".46" d="M0 194l60-42 86 62 27-8 17 16 20-5 40 62 74 5 27-26 13 4 14-15 23 9 32-48 17 5 26 66 39 20 35 2 24 19 32-23 22-1 23-27 24 12 24 50 46 10 43-11 27-55 28-9 28 32 25 17 29-76 26-13 19 4 33 52 35-37 32 7 9-20 21-14 60 58 77-6 120-111 129 62 224-52v171H0z"/>
+  <path fill="#76b8ae" d="M0 271l55-67 66 9 33 53 50-47 52 17 10 32 63 46 31-11 17-31 33 4 35 54 87 9 38-13 26 12 29-3 34 13 60-24 14 8 31 22 64-2 16-12 14-15 15 1 18-14 15 3 16 19 20-8 36-60 30-16 29 7 16 32 31-4 33-39 38-14 23 11 33 64 36-16 127-95 112 7 118 22v138H0z"/>
+  <path fill="#439e98" d="M0 310l144-17 39-71 21-9 12 7 17-3 11 9 10 23 18 3 9 48 14 24 26 4 19-3 37 16 97 18 21-15 11-34 10-5 9-12 20-4 15 8 15 36 17 7 21 23 48 3 20 13H0zm914 61 25-20 29-4 31-35 17 4 20 24 21 1 30-54 33-11 20 11 17 37 61-6 50-93 38-8 34 17 12 55 157-60 91 38v112z"/>
+  <path fill="url(#sea)" d="M0 361H1600V480H0z"/>
+  <path fill="#fff6cf" opacity=".74" d="M369 365l599-4 326 6-391 3 32 4-352 5 227-8zm192 27 306-12 183 1-260 7-28 8-98-2-113 6zm-110 20 300-5-196 11zm411 6 66-12 266-3-69 7zM111 389l247 6-102 3z"/>
+  <use xlink:href="#isle" transform="translate(330 276) scale(.52 .41)"/>
+  <use xlink:href="#isle" transform="translate(1266 251) scale(-.66 .55)"/>
+  <use xlink:href="#isle" transform="translate(71 215) scale(1.03 .7)"/>
+  <use xlink:href="#isle" transform="translate(1536 147) scale(-1.04 .96)"/>
+  <use xlink:href="#isle" transform="translate(-111 105) scale(1.21 1.24)"/>
+  <use xlink:href="#isle" transform="translate(1727 39) scale(-1.16 1.5)"/>
+  <use xlink:href="#shore" transform="translate(0 335) scale(1.68 1.15)"/>
+  <use xlink:href="#shore" transform="translate(1600 302) scale(-2.32 1.62)"/>
+  <path fill="#125770" opacity=".36" d="M0 399l334-5-87 9 20 8-107 2 63 7-125 12 69 7-167 24zm1600 1-470-4 255 11-28 5 63 5-177 18 172-2-82 13 265 23zM296 376l188 1-60 9zM1120 381l141 3-63 7z"/>
+  <g fill="none" stroke="#dbfff0" stroke-width="3" stroke-linecap="round" opacity=".77">
+    <path d="M204 389h172m24 0h19m-146 36h185m-62 23h16m55-6h86m460-15h158m25 0h15m-148-41h64m95 28h96m-483 19h37m-112 18h60m451 3h22M90 416h49m913 43h64"/>
+    <path d="M730 371h40m117 6h30m88 70h8M1201 461h31M84 450h10m122 11h111m255-33h15"/>
+  </g>
+</svg>

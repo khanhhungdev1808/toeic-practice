@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\TestResource;
+use App\Models\Test;
+use Illuminate\Http\Request;
+
+class TestController extends Controller
+{
+    public function index(Request $request)
+    {
+        $user = $request->user('sanctum'); // có thể null nếu chưa đăng nhập
+
+        $tests = Test::query()
+            ->where('is_published', true)
+            ->withCount('questions')
+            ->when($user, fn ($q) => $q
+                ->withMax(['attempts as best_score' => fn ($a) => $a->where('user_id', $user->id)], 'total_score')
+                ->withCount(['attempts as my_attempts_count' => fn ($a) => $a->where('user_id', $user->id)->whereNotNull('submitted_at')]))
+            ->orderBy('id')
+            ->get();
+
+        return TestResource::collection($tests);
+    }
+
+    public function show(Test $test): TestResource
+    {
+        abort_unless($test->is_published, 404);
+
+        $test->loadCount('questions');
+        // số câu theo từng Part, ví dụ {"5": 30}.
+        // reorder() bỏ ORDER BY position có sẵn trong quan hệ, vì MySQL (only_full_group_by)
+        // không cho ORDER BY cột không nằm trong GROUP BY.
+        $test->parts = $test->questions()->reorder()->selectRaw('part, count(*) as total')
+            ->groupBy('part')->pluck('total', 'part');
+
+        return new TestResource($test);
+    }
+}

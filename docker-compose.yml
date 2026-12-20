@@ -1,0 +1,22 @@
+# Chạy MySQL cho môi trường dev: docker compose up -d
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: toeic-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: toeic
+      MYSQL_USER: toeic
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql   # dữ liệu không mất khi tắt container
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  mysql-data:

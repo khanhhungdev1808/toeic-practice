@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 212 184" width="212" height="184">
+  <title>Thuyền buồm đỏ trên vịnh</title>
+  <path fill="#215365" opacity=".44" d="M22 152h164l-51 6 31 5-72 3 13 5H66l28-8-70-2 37-6z"/>
+  <path fill="#e56b3e" opacity=".49" d="M69 158h59l9 6-31 4 18 5-46 3 17-7-26-4 20-2z"/>
+  <path d="M111 142V9m45 131V52M45 141V71" stroke="#183f50" stroke-width="3"/>
+  <path fill="#aa3333" d="M111 18C76 29 47 52 48 70q10 20 8 53l55 3 25-11q-24-43-25-97zM156 60q-21 8-26 19l11 45 40-10zM45 78l-27 47 27-5z"/>
+  <path fill="#f56b34" d="M109 17Q75 29 43 63q11 24 10 58l56 4zM156 62q-15 4-26 17l11 45 15-4zM42 83l-26 38 26-6z"/>
+  <path fill="none" stroke="#ffcc75" stroke-width="2.5" d="M54 109l55-3m-57-9 57-8m-62-7 62-13M43 65l66-13M64 45l45-12m26 54 21-6m-18 18 18-5m-16 17 16-4"/>
+  <path fill="none" stroke="#772f32" stroke-width="2" d="M109 33l3 16m-3 2 6 19m-6-1 12 20m-12 0 18 15m-18 2 24 8M43 63l66-46"/>
+  <path fill="#de5131" d="M111 8L76 1l10 7-12 4 37 2z"/>
+  <path fill="#113c50" d="M9 129q98 24 194-8l-11 14-12 4-6 12H36l-10-10-11-2z"/>
+  <path fill="#f9c064" d="M17 134q96 19 178-5l-5 5q-95 20-169 4z"/>
+  <path fill="#ffe7a8" d="M57 129h47v11H57z"/>
+  <path d="M48 129l8-5h48l10 5-3 2H50zm17 1h5v10h-5zm13 0h5v10h-5zm13 0h5v10h-5z" fill="#164052"/>
+  <path stroke="#f8ffea" stroke-width="3" stroke-linecap="round" d="M1 151h34m11 1h67m15 1h79M43 161h9m103 3h20m-51 14h19"/>
+</svg>

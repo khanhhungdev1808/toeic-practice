@@ -1,0 +1,18 @@
+<script setup lang="ts">
+import type { QuestionDetail } from '@/api/types'
+
+defineProps<{ question: QuestionDetail }>()
+</script>
+
+<template>
+  <div class="space-y-3 rounded-xl bg-cream p-4 text-sm leading-relaxed">
+    <p><span class="font-semibold text-emerald-700">Đáp án đúng: ({{ question.answer }})</span>
+      {{ question.choices.find((c) => c.label === question.answer)?.text }}</p>
+    <p v-if="question.translation"><span class="font-semibold">Dịch nghĩa:</span> {{ question.translation }}</p>
+    <p v-if="question.explanation"><span class="font-semibold">Phân tích:</span> {{ question.explanation }}</p>
+    <p v-if="question.tip" class="rounded-lg border-l-4 border-accent bg-amber-50 px-3 py-2">
+      <span class="font-semibold">Mẹo giải nhanh:</span> {{ question.tip }}
+    </p>
+    <p v-if="question.vocabulary"><span class="font-semibold">Từ vựng:</span> {{ question.vocabulary }}</p>
+  </div>
+</template>

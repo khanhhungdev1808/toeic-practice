@@ -1,0 +1,48 @@
+<?php
+
+use App\Http\Controllers\Api;
+use App\Http\Controllers\Api\Admin;
+use App\Http\Middleware\EnsureUserIsAdmin;
+use Illuminate\Support\Facades\Route;
+
+/*
+| Tất cả route ở đây có tiền tố /api.
+| Route công khai: ai cũng gọi được (có thể kèm token để lấy thêm dữ liệu cá nhân).
+| Route trong nhóm auth:sanctum: bắt buộc gửi header Authorization: Bearer <token>.
+*/
+
+// --- Xác thực ---
+Route::post('/register', [Api\AuthController::class, 'register'])->middleware('throttle:10,1');
+Route::post('/login', [Api\AuthController::class, 'login'])->middleware('throttle:10,1');
+
+// --- Công khai ---
+Route::get('/questions', [Api\QuestionController::class, 'index']);
+Route::get('/questions/categories', [Api\QuestionController::class, 'categories']);
+Route::get('/questions/{question}', [Api\QuestionController::class, 'show']);
+Route::get('/practice/daily', [Api\PracticeController::class, 'daily']);
+Route::post('/practice/check', [Api\PracticeController::class, 'check']);
+Route::get('/tests', [Api\TestController::class, 'index']);
+Route::get('/tests/{test:slug}', [Api\TestController::class, 'show']);
+Route::get('/topics', [Api\TopicController::class, 'index']);
+Route::get('/topics/{topic:slug}/words', [Api\TopicController::class, 'words']);
+
+// --- Cần đăng nhập ---
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/me', [Api\AuthController::class, 'me']);
+    Route::post('/logout', [Api\AuthController::class, 'logout']);
+    Route::get('/me/stats', [Api\StatsController::class, 'show']);
+
+    Route::post('/tests/{test:slug}/attempts', [Api\AttemptController::class, 'store']);
+    Route::get('/attempts', [Api\AttemptController::class, 'index']);
+    Route::get('/attempts/{attempt}', [Api\AttemptController::class, 'show']);
+    Route::post('/attempts/{attempt}/submit', [Api\AttemptController::class, 'submit']);
+
+    Route::put('/words/{word}/progress', [Api\WordProgressController::class, 'update']);
+    Route::delete('/words/{word}/progress', [Api\WordProgressController::class, 'destroy']);
+
+    // --- Quản trị ---
+    Route::prefix('admin')->name('admin.')->middleware(EnsureUserIsAdmin::class)->group(function () {
+        Route::apiResource('questions', Admin\QuestionController::class);
+        Route::apiResource('tests', Admin\TestController::class);
+    });
+});

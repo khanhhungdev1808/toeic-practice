@@ -1,0 +1,95 @@
+# TOEIC Practice
+
+Web luyện thi TOEIC: **Laravel REST API** + **Vue 3 SPA**. Dự án học tập, chạy ở máy local.
+
+- Làm thử 5 câu không cần đăng nhập, chấm và giải thích ngay từng câu.
+- Đề luyện có đồng hồ, tự nộp khi hết giờ, lưu tạm đáp án khi tải lại trang.
+- Kết quả: điểm ước tính, tỉ lệ đúng theo dạng câu, xem lại từng câu kèm lời giải.
+- Ngân hàng 285 câu Part 5, lọc theo dạng câu, tìm kiếm.
+- 2.150 từ vựng theo 25 chủ đề: bảng từ, flashcard, phát âm, lưu từ đã thuộc.
+- Trang tiến độ: lịch sử làm bài, biểu đồ, dạng câu yếu nhất.
+- Trang quản trị: thêm, sửa, xóa câu hỏi (có upload audio, ảnh) và đề thi.
+
+```
+toeic-practice/
+├── backend/          Laravel 13 (REST API, Sanctum, MySQL)
+├── frontend/         Vue 3 + Vite + TypeScript + Pinia + Vue Router + Tailwind
+├── docs/             Kế hoạch, mô tả API và database
+├── scripts/          Script trích dữ liệu từ bản clone giao diện
+└── docker-compose.yml  MySQL cho môi trường dev
+```
+
+## Cài đặt trên Ubuntu (chỉ làm lần đầu)
+
+```bash
+# Git, PHP 8.3 và các extension Laravel cần
+sudo apt update
+sudo apt install -y git unzip php8.3-cli php8.3-mbstring php8.3-xml php8.3-curl \
+  php8.3-mysql php8.3-sqlite3 php8.3-zip php8.3-intl php8.3-bcmath
+
+# Composer (trình quản lý thư viện PHP)
+php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
+sudo php composer-setup.php --install-dir=/usr/local/bin --filename=composer && rm composer-setup.php
+
+# Node.js 22 (qua nvm)
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+source ~/.bashrc && nvm install 22
+
+# Docker (để chạy MySQL)
+sudo apt install -y docker.io docker-compose-v2
+sudo usermod -aG docker $USER   # đăng xuất rồi đăng nhập lại để có hiệu lực
+```
+
+Kiểm tra: `php -v` (8.3+), `composer -V`, `node -v` (22+), `docker compose version`.
+
+## Chạy dự án
+
+```bash
+git clone <địa chỉ repo> toeic-practice && cd toeic-practice
+
+# 1. Database
+docker compose up -d
+
+# 2. Backend (terminal 1)
+cd backend
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed      # tạo bảng và nạp dữ liệu mẫu
+php artisan storage:link        # để xem được file audio/ảnh upload
+php artisan serve               # http://localhost:8000
+
+# 3. Frontend (terminal 2)
+cd frontend
+npm install
+cp .env.example .env
+npm run dev                     # http://localhost:5173
+```
+
+Mở http://localhost:5173. Tài khoản mẫu:
+
+| Email | Mật khẩu | Quyền |
+|---|---|---|
+| student@example.com | password | học viên |
+| admin@example.com | password | quản trị |
+
+**Không muốn dùng Docker?** Trong `backend/.env` đổi `DB_CONNECTION=sqlite` và xóa các dòng `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, rồi chạy lại `php artisan migrate --seed`.
+
+## Lệnh hay dùng
+
+| Lệnh | Tác dụng |
+|---|---|
+| `php artisan test` | Chạy test backend |
+| `php artisan migrate:fresh --seed` | Xóa sạch database và nạp lại dữ liệu mẫu |
+| `php artisan route:list --path=api` | Xem danh sách API |
+| `php artisan tinker` | Gõ lệnh PHP trực tiếp với database |
+| `npm run build` | Kiểm tra kiểu TypeScript và build frontend |
+
+## Tài liệu
+- [docs/PLAN.md](docs/PLAN.md): lộ trình, đã làm gì, làm gì tiếp
+- [docs/API.md](docs/API.md): danh sách API
+- [docs/DATABASE.md](docs/DATABASE.md): thiết kế database
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): giải thích kiến trúc, luồng đăng nhập, luồng làm bài
+
+## Nguồn dữ liệu
+Câu hỏi Part 5 và từ vựng được trích từ bản sao giao diện toeicmaster.com.vn, với sự cho phép của chủ trang (xem `scripts/extract_data.py`). Điểm quy đổi chỉ là ước tính, không phải bảng chính thức của ETS.
