@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\WritingTask;
+use App\Models\WritingTranslation;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\Storage;
  *
  * Cấu trúc thư mục:
  *   writing.json   — mảng đề theo dạng của trang gốc: sentence / email / essay
+ *   translate.json — (tuỳ chọn) câu dịch Việt → Anh: id, level, topic, vi, keywords, modelEn, tipVi
  *   images/*.jpg   — tranh cho dạng Viết câu (tên file khớp "image" trong JSON)
  *
  * Vì sao tách đề (content) và bài mẫu (sample): API chỉ trả bài mẫu sau khi người học đã viết.
@@ -51,7 +53,20 @@ class ImportWritingCommand extends Command
             $tasks[] = $this->map($row, $i, $dir);
         }
 
-        $this->table(['Dạng', 'Số đề'], collect($tasks)->countBy('type')->map(fn ($n, $t) => [$t, $n])->values());
+        $translations = [];
+        if (File::exists($dir.'/translate.json')) {
+            foreach (json_decode(File::get($dir.'/translate.json'), true) ?? [] as $i => $t) {
+                if (empty($t['id']) || ! isset(WritingTranslation::LEVELS[$t['level'] ?? ''])) {
+                    continue;
+                }
+                $translations[] = [
+                    'slug' => $t['id'], 'level' => $t['level'], 'topic' => $t['topic'] ?? '', 'vi' => $t['vi'],
+                    'keywords' => $t['keywords'] ?? [], 'model_en' => $t['modelEn'], 'tip_vi' => $t['tipVi'] ?? null, 'sort_order' => $i,
+                ];
+            }
+        }
+
+        $this->table(['Dạng', 'Số đề'], collect($tasks)->countBy('type')->map(fn ($n, $t) => [$t, $n])->values()->push(['translate', count($translations)]));
 
         if ($this->option('dry-run')) {
             $this->info('Chạy thử: không ghi gì.');
@@ -59,13 +74,16 @@ class ImportWritingCommand extends Command
             return self::SUCCESS;
         }
 
-        DB::transaction(function () use ($tasks) {
+        DB::transaction(function () use ($tasks, $translations) {
             foreach ($tasks as $t) {
                 WritingTask::updateOrCreate(['slug' => $t['slug']], $t);
             }
+            foreach ($translations as $t) {
+                WritingTranslation::updateOrCreate(['slug' => $t['slug']], $t);
+            }
         });
 
-        $this->info('Đã nhập '.count($tasks).' đề Viết.');
+        $this->info('Đã nhập '.count($tasks).' đề Viết và '.count($translations).' câu dịch.');
 
         return self::SUCCESS;
     }

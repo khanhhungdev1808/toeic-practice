@@ -7,6 +7,7 @@ use App\Exceptions\WritingGraderException;
 use App\Models\User;
 use App\Models\WritingSubmission;
 use App\Models\WritingTask;
+use App\Models\WritingTranslation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -140,6 +141,10 @@ class WritingTest extends TestCase
             ['id' => 'sentence-1', 'type' => 'sentence', 'title' => 'Bộ 1', 'items' => [['image' => '/speaking/picture-99.jpg', 'words' => [['text' => 'man', 'forms' => ['man']]], 'tip' => 't', 'models' => ['A man.']]]],
             ['type' => 'oops'],
         ]));
+        file_put_contents(base_path("$dir/translate.json"), json_encode([
+            ['id' => 'tr-a2-1', 'level' => 'A2', 'topic' => 'Họp', 'vi' => 'Họp lúc 9 giờ.', 'keywords' => ['meeting'], 'modelEn' => 'The meeting is at 9.', 'tipVi' => 'at + giờ'],
+            ['id' => 'tr-x', 'level' => 'C9', 'vi' => 'x', 'modelEn' => 'x'],
+        ]));
 
         $this->artisan('toeic:import-writing', ['path' => $dir])->assertSuccessful();
         $e = WritingTask::where('slug', 'essay-01')->first();
@@ -147,7 +152,28 @@ class WritingTest extends TestCase
         $this->assertSame(['a'], $e->content['hints']);
         $s = WritingTask::where('slug', 'sentence-1')->first();
         $this->assertSame(['A man.'], $s->sample['items'][0]['models']);
+        $this->assertSame(['tr-a2-1'], WritingTranslation::pluck('slug')->all());
         $this->assertNull($s->content['items'][0]['image_path']); // thiếu tranh thì bỏ qua, không lỗi
         \Illuminate\Support\Facades\File::deleteDirectory(base_path($dir));
+    }
+
+    public function test_translation_list_hides_model_and_check_scores(): void
+    {
+        $t = WritingTranslation::factory()->create();
+
+        $res = $this->getJson('/api/writing/translations')->assertOk()
+            ->assertJsonPath('data.0.keywords', ['meeting', 'start'])
+            ->assertJsonPath('meta.levels.A2', 'Cơ bản · A2');
+        $this->assertStringNotContainsString('9:00 A.M.', $res->getContent());
+
+        // câu mẫu tách thành 10 từ (the meeting will start at 9 00 a m tomorrow), câu trả lời trùng 5 → 50%
+        $this->postJson("/api/writing/translations/{$t->slug}/check", ['answer' => 'The meeting will start tomorrow.'])
+            ->assertOk()
+            ->assertJsonPath('keyword_hits', 2)
+            ->assertJsonPath('keyword_total', 2)
+            ->assertJsonPath('model_en', 'The meeting will start at 9:00 A.M. tomorrow.')
+            ->assertJsonPath('similarity', 50);
+
+        $this->postJson("/api/writing/translations/{$t->slug}/check", [])->assertUnprocessable();
     }
 }

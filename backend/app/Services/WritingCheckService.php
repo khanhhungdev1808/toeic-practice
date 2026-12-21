@@ -50,6 +50,26 @@ class WritingCheckService
         ];
     }
 
+    /**
+     * Chấm câu dịch giống trang gốc: đếm từ khoá có xuất hiện và tỉ lệ từ của câu mẫu mà người học cũng dùng.
+     * Chỉ là đối chiếu từ vựng, không phải chấm ngữ pháp, nên giao diện ghi rõ "Độ khớp từ vựng".
+     */
+    public function translation(array $keywords, string $model, string $answer): array
+    {
+        $lower = mb_strtolower($answer);
+        $hits = count(array_filter($keywords, fn ($k) => str_contains($lower, mb_strtolower($k))));
+        $tokens = fn (string $t) => array_values(array_unique(array_filter(preg_split('/\s+/', preg_replace('/[^a-z0-9\s]/', ' ', strtolower($t))))));
+        $mine = array_flip($tokens($answer));
+        $modelWords = $tokens($model);
+        $shared = count(array_filter($modelWords, fn ($w) => isset($mine[$w])));
+
+        return [
+            'keyword_hits' => $hits,
+            'keyword_total' => count($keywords),
+            'similarity' => $modelWords ? (int) round($shared / count($modelWords) * 100) : 0,
+        ];
+    }
+
     public function countWords(string $text): int
     {
         return preg_match_all("/[\\p{L}\\p{N}][\\p{L}\\p{N}'’-]*/u", $text);

@@ -6,9 +6,10 @@ import LoadingState from '@/components/LoadingState.vue'
 import LogoMark from '@/components/LogoMark.vue'
 import TmIcon from '@/components/tm/TmIcon.vue'
 import WritingFeedback from '@/components/writing/WritingFeedback.vue'
+import WritingTranslate from '@/components/writing/WritingTranslate.vue'
 import { useAsync } from '@/composables/useAsync'
 import { I } from '@/lib/tmIcons'
-import { WRITING_INTRO, WRITING_SCALE, WRITING_SEGMENTS } from '@/lib/writing'
+import { WRITING_INTRO, WRITING_SCALE, WRITING_SEGMENTS, type WritingFilter } from '@/lib/writing'
 import { useAuthStore } from '@/stores/auth'
 
 /** Danh sách đề Luyện viết: chọn dạng, gợi ý hôm nay, lưới thẻ đề theo nhóm Câu 1–5 / 6–7 / 8 */
@@ -26,7 +27,7 @@ const { loading, error, run } = useAsync(async () => {
 })
 onMounted(run)
 
-const filter = ref<'all' | WritingType>('all')
+const filter = ref<WritingFilter>('all')
 const groups = computed(() =>
   (['sentence', 'email', 'essay'] as WritingType[])
     .filter((t) => filter.value === 'all' || filter.value === t)
@@ -41,6 +42,7 @@ const pageOf = (type: WritingType, list: WritingTaskSummary[]) => list.slice((pa
 
 // Gợi ý hôm nay: đổi theo ngày để mỗi ngày gặp một đề khác, không cần lưu gì
 const suggestion = computed(() => {
+  if (filter.value === 'translate') return null
   const list = filter.value === 'all' ? tasks.value : tasks.value.filter((t) => t.type === filter.value)
   if (!list.length) return null
   const day = Math.floor(Date.now() / 86_400_000)
@@ -152,6 +154,8 @@ const SAMPLE = {
           </div>
         </nav>
       </section>
+      <!-- Khung dịch câu luôn ở cuối như trang gốc; chọn "Dịch" thì chỉ còn khung này và mở sẵn -->
+      <WritingTranslate v-if="filter === 'all' || filter === 'translate'" :open="filter === 'translate'" />
       <p v-if="tasks.length && !aiEnabled" class="JWTDEa_privacy">
         AI chấm đang tắt: thêm <code>ANTHROPIC_API_KEY</code> vào <code>backend/.env</code> để bật. Không có AI bạn vẫn viết, tự kiểm tra và xem bài mẫu được.
       </p>

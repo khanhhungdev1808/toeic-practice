@@ -10,6 +10,7 @@ use App\Http\Resources\WritingSubmissionResource;
 use App\Http\Resources\WritingTaskResource;
 use App\Models\WritingSubmission;
 use App\Models\WritingTask;
+use App\Models\WritingTranslation;
 use App\Services\WritingCheckService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -111,5 +112,25 @@ class WritingController extends Controller
 
         return (new WritingSubmissionResource($submission->load('task')))
             ->additional(['sample' => $submission->task->sample])->response();
+    }
+
+    /** GET /writing/translations — câu dịch theo cấp độ, KHÔNG kèm câu mẫu */
+    public function translations(): JsonResponse
+    {
+        $rows = WritingTranslation::orderBy('level')->orderBy('sort_order')->get()
+            ->map(fn (WritingTranslation $t) => $t->only(['slug', 'level', 'topic', 'vi', 'keywords']));
+
+        return response()->json(['data' => $rows, 'meta' => ['levels' => WritingTranslation::LEVELS]]);
+    }
+
+    /** POST /writing/translations/{translation}/check — đối chiếu câu dịch, trả câu mẫu + mẹo */
+    public function checkTranslation(Request $request, WritingTranslation $translation): JsonResponse
+    {
+        $data = $request->validate(['answer' => ['required', 'string', 'max:1000']]);
+
+        return response()->json(
+            $this->checker->translation($translation->keywords, $translation->model_en, $data['answer'])
+            + ['model_en' => $translation->model_en, 'tip_vi' => $translation->tip_vi]
+        );
     }
 }

@@ -1,11 +1,14 @@
 import type { WritingType } from '@/api/types'
 
 /** Nhãn ngắn cho các nút chọn dạng bài (giống JWTDEa_segments của trang gốc) */
-export const WRITING_SEGMENTS: { key: 'all' | WritingType; full: string; short: string }[] = [
+export type WritingFilter = 'all' | WritingType | 'translate'
+
+export const WRITING_SEGMENTS: { key: WritingFilter; full: string; short: string }[] = [
   { key: 'all', full: 'Tất cả', short: 'Tất cả' },
   { key: 'sentence', full: 'Viết tranh (1–5)', short: 'Tranh' },
   { key: 'email', full: 'Trả lời email (6–7)', short: 'Email' },
   { key: 'essay', full: 'Bài luận (8)', short: 'Luận' },
+  { key: 'translate', full: 'Dịch câu cơ bản', short: 'Dịch' },
 ]
 
 /** Hướng dẫn từng dạng, hiện ở đầu nhóm và trong trang làm bài */

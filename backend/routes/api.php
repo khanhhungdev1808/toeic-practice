@@ -23,6 +23,8 @@ Route::get('/questions/{question}', [Api\QuestionController::class, 'show']);
 Route::get('/writing/tasks', [Api\WritingController::class, 'index']);
 Route::get('/writing/tasks/{task}', [Api\WritingController::class, 'show']);
 Route::post('/writing/tasks/{task}/check', [Api\WritingController::class, 'check']);
+Route::get('/writing/translations', [Api\WritingController::class, 'translations']);
+Route::post('/writing/translations/{translation}/check', [Api\WritingController::class, 'checkTranslation']);
 Route::get('/score/target', [Api\ScoreController::class, 'target']);
 Route::get('/practice/daily', [Api\PracticeController::class, 'daily']);
 Route::get('/practice/part/{part}', [Api\PracticeController::class, 'part'])->whereNumber('part');

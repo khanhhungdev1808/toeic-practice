@@ -68,7 +68,8 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
 - Danh sách đề và trang làm bài dựng theo markup gốc (`JWTDEa_*`, `FARPzq_*`, `gzIYeG_*`): viết câu theo tranh, trả lời email, bài luận.
 - Không cần AI: đồng hồ "tính từ khi gõ", bản nháp tự lưu, kiểm tra máy, bài mẫu, tự chấm theo tiêu chí ETS.
 - Có AI: nút "AI chấm bài" gọi Claude qua `anthropic-ai/sdk`, cần `ANTHROPIC_API_KEY` trong `backend/.env` (tốn phí theo token).
-- Đề và tranh để trong `database/private-data/writing` (không commit), nhập bằng `toeic:import-writing`.
+- Dịch câu cơ bản (18 câu A2/B1/B2): khung ở cuối trang Luyện viết, chấm đối chiếu từ khoá ở server.
+- Đề, câu dịch và tranh để trong `database/private-data/writing` (không commit), nhập bằng `toeic:import-writing`.
 
 ### ⏭️ Việc tiếp theo (gợi ý, theo thứ tự)
 1. **Chạy dự án trên máy cá nhân** theo README. Ghi lại lỗi gặp phải.

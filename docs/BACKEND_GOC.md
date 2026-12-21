@@ -57,6 +57,9 @@ mục tiêu học thiết kế API.
      `GET /writing/submissions[/{id}]` (chỉ chủ bài, người khác nhận 404).
    - Nhập đề: `php artisan toeic:import-writing` đọc `database/private-data/writing/writing.json` + `images/`.
    - Frontend: tab "Viết" trong Luyện tập, `/luyen-tap/viet?task=slug`. Test: `tests/Feature/WritingTest.php`.
+   - Dịch câu Việt → Anh (A2/B1/B2): bảng `writing_translations`, `GET /writing/translations` (không kèm câu mẫu),
+     `POST /writing/translations/{slug}/check` trả số từ khoá trúng, % từ trùng với câu mẫu, câu mẫu và mẹo.
+     Dữ liệu ở `private-data/writing/translate.json`, nhập cùng lệnh `toeic:import-writing`.
 
 ## 4. Gợi ý bài tập tự làm (theo thứ tự dễ → khó)
 

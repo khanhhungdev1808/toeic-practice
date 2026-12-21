@@ -220,3 +220,20 @@ export interface WritingSubmission {
   graded_at: string | null
   created_at: string
 }
+
+/** Câu dịch Việt → Anh (không kèm câu mẫu cho tới khi kiểm tra) */
+export interface WritingTranslation {
+  slug: string
+  level: 'A2' | 'B1' | 'B2'
+  topic: string
+  vi: string
+  keywords: string[]
+}
+
+export interface TranslationCheck {
+  keyword_hits: number
+  keyword_total: number
+  similarity: number
+  model_en: string
+  tip_vi: string | null
+}
