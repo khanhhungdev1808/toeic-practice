@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import type { Question } from '@/api/types'
 import AnswerInsight from '@/components/practice/AnswerInsight.vue'
+import DictationPanel from '@/components/practice/DictationPanel.vue'
 import ListenTranscript from '@/components/practice/ListenTranscript.vue'
 import TmAudio from '@/components/tm/TmAudio.vue'
 import TmIcon from '@/components/tm/TmIcon.vue'
@@ -22,7 +23,7 @@ import { optionTexts, parseTranscript } from '@/lib/transcript'
 const props = defineProps<{ q: Question; n: number; result?: RunResult; tipSaved?: boolean; autoplay?: boolean }>()
 const emit = defineEmits<{ choose: [label: string]; reveal: []; saveTip: [] }>()
 
-const tab = ref<'do' | 'transcript'>('do')
+const tab = ref<'do' | 'dictation' | 'transcript'>('do')
 // Màn cha giữ nguyên component khi sang câu (để nút đáp án chuyển màu mượt về trạng thái chưa chọn, như bản gốc),
 // nên tự đưa tab về "Làm bài" mỗi khi đổi câu
 watch(() => props.q.id, () => (tab.value = 'do'))
@@ -62,6 +63,9 @@ const verdict = computed(() => {
         <div class="JxckKq_modeTabsContainer" role="group" aria-label="Chế độ luyện tập">
           <button type="button" :aria-pressed="tab === 'do'" class="JxckKq_modeTabBtn" :class="{ JxckKq_activeModeTab: tab === 'do' }" @click="tab = 'do'">
             <TmIcon :d="I.trophy" :size="16" /> Làm bài
+          </button>
+          <button type="button" :aria-pressed="tab === 'dictation'" class="JxckKq_modeTabBtn" :class="{ JxckKq_activeModeTab: tab === 'dictation' }" @click="tab = 'dictation'">
+            <TmIcon :d="I.headphones" :size="16" /> Chép chính tả
           </button>
           <button type="button" :aria-pressed="tab === 'transcript'" class="JxckKq_modeTabBtn" :class="{ JxckKq_activeModeTab: tab === 'transcript' }" @click="tab = 'transcript'">
             <TmIcon :d="I.fileText" :size="16" /> Xem lời thoại
@@ -104,6 +108,9 @@ const verdict = computed(() => {
             </div>
           </div>
         </template>
+
+        <!-- Chép chính tả không lộ đáp án nên làm trước khi chọn vẫn được, không tính bỏ qua -->
+        <DictationPanel v-else-if="tab === 'dictation'" :question-id="q.id" :n="n" :part="1" @back="tab = 'do'" />
 
         <template v-else>
           <!-- Lời thoại lộ đáp án: trước khi chọn thì cảnh báo, bấm "Vẫn xem" sẽ tính câu này là bỏ qua -->

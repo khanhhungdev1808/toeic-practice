@@ -8,6 +8,7 @@ use App\Http\Resources\QuestionDetailResource;
 use App\Http\Resources\QuestionResource;
 use App\Models\Question;
 use App\Models\QuestionGroup;
+use App\Services\TranscriptService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -87,5 +88,17 @@ class PracticeController extends Controller
             'correct' => $question->answer === $request->selected,
             'question' => new QuestionDetailResource($question),
         ]);
+    }
+
+    /**
+     * Các câu của lời thoại để chép chính tả (Part 1, 2), dùng được cả khi chưa trả lời, giống bản gốc.
+     * Chỉ trả chữ của từng câu: KHÔNG có đáp án, bản dịch hay lời giải. Bốn câu mô tả / ba câu đáp
+     * tự chúng không cho biết câu nào đúng, nên quy tắc "không lộ đáp án khi đang làm" vẫn giữ.
+     */
+    public function dictation(Question $question, TranscriptService $transcripts): JsonResponse
+    {
+        abort_unless(in_array($question->part, [1, 2]) && $question->transcript, 404);
+
+        return response()->json(['data' => ['lines' => $transcripts->lines($question->transcript)]]);
     }
 }

@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import type { Question } from '@/api/types'
 import AnswerInsight from '@/components/practice/AnswerInsight.vue'
+import DictationPanel from '@/components/practice/DictationPanel.vue'
 import ListenTranscript from '@/components/practice/ListenTranscript.vue'
 import TmAudio from '@/components/tm/TmAudio.vue'
 import TmIcon from '@/components/tm/TmIcon.vue'
@@ -19,7 +20,7 @@ import { optionTexts, parseTranscript } from '@/lib/transcript'
 const props = defineProps<{ q: Question; n: number; result?: RunResult; heard: boolean; tipSaved?: boolean; autoplay?: boolean }>()
 const emit = defineEmits<{ choose: [label: string]; reveal: []; heard: []; saveTip: [] }>()
 
-const tab = ref<'do' | 'transcript'>('do')
+const tab = ref<'do' | 'dictation' | 'transcript'>('do')
 // Màn cha giữ nguyên component khi sang câu (để nút đáp án chuyển màu mượt về trạng thái chưa chọn, như bản gốc),
 // nên tự đưa tab về "Làm bài" mỗi khi đổi câu
 watch(() => props.q.id, () => (tab.value = 'do'))
@@ -49,7 +50,10 @@ const verdict = computed(() => {
         <button type="button" :aria-pressed="tab === 'do'" class="fwTVeG_modeTabBtn" :class="{ fwTVeG_activeModeTab: tab === 'do' }" @click="tab = 'do'">
           <TmIcon :d="I.trophy" :size="16" /> Làm bài
         </button>
-        <button type="button" :aria-pressed="tab === 'transcript'" class="fwTVeG_modeTabBtn" :class="{ fwTVeG_activeModeTab: tab === 'transcript' }" @click="tab = 'transcript'">
+        <button type="button" :aria-pressed="tab === 'dictation'" class="fwTVeG_modeTabBtn" :class="{ fwTVeG_activeModeTab: tab === 'dictation' }" @click="tab = 'dictation'">
+            <TmIcon :d="I.headphones" :size="16" /> Chép chính tả
+          </button>
+          <button type="button" :aria-pressed="tab === 'transcript'" class="fwTVeG_modeTabBtn" :class="{ fwTVeG_activeModeTab: tab === 'transcript' }" @click="tab = 'transcript'">
           <TmIcon :d="I.fileText" :size="16" /> Xem lời thoại
         </button>
       </div>
@@ -92,7 +96,10 @@ const verdict = computed(() => {
         </div>
       </template>
 
-      <template v-else>
+      <!-- Chép chính tả không lộ đáp án nên làm trước khi chọn vẫn được, không tính bỏ qua -->
+        <DictationPanel v-else-if="tab === 'dictation'" :question-id="q.id" :n="n" :part="2" @back="tab = 'do'" />
+
+        <template v-else>
         <div v-if="!result" class="JP3jZW_note" role="note">
           <span>Lời thoại có thể lộ đáp án. Nếu đang luyện nghe, hãy nghe và trả lời trước. Vẫn xem thì câu này tính là bỏ qua.</span>
           <button type="button" class="JP3jZW_backBtn" @click="tab = 'do'">Về làm bài</button>

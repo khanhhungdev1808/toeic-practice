@@ -82,6 +82,14 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
   lời thoại tương tác có bản dịch (`ListenTranscript.vue`, tách dòng ở `lib/transcript.ts`), nút Lưu mẹo.
 - Part 2 chỉ mở đáp án khi audio đã phát. Sang câu thì audio tự phát. Mở lời thoại trước khi chọn = bỏ qua câu đó.
 
+### ✅ Giai đoạn 15 – Chép chính tả Part 1, 2 (xong)
+- API `GET /practice/dictation/{question}` (`TranscriptService`) chỉ trả chữ từng dòng lời thoại, không có đáp án, bản dịch hay giải thích,
+  nên chép trước khi chọn đáp án không bị tính là bỏ qua. Test: `DictationTest`.
+- `DictationPanel.vue` (markup `DrqCMa_*`, `O6Kxnq_*`): Điền từ khuyết 3 mức (Dễ 1–2 từ, Vừa 40% từ nội dung, Khó cả câu), gợi ý chữ cái đầu,
+  mở từng từ; Chép cả câu có khung độ dài từ, gợi ý 3 từ đầu, so khớp từng từ (Levenshtein) và nhận xét lỗi (nối âm, từ đọc lướt, từ khoá).
+  Logic thuần ở `lib/dictation.ts`.
+- Chưa làm: mức "Chép cả đoạn", XP. Nghe từng dòng dùng giọng máy (Web Speech) vì audio gốc không cắt theo câu.
+
 ### ⏭️ Việc tiếp theo (gợi ý, theo thứ tự)
 1. **Chạy dự án trên máy cá nhân** theo README. Ghi lại lỗi gặp phải.
 2. **Đọc hiểu code** theo `docs/ARCHITECTURE.md`. Tự thử: thêm 1 field, 1 API, 1 test.
