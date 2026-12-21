@@ -8,6 +8,7 @@ import DictationPanel from '@/components/practice/DictationPanel.vue'
 import ListenTranscript from '@/components/practice/ListenTranscript.vue'
 import Part1Card from '@/components/practice/Part1Card.vue'
 import Part2Card from '@/components/practice/Part2Card.vue'
+import ReadingSet from '@/components/practice/ReadingSet.vue'
 import ShadowPanel from '@/components/practice/ShadowPanel.vue'
 import TmAudio from '@/components/tm/TmAudio.vue'
 import TmIcon from '@/components/tm/TmIcon.vue'
@@ -19,6 +20,7 @@ import { JOURNEY, partInfo } from '@/lib/places'
 import { isGroupPart, type RunResult, STATUS_LABEL, topicStat, topicStatus } from '@/lib/practice'
 import { addStamp } from '@/lib/stamps'
 import { I } from '@/lib/tmIcons'
+import { STRUCTURE_LABEL, structureOf } from '@/lib/reading'
 import { parseDialogue, type TranscriptLine } from '@/lib/transcript'
 import { useAuthStore } from '@/stores/auth'
 
@@ -27,8 +29,9 @@ import { useAuthStore } from '@/stores/auth'
  * - Giới thiệu (Dvqpqa_intro*, njkbDa_intro*): số câu, tiến độ chuyên đề, chọn chế độ Học kỹ / Tốc độ 20s.
  * - Part 1 (JxckKq_*, Part1Card) và Part 2 (fwTVeG_*, Part2Card): bố cục riêng có tab "Xem lời thoại".
  * - Part 5 (một câu mỗi màn, njkbDa_*): chọn là chấm ngay, hiện lời giải bên phải.
- * - Part 3, 4, 6, 7 (một "set" mỗi màn, cVP28G_*): chọn đủ các câu rồi "Nộp bài Set này".
- *   Part 3, 4 có thêm công cụ nghe: Chép chính tả, Đọc nhại, Đọc trước 8s, Xem lời thoại (tab cVP28G_modeTabs).
+ * - Part 3, 4 (một "set" mỗi màn, cVP28G_*): chọn đủ các câu rồi "Nộp bài Set này".
+ *   Có thêm công cụ nghe: Chép chính tả, Đọc nhại, Đọc trước 8s, Xem lời thoại (tab cVP28G_modeTabs).
+ * - Part 6, 7 (một đoạn văn mỗi màn): màn đọc tách đôi ReadingSet (_7lfKXa_*, bUxhVG_*); Part 7 có lọc Đoạn đơn/đôi/ba.
  * - Kết quả (RvezwW_*, pxnReq_*, f7P2da_*).
  * Đáp án chỉ có sau khi gửi lên /practice/check, nên không lộ đáp án trước khi chọn.
  */
@@ -91,7 +94,19 @@ onMounted(async () => {
 watch(() => route.fullPath, () => route.name === 'part-practice' && load())
 
 /* ---------- Chia màn ---------- */
-const pool = computed(() => (onlyIds.value ? questions.value.filter((q) => onlyIds.value!.includes(q.id)) : questions.value))
+/** Part 7: lọc theo cấu trúc đoạn (đơn/đôi/ba) như hàng nút xVP5cq_pill của bản gốc; 0 = tất cả */
+const structure = ref(0)
+const structures = computed(() => (props.part === 7 ? [...new Set(questions.value.map((q) => structureOf(q.group?.passage)))].sort() : []))
+const pool = computed(() =>
+  (onlyIds.value ? questions.value.filter((q) => onlyIds.value!.includes(q.id)) : questions.value).filter(
+    (q) => !structure.value || structureOf(q.group?.passage) === structure.value,
+  ),
+)
+function setStructure(v: number) {
+  structure.value = v
+  screen.value = 0
+  reviewTab.value = 'all'
+}
 /** Mỗi màn là 1 nhóm câu (Part 3, 4, 6, 7) hoặc 1 câu lẻ */
 const screens = computed(() => {
   const out: { group: QuestionGroup | null; items: { q: Question; n: number }[] }[] = []
@@ -286,6 +301,11 @@ const reviewTab = ref<number | 'all'>('all')
 
 /* ---------- Công cụ nghe Part 3, 4 (giống bản gốc) ---------- */
 const listeningPart = computed(() => props.part === 3 || props.part === 4)
+/** Part 6, 7 dùng màn đọc riêng (ReadingSet) theo markup gốc _7lfKXa / bUxhVG */
+const readingPart = computed(() => props.part === 6 || props.part === 7)
+/** Câu đang chọn trong màn đọc (ReadingSet báo lên) */
+const activeId = ref(0)
+const unitWord = computed(() => (props.part === 7 ? 'Bài' : props.part === 6 ? 'Đoạn' : 'Set'))
 const tool = ref<'do' | 'dictation' | 'shadow' | 'transcript'>('do')
 /** "Câu 32 - 34" như tiêu đề các tab của bản gốc */
 const rangeSpaced = computed(() => rangeLabel.value.replace('–', ' - '))
@@ -470,7 +490,9 @@ const landing = computed(() => (testSlug.value ? '/de-thi' : `/luyen-tap/part/${
   </div>
 
   <!-- ===== Làm bài ===== -->
-  <div v-else-if="current" :class="grouped ? 'cVP28G_container' : part === 1 ? 'JxckKq_container' : part === 2 ? 'fwTVeG_container' : 'njkbDa_container'" data-study-session>
+  <div
+    v-else-if="current"
+    :class="part === 6 ? ['_7lfKXa_pageContainer', screenDone ? '_7lfKXa_pageContainerWithFooter' : ''] : part === 7 ? ['bUxhVG_pageContainer', screenDone ? 'bUxhVG_pageContainerWithFooter' : ''] : grouped ? 'cVP28G_container' : part === 1 ? 'JxckKq_container' : part === 2 ? 'fwTVeG_container' : 'njkbDa_container'" data-study-session>
     <header class="_8ejEjq_topBar">
       <div class="_8ejEjq_row">
         <div class="_8ejEjq_left">
@@ -481,7 +503,9 @@ const landing = computed(() => (testSlug.value ? '/de-thi' : `/luyen-tap/part/${
             </RouterLink>
             <span class="sr-only">: {{ info.name }}</span>
             <span class="_8ejEjq_meta">
-              <template v-if="grouped">Set {{ screen + 1 }}/{{ screens.length }}<span class="cVP28G_range"> · {{ rangeLabel }}</span></template>
+              <template v-if="part === 7"><span class="bUxhVG_topCountRange"><span class="bUxhVG_topCountWord">Câu</span> {{ rangeLabel.replace('Câu ', '').replace('–', '-') }} · </span><span class="bUxhVG_topCountWord">Bài</span> {{ screen + 1 }}/{{ screens.length }}</template>
+              <template v-else-if="part === 6">Đoạn {{ screen + 1 }}/{{ screens.length }}<span class="_7lfKXa_sourceWrap"><span class="_7lfKXa_subtitleSep"> · </span><span class="_7lfKXa_source">{{ rangeLabel }}</span></span></template>
+              <template v-else-if="grouped">Set {{ screen + 1 }}/{{ screens.length }}<span class="cVP28G_range"> · {{ rangeLabel }}</span></template>
               <template v-else><span class="njkbDa_countLabel">Câu </span>{{ screen + 1 }}/{{ screens.length }}</template>
             </span>
           </h1>
@@ -506,6 +530,12 @@ const landing = computed(() => (testSlug.value ? '/de-thi' : `/luyen-tap/part/${
         <span aria-hidden="true">Đã chọn {{ answeredCount }}/{{ pool.length }}</span>
       </div>
     </header>
+
+    <!-- Part 7: lọc cấu trúc đoạn (chỉ hiện khi bộ câu có từ 2 loại trở lên) -->
+    <div v-if="part === 7 && structures.length > 1" class="xVP5cq_row" role="group" aria-label="Cấu trúc đoạn">
+      <button type="button" class="xVP5cq_pill" :class="{ xVP5cq_pillOn: !structure }" :aria-pressed="!structure" @click="setStructure(0)">Tất cả</button>
+      <button v-for="k in structures" :key="k" type="button" class="xVP5cq_pill" :class="{ xVP5cq_pillOn: structure === k }" :aria-pressed="structure === k" @click="setStructure(k)">{{ STRUCTURE_LABEL[k] }}</button>
+    </div>
 
     <!-- ----- Part 1, 2: bố cục riêng theo bản gốc ----- -->
     <Part1Card
@@ -584,6 +614,12 @@ const landing = computed(() => (testSlug.value ? '/de-thi' : `/luyen-tap/part/${
     </div>
 
     <!-- ----- Part 3, 4: tab công cụ nghe thay cho phần làm bài ----- -->
+    <!-- ----- Part 6, 7: màn đọc tách đôi ----- -->
+    <ReadingSet
+      v-else-if="readingPart && current.group" :part="part" :group="shownGroup" :items="current.items" :picks="picks" :results="results"
+      :done="screenDone" :submitting="submitting" @pick="(id, l) => (picks[id] = l)" @submit="submitSet" @active="(id) => (activeId = id)"
+    />
+
     <template v-else-if="tool !== 'do' && current.group">
       <div class="cVP28G_modeTabs" role="group" aria-label="Chế độ luyện">
         <button type="button" class="cVP28G_modeTabBtn" aria-pressed="false" @click="tool = 'do'"><TmIcon :d="I.trophy" :size="16" /> Làm bài</button>
@@ -721,14 +757,14 @@ const landing = computed(() => (testSlug.value ? '/de-thi' : `/luyen-tap/part/${
     </div>
 
     <!-- Thanh số câu (dock) -->
-    <nav class="yHONba_nav yHONba_dock" :class="{ njkbDa_questionNav: !grouped && part >= 5 }" aria-label="Chuyển câu">
+    <nav class="yHONba_nav yHONba_dock" :class="{ njkbDa_questionNav: !grouped && part >= 5, bUxhVG_qStrip: part === 7 }" aria-label="Chuyển câu">
       <button type="button" class="yHONba_arrow" :disabled="screen === 0" :aria-label="grouped ? 'Set trước' : 'Câu trước'" @click="go(screen - 1)"><TmIcon :d="I.arrowLeft" /></button>
       <div class="yHONba_strip" role="group" aria-label="Chọn câu">
         <div v-for="(s, si) in screens" :key="si" class="yHONba_group">
-          <span v-if="grouped" class="yHONba_groupLabel" aria-hidden="true">Set {{ si + 1 }}</span>
+          <span v-if="grouped" class="yHONba_groupLabel" aria-hidden="true">{{ unitWord }} {{ si + 1 }}</span>
           <button
             v-for="{ q, n } in s.items" :key="q.id" type="button" class="yHONba_num"
-            :class="{ yHONba_numDone: results[q.id], yHONba_numWrong: results[q.id] && !results[q.id]!.correct, yHONba_numCorrect: results[q.id]?.correct, yHONba_numCurrent: si === screen }"
+            :class="{ yHONba_numDone: results[q.id], yHONba_numWrong: results[q.id] && !results[q.id]!.correct, yHONba_numCorrect: results[q.id]?.correct, yHONba_numCurrent: readingPart ? q.id === activeId : si === screen }"
             :aria-current="si === screen ? 'step' : undefined" :aria-label="`Câu ${n}`" @click="go(si)"
           >{{ n }}</button>
         </div>
@@ -740,7 +776,7 @@ const landing = computed(() => (testSlug.value ? '/de-thi' : `/luyen-tap/part/${
     <div class="yDkUEq_footer yDkUEq_footerCompact" :class="[screenDone ? 'yDkUEq_footerVisible' : 'yDkUEq_footerHidden', footerTone]" :aria-hidden="!screenDone">
       <div class="yDkUEq_actionArea">
         <button class="yDkUEq_nextBtnCompact" type="button" @click="next">
-          {{ isLast ? 'Xem kết quả' : grouped ? 'Set tiếp theo' : 'Câu tiếp theo' }}
+          {{ isLast ? 'Xem kết quả' : readingPart ? 'Đoạn văn tiếp theo' : grouped ? 'Set tiếp theo' : 'Câu tiếp theo' }}
           <span class="yDkUEq_kbdHint" style="opacity: 0.7; font-size: 0.85em; margin-left: 2px">(Enter)</span>
         </button>
       </div>

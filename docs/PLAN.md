@@ -106,6 +106,14 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
 - Câu đánh dấu vào Sổ tay, ôn theo hộp Leitner như câu sai: cột `bookmarked_at` trong `mistake_reviews` (migration mới),
   API `GET /me/bookmarks`, `PUT /me/bookmarks/{question}`. Bỏ đánh dấu câu chưa từng sai thì xoá khỏi sổ. Test: `BookmarkTest`.
 
+### ✅ Giai đoạn 18 – Màn đọc Part 6, 7 theo bản gốc (xong)
+- `components/practice/ReadingSet.vue`: đoạn văn bên trái, phiếu trả lời bên phải (CSS gốc `_7lfKXa_*` cho Part 6, `bUxhVG_*` cho Part 7).
+- `lib/reading.ts` tách chữ thuần trong DB: chỗ trống `___(N)___` thành ô số bấm được, tiêu đề "Questions … refer to …",
+  loại văn bản (E-mail, Notice…), in đậm To:/From:, tên người nhắn "[9:41 A.M.]"; Part 7 nhiều đoạn ngăn bằng `---`.
+- Cỡ chữ A-/A+ và "Giấy ấm" (lưu localStorage, `data-reading-paper` trên `<html>`); Part 7 có "Tô vàng" và lọc Đoạn đơn/đôi/ba.
+- Nộp xong: ô trống hiện đáp án (đúng xanh, sai gạch), "Giải thích chi tiết" theo thẻ từng câu, "Song ngữ",
+  Part 7 có "Soi vị trí trong bài" (tìm cụm trích dẫn của lời giải trong bài đọc). Chỉ đổi giao diện, API giữ nguyên.
+
 ### ⏭️ Việc tiếp theo (gợi ý, theo thứ tự)
 1. **Chạy dự án trên máy cá nhân** theo README. Ghi lại lỗi gặp phải.
 2. **Đọc hiểu code** theo `docs/ARCHITECTURE.md`. Tự thử: thêm 1 field, 1 API, 1 test.
