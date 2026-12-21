@@ -9,7 +9,7 @@ import WritingFeedback from '@/components/writing/WritingFeedback.vue'
 import WritingTranslate from '@/components/writing/WritingTranslate.vue'
 import { useAsync } from '@/composables/useAsync'
 import { I } from '@/lib/tmIcons'
-import { WRITING_INTRO, WRITING_SCALE, WRITING_SEGMENTS, type WritingFilter } from '@/lib/writing'
+import { WRITING_INTRO, WRITING_SCALE, WRITING_SEGMENTS, loadDraft, type WritingFilter } from '@/lib/writing'
 import { useAuthStore } from '@/stores/auth'
 
 /** Danh sách đề Luyện viết: chọn dạng, gợi ý hôm nay, lưới thẻ đề theo nhóm Câu 1–5 / 6–7 / 8 */
@@ -34,6 +34,11 @@ const groups = computed(() =>
     .map((t) => ({ type: t, rules: types.value?.[t], tasks: tasks.value.filter((x) => x.type === t) }))
     .filter((g) => g.tasks.length),
 )
+
+const hasDraft = (slug: string) => !!loadDraft(slug)?.some((a) => a.trim())
+// Mức màu của ô điểm (CSS gốc có data-level good/weak): >= 80% tốt, dưới 50% cần luyện, ở giữa để mặc định
+const scoreLevel = (l: { score: number; max: number }) => (l.score / l.max >= 0.8 ? 'good' : l.score / l.max < 0.5 ? 'weak' : undefined)
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })
 
 // Mỗi nhóm 6 đề một trang như trang gốc
 const PER_PAGE = 6
@@ -130,8 +135,10 @@ const SAMPLE = {
               <span class="JWTDEa_taskText">
                 <strong>{{ t.title }} <small v-if="t.level">· {{ t.level }}</small></strong>
                 <span class="JWTDEa_taskPreview">{{ t.focus ?? t.preview }}</span>
+                <span v-if="hasDraft(t.slug)" class="FARPzq_draftChip">Đang viết dở</span>
               </span>
-              <span class="FARPzq_cardIcon" aria-hidden="true"><TmIcon :d="I.arrowRight" /></span>
+              <span v-if="t.last" class="JWTDEa_taskScore" :data-level="scoreLevel(t.last)">{{ t.last.score }}/{{ t.last.max }}<small>{{ shortDate(t.last.at) }}</small></span>
+              <span v-else class="FARPzq_cardIcon" aria-hidden="true"><TmIcon :d="I.arrowRight" /></span>
             </button>
           </li>
         </ul>

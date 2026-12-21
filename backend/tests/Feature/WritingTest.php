@@ -40,6 +40,7 @@ class WritingTest extends TestCase
 
         $this->getJson('/api/writing/tasks')->assertOk()
             ->assertJsonPath('data.0.slug', $task->slug)
+            ->assertJsonPath('data.0.last', null)
             ->assertJsonPath('meta.types.sentence.max_score', 3);
 
         $res = $this->getJson("/api/writing/tasks/{$task->slug}")->assertOk()
@@ -97,6 +98,9 @@ class WritingTest extends TestCase
             ->assertJsonPath('data.ai_max', 4)
             ->assertJsonPath('data.ai_feedback.tip', 'Thêm ví dụ.');
         $this->assertNotNull(WritingSubmission::find($id)->graded_at);
+
+        // Danh sách đề hiện điểm AI gần nhất cho đúng người đó
+        $this->getJson('/api/writing/tasks')->assertJsonPath('data.0.last.score', 4);
     }
 
     public function test_grade_error_returns_503_with_message(): void

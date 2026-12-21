@@ -21,8 +21,14 @@ class WritingController extends Controller
     public function __construct(private WritingCheckService $checker) {}
 
     /** GET /writing/tasks — danh sách đề gọn để hiện lưới thẻ, kèm quy định từng dạng */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
+        // Route công khai nhưng nếu có token thì kèm điểm AI gần nhất của từng đề (giống thẻ đề trang gốc)
+        $user = $request->user('sanctum');
+        $last = $user
+            ? $user->writingSubmissions()->whereNotNull('graded_at')->latest('graded_at')->get()->unique('writing_task_id')->keyBy('writing_task_id')
+            : collect();
+
         $tasks = WritingTask::orderBy('type')->orderBy('sort_order')->get()->map(fn (WritingTask $t) => [
             'slug' => $t->slug,
             'type' => $t->type,
@@ -38,6 +44,7 @@ class WritingController extends Controller
             'thumbs' => $t->type === 'sentence'
                 ? collect($t->content['items'] ?? [])->take(3)->map(fn ($i) => WritingTaskResource::url($i['image_path'] ?? null))->filter()->values()
                 : [],
+            'last' => ($l = $last->get($t->id)) ? ['score' => $l->ai_score, 'max' => $l->ai_max, 'at' => $l->graded_at] : null,
         ]);
 
         return response()->json([

@@ -154,6 +154,8 @@ export interface WritingTaskSummary {
   focus: string | null
   preview: string | null
   thumbs: string[]
+  /** Điểm AI gần nhất (chỉ có khi đã đăng nhập và đã chấm) */
+  last: { score: number; max: number; at: string } | null
 }
 
 export interface WritingPhrase {
