@@ -5,9 +5,10 @@
  */
 import { computed, onMounted, ref } from 'vue'
 import { api } from '@/api/client'
-import type { Attempt, Stats } from '@/api/types'
+import type { Attempt, Stats, WritingSubmission } from '@/api/types'
 import LoadingState from '@/components/LoadingState.vue'
 import QuickSearch from '@/components/shell/QuickSearch.vue'
+import ActualScoreCard from '@/components/stats/ActualScoreCard.vue'
 import TmIcon from '@/components/tm/TmIcon.vue'
 import { useAsync } from '@/composables/useAsync'
 import { catHint, catLabel } from '@/lib/categories'
@@ -19,12 +20,14 @@ import { useAuthStore } from '@/stores/auth'
 const auth = useAuthStore()
 const stats = ref<Stats | null>(null)
 const history = ref<Attempt[]>([])
+const writings = ref<WritingSubmission[]>([])
 const tab = ref<'stats' | 'history'>('stats')
 const showDetail = ref(false)
 const searchOpen = ref(false)
 
 const { loading, error, run } = useAsync(async () => {
-  const [s, h] = await Promise.all([api.get('/me/stats'), api.get('/attempts')])
+  const [s, h, w] = await Promise.all([api.get('/me/stats'), api.get('/attempts'), api.get('/writing/submissions')])
+  writings.value = w.data.data
   stats.value = s.data
   history.value = h.data.data
 })
@@ -177,6 +180,12 @@ const fmt = (d: string) => new Date(d).toLocaleString('vi-VN', { dateStyle: 'sho
         </RouterLink>
       </section>
 
+      <!-- Điểm thi thật: gấp gọn như trang gốc vì phần lớn thời gian người học chưa đi thi -->
+      <details class="mjCUuq_readinessMore">
+        <summary>Đã thi thật? Nhập điểm để kiểm tra dự đoán<TmIcon :d="I.chevronDown" :size="16" /></summary>
+        <div class="mjCUuq_readinessMoreBody"><ActualScoreCard /></div>
+      </details>
+
       <section class="mjCUuq_streakAndVocabGrid">
         <!-- Lịch học 12 tuần -->
         <section class="fy7ncG_card" aria-label="Lịch sử học 12 tuần gần nhất">
@@ -309,6 +318,39 @@ const fmt = (d: string) => new Date(d).toLocaleString('vi-VN', { dateStyle: 'sho
         <div v-else class="mjCUuq_emptyHistory">
           <p>Bạn chưa làm đề nào.</p>
           <RouterLink to="/de-thi" class="btn-primary">Làm đề đầu tiên</RouterLink>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lịch sử bài viết (Luyện viết), dùng lại bảng của lịch sử thi -->
+    <section class="mjCUuq_examHistorySection">
+      <div class="mjCUuq_examHistoryHeader">
+        <div class="mjCUuq_examHistoryHeaderInfo">
+          <h2>Lịch sử bài viết</h2>
+          <p>{{ writings.length }} bài đã nộp. Bấm "Viết lại" để mở đề và xem bài mẫu.</p>
+        </div>
+      </div>
+      <div class="mjCUuq_historyTableCard">
+        <div v-if="writings.length" class="mjCUuq_historyTableWrapper">
+          <table class="mjCUuq_historyTable">
+            <thead><tr><th>Ngày nộp</th><th>Đề</th><th>Số từ</th><th>AI chấm</th><th /></tr></thead>
+            <tbody>
+              <tr v-for="w in writings" :key="w.id">
+                <td>{{ fmt(w.created_at) }}</td>
+                <td>{{ w.task?.title }}</td>
+                <td data-label="Số từ">{{ w.word_count }}</td>
+                <td data-label="AI chấm">
+                  <span v-if="w.ai_score !== null" class="mjCUuq_scoreBadge">{{ w.ai_score }}/{{ w.ai_max }}</span>
+                  <template v-else>—</template>
+                </td>
+                <td><div class="mjCUuq_tableActions"><RouterLink class="mjCUuq_tableActionBtn" :to="`/luyen-tap/viet?task=${w.task?.slug}`">Viết lại <TmIcon :d="I.arrowRight" :size="14" /></RouterLink></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div v-else class="mjCUuq_emptyHistory">
+          <p>Bạn chưa nộp bài viết nào.</p>
+          <RouterLink to="/luyen-tap/viet" class="btn-primary">Luyện viết</RouterLink>
         </div>
       </div>
     </section>

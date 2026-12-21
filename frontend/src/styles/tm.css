@@ -948,6 +948,11 @@ a.VBdWPW_badgeCard:hover {border-color:rgba(var(--primary-rgb), .45);transform:t
 ._4_E52G_form {flex-wrap:wrap;align-items:flex-end;gap:10px;display:flex}
 ._4_E52G_field {min-width:0;color:var(--text-secondary);flex-direction:column;flex:130px;gap:4px;font-size:.8rem;font-weight:600;display:flex}
 ._4_E52G_input {min-width:0;color:var(--foreground);background:var(--background);border:1px solid var(--border);border-radius:var(--radius-md);padding:8px 12px;font-size:1rem}
+._4_E52G_error {color:var(--danger);margin:0;font-size:.82rem}
+._4_E52G_notice {color:var(--success-hover);margin:0;font-size:.85rem}
+._4_E52G_list {flex-direction:column;gap:10px;margin:0;padding:0;list-style:none;display:flex}
+._4_E52G_item {background:var(--background);border:1px solid var(--border);border-radius:var(--radius-md);flex-direction:column;gap:4px;padding:10px 12px;display:flex}
+._4_E52G_itemHead {color:var(--foreground);margin:0;font-size:.92rem}
 ._4_E52G_public {border-top:1px solid var(--border);flex-direction:column;gap:6px;padding-top:12px;display:flex}
 .ulbD1q_page {flex-direction:column;gap:14px;width:100%;min-width:0;max-width:940px;margin:0 auto;padding:0 0 6.5rem;display:flex}
 .ulbD1q_card {background:var(--surface-card);border:1px solid var(--border);border-radius:var(--radius-xl);box-shadow:var(--shadow-sm);min-width:0;padding:20px}

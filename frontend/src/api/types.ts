@@ -250,3 +250,20 @@ export interface TranslationCheck {
   model_en: string
   tip_vi: string | null
 }
+
+/** Điểm thi TOEIC thật người học tự nhập, kèm dự đoán đã chụp lúc nhập lần đầu */
+export interface ActualScore {
+  id: number
+  exam_date: string
+  total_score: number
+  listening_score: number | null
+  reading_score: number | null
+  predicted_score: number | null
+  difference: number | null
+}
+
+export interface PredictionAccuracy {
+  sample: number
+  min_sample: number
+  mean_abs_error: number | null
+}

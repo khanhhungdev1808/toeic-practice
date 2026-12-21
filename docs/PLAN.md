@@ -71,6 +71,11 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
 - Dịch câu cơ bản (18 câu A2/B1/B2): khung ở cuối trang Luyện viết, chấm đối chiếu từ khoá ở server.
 - Đề, câu dịch và tranh để trong `database/private-data/writing` (không commit), nhập bằng `toeic:import-writing`.
 
+### ✅ Giai đoạn 13 – Học, Đề thi, Tiến độ theo backend gốc (xong)
+- Sổ tay: câu sai ôn theo hộp Leitner ở server (`mistake_reviews`), tự vào sổ khi nộp bài thi.
+- Mẹo: lưu mẹo và kết quả kiểm tra lên server (`user_tips`), khách vẫn dùng localStorage.
+- Tiến độ: nhập điểm thi thật, so với dự đoán; lịch sử bài viết. Phòng chờ thi: độ sát của điểm ước lượng.
+
 ### ⏭️ Việc tiếp theo (gợi ý, theo thứ tự)
 1. **Chạy dự án trên máy cá nhân** theo README. Ghi lại lỗi gặp phải.
 2. **Đọc hiểu code** theo `docs/ARCHITECTURE.md`. Tự thử: thêm 1 field, 1 API, 1 test.

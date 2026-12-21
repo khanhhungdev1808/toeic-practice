@@ -26,9 +26,9 @@ mục tiêu học thiết kế API.
 | `GET /api/sync`, `POST /api/sync` | Đồng bộ cả cục: lộ trình học, câu sai (`box`, `wrongCount`, `nextReviewDate`, `isMastered`)… | Tách thành `/me/mistakes`, `/me/stats`, `PUT /me` |
 | `GET /api/leitner` | Hộp Leitner của từng từ (`box`, `lastReview`, `nextReview`, thêm `stability`/`difficulty` kiểu FSRS) | **Đã làm:** `user_words.box`, `next_review_at`, `POST /words/{id}/review` |
 | `GET /api/exam-history` | Lịch sử thi: điểm thô/quy đổi Nghe-Đọc, điểm theo Part, Part yếu nhất, thời gian làm | `GET /attempts`, `GET /attempts/{id}` (đã có điểm theo Part) |
-| `GET /api/actual-score` | Người học tự nhập điểm thi thật để đối chiếu | Chưa có (gợi ý bài tập) |
-| `GET /api/prediction-accuracy` | Độ sát của điểm dự đoán so với điểm thật | Chưa có (cần actual-score trước) |
-| `GET /api/tips` | Mẹo đã lưu / đã thuộc / đã xem | Đang lưu ở localStorage |
+| `GET /api/actual-score` | Người học tự nhập điểm thi thật để đối chiếu | **Đã làm:** `/me/actual-scores` |
+| `GET /api/prediction-accuracy` | Độ sát của điểm dự đoán so với điểm thật | **Đã làm:** `/score/accuracy` |
+| `GET /api/tips` | Mẹo đã lưu / đã thuộc / đã xem | **Đã làm:** `/me/tips` |
 | `POST /api/sync/lantern` | Lịch ôn lại các quy tắc ngữ pháp đã học | Chưa có |
 | `POST /api/events` | Ghi sự kiện thống kê (analytics) | Không cần (chạy local) |
 | `GET /api/plan`, `/api/pro/*`, `/api/community/*`, `/api/tests/reviews` | Gói Pro, lượt AI, cộng đồng, bình luận đề | Bỏ (không làm Pro, AI, cộng đồng) |
@@ -69,9 +69,15 @@ mục tiêu học thiết kế API.
 5. **Mẹo đã lưu lên server** (giống `/api/tips`): bảng `user_tips`, `GET /me/tips`, `PUT /me/tips/{question} {saved?, result?}`.
    Khách vẫn dùng localStorage; đăng nhập thì đẩy dữ liệu cũ lên server một lần.
 
+6. **Điểm thi thật và độ sát dự đoán**
+   - Bảng `actual_scores` (unique theo người + ngày thi). Lúc nhập lần đầu, chụp `predicted_score` = tổng điểm
+     bài thi thử Full gần nhất trước ngày thi; sửa điểm sau đó không đổi dự đoán.
+   - `GET/POST /me/actual-scores`, `DELETE /me/actual-scores/{id}` (chủ sở hữu), `GET /score/accuracy` (công khai):
+     độ lệch tuyệt đối trung bình, chỉ công bố khi có từ 20 người. Test: `ActualScoreTest.php`.
+   - Tiến độ: khối "Đã thi thật? Nhập điểm…" và bảng "Lịch sử bài viết"; phòng chờ thi: "Điểm ước lượng sát thi thật cỡ nào?".
+
 ## 4. Gợi ý bài tập tự làm (theo thứ tự dễ → khó)
 
-- [ ] `actual_scores`: người học nhập điểm thi thật (Nghe, Đọc, ngày thi), hiện cạnh điểm thi thử ở Tiến độ.
-- [ ] Trang "Lịch sử bài viết": gọi `GET /writing/submissions`, xem lại nhận xét AI cũ.
+- [ ] Xem lại nhận xét AI của một bài viết cũ (`GET /writing/submissions/{id}`) thay vì chỉ thấy điểm trong bảng lịch sử.
 - [ ] Chấm AI chạy nền bằng queue (job + polling) thay vì chờ trong request.
 - [ ] Thay lịch cố định 1-2-4-7-15 ngày bằng thuật toán FSRS (trang gốc có `stability`, `difficulty`).

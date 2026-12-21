@@ -25,6 +25,7 @@ Route::get('/writing/tasks/{task}', [Api\WritingController::class, 'show']);
 Route::post('/writing/tasks/{task}/check', [Api\WritingController::class, 'check']);
 Route::get('/writing/translations', [Api\WritingController::class, 'translations']);
 Route::post('/writing/translations/{translation}/check', [Api\WritingController::class, 'checkTranslation']);
+Route::get('/score/accuracy', [Api\ActualScoreController::class, 'publicAccuracy']);
 Route::get('/score/target', [Api\ScoreController::class, 'target']);
 Route::get('/practice/daily', [Api\PracticeController::class, 'daily']);
 Route::get('/practice/part/{part}', [Api\PracticeController::class, 'part'])->whereNumber('part');
@@ -46,6 +47,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me/mistakes', [Api\MistakeController::class, 'index']);
     Route::post('/me/mistakes/{question}/review', [Api\MistakeController::class, 'review']);
     Route::put('/me/mistakes/{question}', [Api\MistakeController::class, 'update']);
+    Route::get('/me/actual-scores', [Api\ActualScoreController::class, 'index']);
+    Route::post('/me/actual-scores', [Api\ActualScoreController::class, 'store']);
+    Route::delete('/me/actual-scores/{actualScore}', [Api\ActualScoreController::class, 'destroy']);
     Route::get('/me/tips', [Api\TipProgressController::class, 'index']);
     Route::put('/me/tips/{question}', [Api\TipProgressController::class, 'update']);
 

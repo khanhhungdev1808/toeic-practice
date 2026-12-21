@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ScoreAccuracy from '@/components/stats/ScoreAccuracy.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '@/api/client'
@@ -141,6 +142,7 @@ function start() {
             </div>
           </div>
           <p class="VtXzBa_pickerNote">Điểm quy đổi thang 990 là ước tính theo tỉ lệ câu đúng của từng phần Nghe và Đọc.</p>
+          <ScoreAccuracy />
         </details>
         <details>
           <summary>Quy tắc phòng thi</summary>
