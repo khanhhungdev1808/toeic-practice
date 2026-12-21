@@ -147,6 +147,11 @@ let timer: number | undefined
 function tick() {
   if (phase.value !== 'run') return
   elapsed.value++
+  // Part 6, 7: đếm riêng thời gian của đoạn đang làm, dừng khi nộp để tính tốc độ s/câu
+  if (readingPart.value && !screenDone.value) {
+    setSeconds.value++
+    if (props.part === 6 && timeAttack.value && setSeconds.value >= PACE_SECONDS) void submitSet(true)
+  }
   if (mode.value === 'speed' && !grouped.value && currentQ.value && !results.value[currentQ.value.id]) {
     left.value--
     if (left.value <= 0) skip(currentQ.value)
@@ -154,7 +159,37 @@ function tick() {
 }
 onMounted(() => (timer = window.setInterval(tick, 1000)))
 onBeforeUnmount(() => window.clearInterval(timer))
-watch(screen, () => (left.value = SPEED_SECONDS))
+watch(screen, () => {
+  left.value = SPEED_SECONDS
+  setSeconds.value = 0
+})
+
+/*
+ * ---------- Nhịp độ đoạn đọc (Part 6, 7) ----------
+ * Bản gốc: Part 6 mục tiêu ≤ 2:00 mỗi đoạn, nhãn Nhanh (< 90s) / Đúng chuẩn (≤ 120s) / Chậm;
+ * "Ép giờ" đếm ngược 120s, còn ≤ 20s thì nhãn chuyển Chậm, hết giờ tự nộp (câu chưa chọn tính bỏ qua).
+ * Part 7: mục tiêu 1 phút mỗi câu, quá thì badge đổi màu.
+ */
+const PACE_SECONDS = 120
+const setSeconds = ref(0)
+const timeAttack = ref(localStorage.getItem('toeic_part6_time_attack') === '1')
+function toggleTimeAttack() {
+  timeAttack.value = !timeAttack.value
+  localStorage.setItem('toeic_part6_time_attack', timeAttack.value ? '1' : '0')
+}
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+const pace = computed<'Ahead' | 'On Track' | 'Behind'>(() => {
+  const e = setSeconds.value
+  if (timeAttack.value && PACE_SECONDS - e <= 20) return 'Behind'
+  return e < 90 ? 'Ahead' : e <= PACE_SECONDS ? 'On Track' : 'Behind'
+})
+const PACE_UI = {
+  Ahead: { cls: '_7lfKXa_badgeAhead', label: 'Nhanh' },
+  'On Track': { cls: '_7lfKXa_badgeOnTrack', label: 'Đúng chuẩn' },
+  Behind: { cls: '_7lfKXa_badgeBehind', label: 'Chậm' },
+} as const
+const paceTime = computed(() => mmss(timeAttack.value ? Math.max(0, PACE_SECONDS - setSeconds.value) : setSeconds.value))
+const p7Target = computed(() => (current.value?.items.length ?? 1) * 60)
 const clock = computed(() => {
   const s = mode.value === 'speed' && !grouped.value ? Math.max(0, left.value) : elapsed.value
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
@@ -181,11 +216,13 @@ async function chooseSingle(q: Question, label: string) {
 }
 const pickedInSet = computed(() => current.value?.items.filter(({ q }) => picks.value[q.id]).length ?? 0)
 const submitting = ref(false)
-async function submitSet() {
-  if (!current.value || pickedInSet.value < current.value.items.length || submitting.value) return
+/** force: hết giờ "Ép giờ" thì nộp luôn, câu chưa chọn tính là bỏ qua */
+async function submitSet(force = false) {
+  if (!current.value || submitting.value || screenDone.value) return
+  if (!force && pickedInSet.value < current.value.items.length) return
   submitting.value = true
   try {
-    await Promise.all(current.value.items.map(({ q }) => check(q, picks.value[q.id]!)))
+    await Promise.all(current.value.items.map(({ q }) => (picks.value[q.id] ? check(q, picks.value[q.id]!) : skip(q))))
     // Mở sẵn câu sai đầu tiên giống bản gốc
     reviewTab.value = current.value.items.find(({ q }) => !results.value[q.id]?.correct)?.q.id ?? 'all'
   } finally {
@@ -509,9 +546,24 @@ const landing = computed(() => (testSlug.value ? '/de-thi' : `/luyen-tap/part/${
               <template v-else><span class="njkbDa_countLabel">Câu </span>{{ screen + 1 }}/{{ screens.length }}</template>
             </span>
           </h1>
+          <span
+            v-if="part === 6" class="_7lfKXa_pacingBar" :data-status="pace" title="Mục tiêu: ≤ 2:00 cho mỗi đoạn"
+            :aria-label="`Thời gian ${paceTime}, mục tiêu tối đa 2 phút, ${PACE_UI[pace].label}`"
+          >
+            <span class="_7lfKXa_pacingTime"><TmIcon :d="I.clock" :size="14" />{{ paceTime }}</span>
+            <span class="_7lfKXa_pacingTarget">/ 2:00</span>
+            <span class="_7lfKXa_pacingBadge" :class="PACE_UI[pace].cls">{{ PACE_UI[pace].label }}</span>
+          </span>
+          <span v-else-if="part === 7 && !screenDone" class="bUxhVG_targetPaceBadge" :class="{ bUxhVG_targetPaceLate: setSeconds > p7Target }" :title="`Mục tiêu: dưới ${p7Target / 60} phút (${current?.items.length} câu)`">
+            <TmIcon :d="I.clock" :size="12" /> <span class="bUxhVG_usedTime">{{ mmss(setSeconds) }}</span><span class="bUxhVG_targetText">/ {{ p7Target / 60 }}p</span>
+          </span>
         </div>
         <div class="_8ejEjq_actions">
-          <div class="njkbDa_timerSection" :class="{ njkbDa_timerSectionWarning: mode === 'speed' && !grouped && left <= 5 }" :title="mode === 'speed' ? 'Còn lại cho câu này' : 'Thời gian đã làm'">
+          <button
+            v-if="part === 6" type="button" class="_7lfKXa_timeAttackToggle" :class="{ _7lfKXa_timeAttackToggleActive: timeAttack }" :aria-pressed="timeAttack"
+            title="Chế độ đếm ngược thời gian mục tiêu 120s" :aria-label="timeAttack ? 'Tắt đếm ngược 2 phút' : 'Bật đếm ngược 2 phút'" @click="toggleTimeAttack"
+          ><TmIcon :d="I.zap" :size="15" /><span class="_7lfKXa_timeAttackText">Ép giờ</span></button>
+          <div v-if="!readingPart" class="njkbDa_timerSection" :class="{ njkbDa_timerSectionWarning: mode === 'speed' && !grouped && left <= 5 }" :title="mode === 'speed' ? 'Còn lại cho câu này' : 'Thời gian đã làm'">
             <span class="njkbDa_timerIcon"><TmIcon :d="I.clock" /></span>
             <span class="njkbDa_timerText" :class="{ njkbDa_timerTextWarning: mode === 'speed' && !grouped && left <= 5 }">{{ clock }}</span>
           </div>
@@ -617,7 +669,7 @@ const landing = computed(() => (testSlug.value ? '/de-thi' : `/luyen-tap/part/${
     <!-- ----- Part 6, 7: màn đọc tách đôi ----- -->
     <ReadingSet
       v-else-if="readingPart && current.group" :part="part" :group="shownGroup" :items="current.items" :picks="picks" :results="results"
-      :done="screenDone" :submitting="submitting" @pick="(id, l) => (picks[id] = l)" @submit="submitSet" @active="(id) => (activeId = id)"
+      :done="screenDone" :submitting="submitting" :seconds="setSeconds" @pick="(id, l) => (picks[id] = l)" @submit="submitSet" @active="(id) => (activeId = id)"
     />
 
     <template v-else-if="tool !== 'do' && current.group">
@@ -749,7 +801,7 @@ const landing = computed(() => (testSlug.value ? '/de-thi' : `/luyen-tap/part/${
         </div>
 
         <div v-if="!screenDone" class="cVP28G_submitBar">
-          <button type="button" class="cVP28G_submitBtn" :disabled="pickedInSet < current.items.length || submitting" @click="submitSet">
+          <button type="button" class="cVP28G_submitBtn" :disabled="pickedInSet < current.items.length || submitting" @click="submitSet()">
             Nộp bài Set này ({{ pickedInSet }}/{{ current.items.length }} câu)<kbd class="cVP28G_kbd">Enter</kbd>
           </button>
         </div>

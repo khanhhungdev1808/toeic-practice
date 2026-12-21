@@ -117,6 +117,12 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
 - "Ôn từ trong bài" (Part 7, `ClozeReview.vue`, `qYgelG_*`): che 4 từ trong bài, gợi ý chữ cái đầu, chấm, xem đáp án,
   lưu từ sai vào sổ từ. Từ che ưu tiên từ có trong kho, tra bằng API mới `POST /words/lookup` (test `WordLookupTest`).
 
+### ✅ Giai đoạn 19 – Điểm, dự đoán và nhịp độ theo bản gốc (xong)
+- Backend: bảng quy đổi điểm 101 mức theo % (`ScoreService`), lưu câu luyện tập (`practice_answers`), điểm dự đoán theo quy tắc gốc (`PredictionService`: đề full hợp lệ ≥ 80% câu đã làm, hoặc ≥ 50 câu luyện). Lệnh `php artisan toeic:rescore` tính lại điểm các lượt cũ.
+- Part 6: thanh nhịp độ (Nhanh / Đúng chuẩn / Chậm, mục tiêu 2:00 mỗi đoạn) và "Ép giờ" đếm ngược 120s, hết giờ tự nộp.
+- Part 7: thời gian so với mục tiêu 1 phút/câu ở thanh trên, "Tốc độ: Ns/câu" sau khi nộp, ghim "Bằng chứng" (chạm câu trong bài) và nhận xét trúng/trượt so với cụm trích trong lời giải.
+- Trang kết quả đề thi: "Ôn từ trong câu sai" (`components/exam/WrongWordsTicket.vue`) với Flashcard / Quiz ngay trên trang, ghi kết quả vào hộp Leitner.
+
 ### ⏭️ Việc tiếp theo (gợi ý, theo thứ tự)
 1. **Chạy dự án trên máy cá nhân** theo README. Ghi lại lỗi gặp phải.
 2. **Đọc hiểu code** theo `docs/ARCHITECTURE.md`. Tự thử: thêm 1 field, 1 API, 1 test.

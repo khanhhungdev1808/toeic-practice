@@ -8,6 +8,7 @@ import { useRoute } from 'vue-router'
 import { api } from '@/api/client'
 import type { Attempt, QuestionDetail } from '@/api/types'
 import LoadingState from '@/components/LoadingState.vue'
+import WrongWordsTicket from '@/components/exam/WrongWordsTicket.vue'
 import TmIcon from '@/components/tm/TmIcon.vue'
 import { useAsync } from '@/composables/useAsync'
 import { catLabel } from '@/lib/categories'
@@ -184,6 +185,9 @@ function choiceClass(q: QuestionDetail, label: string) {
             <span><RouterLink to="/hoc/so-tay">Câu sai được lưu vào Sổ tay</RouterLink>.{{ blank ? ` ${blank} câu bỏ trống không được lưu.` : '' }}</span>
           </p>
         </section>
+
+        <!-- Ôn từ trong câu sai: thẻ vé + Flashcard / Quiz ngay trên trang, như bản gốc -->
+        <WrongWordsTicket v-if="wrong.length" :key="attempt.id" :questions="wrong" />
 
         <div class="ulbD1q_more">
           <details v-if="weakPart">

@@ -26,6 +26,8 @@ const props = defineProps<{
   results: Record<number, RunResult | undefined>
   done: boolean
   submitting: boolean
+  /** Số giây đã làm đoạn này (PartRun đếm, dừng khi nộp) để tính tốc độ s/câu của Part 7 */
+  seconds?: number
 }>()
 const emit = defineEmits<{ pick: [id: number, label: string]; submit: []; active: [id: number] }>()
 
@@ -57,6 +59,8 @@ watch(
     emit('active', props.items[0]?.q.id ?? 0)
     cards.value = {}
     evidence.value = null
+    pickingFor.value = null
+    evPicks.value = {}
     cloze.value = bilingual.value = false
   },
 )
@@ -147,7 +151,7 @@ const highlightOn = ref(false)
 const passageBox = ref<HTMLElement | null>(null)
 /** Bôi đen một đoạn rồi thả chuột: bọc bằng <mark>. Bấm vào chỗ đã tô để gỡ. */
 function onMouseUp() {
-  if (!highlightOn.value) return
+  if (!highlightOn.value || pickingFor.value !== null) return
   const sel = window.getSelection()
   if (!sel || sel.isCollapsed || !sel.rangeCount) return
   const range = sel.getRangeAt(0)
@@ -162,6 +166,7 @@ function onMouseUp() {
   sel.removeAllRanges()
 }
 function onPassageClick(e: MouseEvent) {
+  if (pinAt(e)) return
   const el = e.target as HTMLElement
   if (el.tagName === 'MARK' && el.classList.contains('bUxhVG_userHighlight')) el.replaceWith(...Array.from(el.childNodes))
 }
@@ -179,24 +184,91 @@ function locate(q: Question) {
   evidence.value = evidence.value?.id === q.id ? null : { id: q.id, phrase: ph }
   nextTick(() => passageBox.value?.querySelector('.bUxhVG_evidenceHighlight')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
 }
-/** Cắt một mẩu chữ thành phần thường và phần trùng cụm bằng chứng để bọc <mark> */
-function pieces(t: string): { t: string; hit: boolean }[] {
-  const ph = evidence.value?.phrase
-  if (!ph) return [{ t, hit: false }]
-  const at = norm(t).indexOf(norm(ph))
-  if (at < 0) return [{ t, hit: false }]
-  return [
-    { t: t.slice(0, at), hit: false },
-    { t: t.slice(at, at + ph.length), hit: true },
-    { t: t.slice(at + ph.length), hit: false },
-  ]
+/**
+ * Chỗ cần tô trong bài: cụm bằng chứng đang soi (sau khi nộp) và các câu người học đã ghim (data-q = số câu).
+ * Cắt một mẩu chữ thành phần thường và các phần trùng để bọc <mark>.
+ */
+type Piece = { t: string; cls?: string; q?: number }
+const marks = computed(() => {
+  const list: { phrase: string; cls: string; q?: number }[] = []
+  if (evidence.value) list.push({ phrase: evidence.value.phrase, cls: 'bUxhVG_evidenceHighlight' })
+  for (const { q, n } of props.items) if (evPicks.value[q.id]) list.push({ phrase: evPicks.value[q.id]!, cls: 'bUxhVG_evidencePick', q: n })
+  return list
+})
+function pieces(t: string): Piece[] {
+  const out: Piece[] = []
+  let rest = t
+  while (rest) {
+    // Tìm chỗ trùng sớm nhất trong phần còn lại
+    let best: { at: number; len: number; cls: string; q?: number } | null = null
+    for (const m of marks.value) {
+      const at = norm(rest).indexOf(norm(m.phrase))
+      if (at >= 0 && (!best || at < best.at)) best = { at, len: m.phrase.length, cls: m.cls, q: m.q }
+    }
+    if (!best) break
+    if (best.at > 0) out.push({ t: rest.slice(0, best.at) })
+    out.push({ t: rest.slice(best.at, best.at + best.len), cls: best.cls, q: best.q })
+    rest = rest.slice(best.at + best.len)
+  }
+  if (rest) out.push({ t: rest })
+  return out
 }
+
+/*
+ * ---------- Ghim bằng chứng (Part 7, trước khi nộp, không bắt buộc) ----------
+ * Bản gốc: bấm chip "Bằng chứng" ở câu hỏi rồi chạm vào câu trong bài để ghim câu mình nghĩ chứa đáp án.
+ * Nộp xong so với cụm trích trong lời giải: trúng hay chưa, để luyện kỹ năng tìm vị trí (scanning).
+ */
+const pickingFor = ref<number | null>(null)
+const evPicks = ref<Record<number, string>>({})
+/** Lấy câu (tới dấu . ! ? gần nhất) quanh điểm vừa chạm trong bài đọc */
+function sentenceAt(x: number, y: number): string | null {
+  const doc = document as Document & { caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null }
+  let node: Node | null = null
+  let offset = 0
+  if (doc.caretPositionFromPoint) {
+    const pos = doc.caretPositionFromPoint(x, y)
+    if (pos) ({ offsetNode: node, offset } = pos)
+  } else {
+    const range = document.caretRangeFromPoint?.(x, y)
+    if (range) ({ startContainer: node, startOffset: offset } = range)
+  }
+  // Bỏ qua dòng đầu thư in đậm (From:, To:...) và chỗ không phải chữ của bài
+  if (!node || node.nodeType !== Node.TEXT_NODE || node.parentElement?.closest('b')) return null
+  const t = node.textContent ?? ''
+  let a = offset
+  while (a > 0 && !/[.!?]/.test(t[a - 1]!)) a--
+  let b = offset
+  while (b < t.length && !/[.!?]/.test(t[b]!)) b++
+  const sentence = t.slice(a, Math.min(t.length, b + 1)).trim()
+  return sentence.length >= 12 ? sentence : null
+}
+function pinAt(e: MouseEvent) {
+  const id = pickingFor.value
+  if (id === null) return false
+  const sentence = sentenceAt(e.clientX, e.clientY)
+  if (sentence) {
+    evPicks.value[id] = sentence
+    pickingFor.value = null
+  }
+  return true
+}
+/** Nộp xong: true = câu đã ghim chứa cụm bằng chứng, false = chưa, null = không ghim hoặc lời giải không trích dẫn */
+function pickHit(q: Question): boolean | null {
+  const pick = evPicks.value[q.id]
+  const ph = evidencePhrase(q)
+  if (!pick || !ph) return null
+  const a = norm(pick)
+  const b = norm(ph)
+  return a.includes(b) || b.includes(a)
+}
+const perQuestion = computed(() => (props.done && props.seconds ? Math.max(1, Math.round(props.seconds / Math.max(1, props.items.length))) : null))
 </script>
 
 <template>
   <div :class="[c('splitView'), done && part === 6 ? '_7lfKXa_splitViewAnswered' : '']">
     <!-- ===== Bài đọc ===== -->
-    <section :class="part === 6 ? '_7lfKXa_passageSection' : 'bUxhVG_leftPanel'" aria-label="Bài đọc" :style="{ '--passage-font-scale': scale }">
+    <section :class="part === 6 ? '_7lfKXa_passageSection' : ['bUxhVG_leftPanel', pickingFor !== null && !done ? 'bUxhVG_pickingEvidence' : '']" aria-label="Bài đọc" :style="{ '--passage-font-scale': scale }">
       <div :class="part === 6 ? '_7lfKXa_panelHead' : 'bUxhVG_passageToolbarWrap'">
         <div :class="part === 7 ? 'bUxhVG_passageToolbar' : ''" :style="part === 6 ? 'display: contents' : ''">
           <span v-if="part === 6" class="_7lfKXa_panelHint">{{ done ? 'Chạm vào ô để xem giải thích' : 'Chạm vào ô số để nhảy nhanh tới câu' }}</span>
@@ -273,7 +345,7 @@ function pieces(t: string): { t: string; hit: boolean }[] {
                     <template v-for="(seg, si) in line" :key="si">
                       <b v-if="seg.kind === 'bold'">{{ seg.text }}</b>
                       <template v-else-if="seg.kind === 'text'">
-                        <template v-for="(pc, x) in pieces(seg.text ?? '')" :key="x"><mark v-if="pc.hit" class="bUxhVG_evidenceHighlight">{{ pc.t }}</mark><template v-else>{{ pc.t }}</template></template>
+                        <template v-for="(pc, x) in pieces(seg.text ?? '')" :key="x"><mark v-if="pc.cls" :class="pc.cls" :data-q="pc.q">{{ pc.t }}</mark><template v-else>{{ pc.t }}</template></template>
                       </template>
                     </template>
                   </template>
@@ -300,9 +372,16 @@ function pieces(t: string): { t: string; hit: boolean }[] {
               <span :class="[c('qBadge'), picks[q.id] ? c('qBadgeDone') : '']">{{ n }}</span>
               <span v-if="part === 6" class="_7lfKXa_blankTag">Chỗ trống {{ i + 1 }}</span>
               <span v-else-if="q.category" class="bUxhVG_typeChip">{{ catLabel(q.category) }}</span>
+              <div v-if="part === 7" class="bUxhVG_qMiniChips">
+                <button
+                  type="button" class="bUxhVG_qMiniChip" :class="{ bUxhVG_qMiniChipOn: pickingFor === q.id, bUxhVG_qMiniChipDone: pickingFor !== q.id && evPicks[q.id] }"
+                  :aria-pressed="pickingFor === q.id" title="Ghim câu chứa bằng chứng trong bài đọc (không bắt buộc)" @click="pickingFor = pickingFor === q.id ? null : q.id"
+                ><TmIcon :d="I.mapPin" :size="13" /><span>{{ pickingFor === q.id ? 'Chạm câu trong bài' : 'Bằng chứng' }}</span></button>
+              </div>
               <span :class="part === 6 ? '_7lfKXa_qTools' : 'bUxhVG_qItemTools'"><BookmarkButton :question-id="q.id" /></span>
             </div>
             <h2 v-if="part === 7 && q.stem" class="bUxhVG_qText"><span>{{ q.stem }}</span></h2>
+            <p v-if="part === 7 && evPicks[q.id]" class="bUxhVG_evidencePickInline"><TmIcon :d="I.mapPin" :size="13" /><span>{{ evPicks[q.id] }}</span></p>
             <div :class="[c('optionsList'), twoCol(q) ? c('optionsTwoCol') : '']" role="group" :aria-label="part === 6 ? `Đáp án câu ${n} (chỗ trống ${i + 1})` : `Đáp án câu ${n}`">
               <button
                 v-for="ch in q.choices" :key="ch.label" type="button" :class="[c('optionBtn'), picks[q.id] === ch.label ? c('selectedOption') : '']"
@@ -339,7 +418,12 @@ function pieces(t: string): { t: string; hit: boolean }[] {
         <h2 v-if="part === 6" class="_7lfKXa_reviewTitle">Giải thích chi tiết</h2>
         <!-- Part 7: tiêu đề + điểm của set -->
         <div v-else class="bUxhVG_setResult">
-          <div class="bUxhVG_setResultTop"><h2 class="bUxhVG_reviewTitle">Giải thích chi tiết</h2></div>
+          <div class="bUxhVG_setResultTop">
+            <h2 class="bUxhVG_reviewTitle">Giải thích chi tiết</h2>
+            <span v-if="perQuestion" class="bUxhVG_pacingBadge" :class="perQuestion <= 60 ? 'bUxhVG_pacingOptimal' : perQuestion <= 90 ? 'bUxhVG_pacingModerate' : 'bUxhVG_pacingSlow'">
+              <TmIcon :d="I.clock" :size="13" /><span>Tốc độ: {{ perQuestion }}s/câu ({{ perQuestion <= 60 ? 'Đạt mục tiêu' : perQuestion <= 90 ? 'Vừa phải' : 'Cảnh báo chậm' }})</span>
+            </span>
+          </div>
           <div class="bUxhVG_setResultLine">
             <span class="bUxhVG_setScoreChip" :class="correctCount === items.length ? 'bUxhVG_setScoreAll' : correctCount ? 'bUxhVG_setScoreSome' : 'bUxhVG_setScoreNone'">{{ correctCount }}/{{ items.length }} câu đúng</span>
             <div class="bUxhVG_resultDots" role="group" aria-label="Đi tới giải thích từng câu">
@@ -425,6 +509,10 @@ function pieces(t: string): { t: string; hit: boolean }[] {
                 </details>
               </div>
 
+              <p v-if="part === 7 && pickHit(q) !== null" class="bUxhVG_pickVerdict" :class="pickHit(q) ? 'bUxhVG_pickVerdictHit' : 'bUxhVG_pickVerdictMiss'">
+                <TmIcon :d="I.mapPin" :size="14" />
+                {{ pickHit(q) ? (results[q.id]?.correct ? 'Bạn chỉ trúng câu chứa đáp án.' : 'Bạn tìm đúng chỗ nhưng chọn sai: đọc lại câu đó và so từng phương án.') : 'Câu bạn chỉ chưa chứa đáp án. Bấm “Soi vị trí trong bài” để xem câu đúng.' }}
+              </p>
               <div v-if="part === 7 && evidencePhrase(q)" class="bUxhVG_evidenceActionRow">
                 <button
                   type="button" class="bUxhVG_evidenceLocateBtn" :class="{ bUxhVG_evidenceLocateBtnActive: evidence?.id === q.id }" :aria-pressed="evidence?.id === q.id"
