@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreActualScoreRequest;
 use App\Models\ActualScore;
 use App\Models\User;
+use App\Services\PredictionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -56,12 +57,14 @@ class ActualScoreController extends Controller
         return response()->json(null, 204);
     }
 
-    /** Dự đoán = tổng điểm bài thi thử có đủ Nghe + Đọc gần nhất, nộp trước hết ngày thi */
+    /**
+     * Dự đoán = tổng điểm lượt thi full HỢP LỆ gần nhất nộp trước hết ngày thi
+     * (cùng quy tắc với điểm dự đoán ở trang Tiến độ, xem PredictionService).
+     */
     private function predictedBefore(User $user, string $date): ?int
     {
-        return $user->attempts()->whereNotNull('total_score')
-            ->where('submitted_at', '<', now()->parse($date)->endOfDay())
-            ->latest('submitted_at')->value('total_score');
+        return app(PredictionService::class)
+            ->latestValidFullAttempt($user, now()->parse($date)->endOfDay()->toDateTimeString())?->total_score;
     }
 
     private function present(ActualScore $s): array

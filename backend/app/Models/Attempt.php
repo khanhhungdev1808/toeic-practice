@@ -10,7 +10,7 @@ class Attempt extends Model
 {
     protected $fillable = [
         'user_id', 'test_id', 'started_at', 'deadline_at', 'submitted_at', 'total_questions',
-        'correct_count', 'listening_correct', 'reading_correct',
+        'correct_count', 'answered_count', 'listening_correct', 'reading_correct',
         'listening_score', 'reading_score', 'total_score',
     ];
 

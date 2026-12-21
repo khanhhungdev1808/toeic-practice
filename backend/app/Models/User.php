@@ -38,6 +38,12 @@ class User extends Authenticatable
         return $this->hasMany(Attempt::class);
     }
 
+    /** Các câu đã làm ở phần Luyện tập */
+    public function practiceAnswers(): HasMany
+    {
+        return $this->hasMany(PracticeAnswer::class);
+    }
+
     /** Các từ người dùng đã học, kèm trạng thái ở bảng trung gian user_words */
     public function words(): BelongsToMany
     {

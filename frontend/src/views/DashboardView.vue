@@ -34,15 +34,13 @@ const { loading, error, run } = useAsync(async () => {
 onMounted(run)
 
 /**
- * Điểm dự đoán: ưu tiên điểm full test gần nhất. Chưa làm full test thì ước lượng thô
- * từ tỉ lệ đúng (cần ít nhất 50 câu để đỡ sai lệch).
+ * Điểm dự đoán do backend tính theo quy tắc của trang gốc (PredictionService):
+ * đề full gần nhất có làm từ 80% số câu, hoặc ước lượng từ ít nhất 50 câu đã làm (cả luyện tập).
  */
 const predicted = computed(() => {
-  const s = stats.value
-  if (!s) return null
-  if (s.latest_score) return { score: s.latest_score, note: 'Theo đề full gần nhất' }
-  if (s.questions_answered >= 50 && s.accuracy !== null) return { score: Math.round((10 + s.accuracy * 9.8) / 5) * 5, note: `Ước lượng từ ${s.questions_answered} câu đã làm` }
-  return null
+  const p = stats.value?.predicted
+  if (!p) return null
+  return { score: p.score, note: p.source === 'full' ? 'Theo đề full gần nhất' : `Ước lượng từ ${p.answered} câu đã làm` }
 })
 const target = computed(() => auth.user?.target_score ?? null)
 

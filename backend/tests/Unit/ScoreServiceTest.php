@@ -29,6 +29,18 @@ class ScoreServiceTest extends TestCase
         }
     }
 
+    public function test_matches_reference_table_by_percent(): void
+    {
+        $s = new ScoreService;
+        // Các mốc của bảng gốc: Nghe 50% = 240, Đọc 50% = 215, Nghe 80% = 420, dưới 7% chỉ 5 điểm
+        $this->assertSame(240, $s->listening(50, 100));
+        $this->assertSame(215, $s->reading(50, 100));
+        $this->assertSame(420, $s->listening(80, 100));
+        $this->assertSame(5, $s->listening(6, 100));
+        // 1/200 = 0.5% làm tròn thành 1% => 5 điểm
+        $this->assertSame(5, $s->listening(1, 200));
+    }
+
     public function test_partial_test_is_scaled_to_100_questions(): void
     {
         $s = new ScoreService;

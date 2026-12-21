@@ -76,6 +76,16 @@ mục tiêu học thiết kế API.
      độ lệch tuyệt đối trung bình, chỉ công bố khi có từ 20 người. Test: `ActualScoreTest.php`.
    - Tiến độ: khối "Đã thi thật? Nhập điểm…" và bảng "Lịch sử bài viết"; phòng chờ thi: "Điểm ước lượng sát thi thật cỡ nào?".
 
+7. **Chấm điểm và dự đoán đúng như trang gốc** (đọc từ mã JavaScript chấm điểm của trang gốc)
+   - Bảng quy đổi: trang gốc tra theo **% câu đúng** từng kỹ năng (làm tròn 1%), mỗi kỹ năng một bảng 101 mức.
+     `ScoreService` dùng đúng hai bảng đó (trước đây là bảng tự ước tính, lệch 5–20 điểm).
+     Lượt thi cũ chấm lại bằng `php artisan toeic:rescore`.
+   - Lượt thi hợp lệ để tính tiến bộ/dự đoán: đề đủ 200 câu, làm ≥ 80% số câu, điểm > 10. Cột mới `attempts.answered_count`.
+   - Điểm dự đoán (`PredictionService`, trả trong `/me/stats` → `predicted`): lượt full hợp lệ gần nhất; chưa có thì
+     ước lượng từ ≥ 50 câu đã làm (tách Nghe/Đọc rồi tra bảng); không đủ thì null. Điểm thi thật cũng chụp dự đoán theo quy tắc này.
+   - Câu làm ở Luyện tập được lưu (`practice_answers`, ghi trong `/practice/check` khi đã đăng nhập) và tính vào
+     số câu đã làm, tỉ lệ đúng theo dạng, ngày có học. Test: `PracticeProgressTest`, `ScoreServiceTest`.
+
 ## 4. Gợi ý bài tập tự làm (theo thứ tự dễ → khó)
 
 - [ ] Xem lại nhận xét AI của một bài viết cũ (`GET /writing/submissions/{id}`) thay vì chỉ thấy điểm trong bảng lịch sử.

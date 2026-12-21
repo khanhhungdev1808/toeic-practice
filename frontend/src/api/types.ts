@@ -108,10 +108,12 @@ export interface Word {
 export interface Stats {
   activity_days: string[]
   streak: number
-  today: { words_reviewed: number; attempts: number }
+  today: { words_reviewed: number; attempts: number; practice_answers?: number }
   words_total: number
   best_score: number | null
   latest_score: number | null
+  /** Điểm dự đoán do backend tính (PredictionService): từ đề full hợp lệ hoặc từ >= 50 câu đã làm */
+  predicted: { score: number; listening: number; reading: number; source: 'full' | 'practice'; answered: number } | null
   attempts: number
   questions_answered: number
   accuracy: number | null

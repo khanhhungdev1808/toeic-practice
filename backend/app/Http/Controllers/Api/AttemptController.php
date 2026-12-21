@@ -107,6 +107,7 @@ class AttemptController extends Controller
             $attempt->update([
                 'submitted_at' => now(),
                 'correct_count' => $listening['correct'] + $reading['correct'],
+                'answered_count' => collect($rows)->whereNotNull('selected')->count(),
                 'listening_correct' => $listening['total'] ? $listening['correct'] : null,
                 'reading_correct' => $reading['total'] ? $reading['correct'] : null,
                 'listening_score' => $lScore,

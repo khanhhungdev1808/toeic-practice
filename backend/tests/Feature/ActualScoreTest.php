@@ -19,7 +19,7 @@ class ActualScoreTest extends TestCase
     {
         Attempt::create([
             'user_id' => $user->id, 'test_id' => Test::factory()->create()->id,
-            'started_at' => $at, 'deadline_at' => $at, 'submitted_at' => $at, 'total_questions' => 200,
+            'started_at' => $at, 'deadline_at' => $at, 'submitted_at' => $at, 'total_questions' => 200, 'answered_count' => 200,
             'listening_score' => $total / 2, 'reading_score' => $total / 2, 'total_score' => $total,
         ]);
     }

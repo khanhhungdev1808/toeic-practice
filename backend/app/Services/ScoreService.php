@@ -5,21 +5,42 @@ namespace App\Services;
 /**
  * Quy đổi số câu đúng sang điểm TOEIC (5-495 mỗi kỹ năng, tổng 10-990).
  *
- * ETS không công bố bảng quy đổi cố định (mỗi đề được "equating" riêng),
- * nên đây là bảng ƯỚC TÍNH dựa trên các mốc thường được dùng khi luyện thi.
- * Giữa hai mốc, điểm được nội suy tuyến tính rồi làm tròn tới bội số của 5.
- *
- * Nếu đề không đủ 100 câu cho một kỹ năng (ví dụ đề chỉ có Part 5),
- * tỉ lệ đúng được quy về thang 100 câu để ra điểm ước tính.
+ * Dùng đúng bảng của trang gốc (đọc từ mã chấm điểm chạy ở trình duyệt của họ): tra theo
+ * PHẦN TRĂM câu đúng của từng kỹ năng, làm tròn tới 1%, mỗi bảng 101 mức (0%..100%).
+ * Nhờ tính theo phần trăm nên đề ngắn (vd. chỉ Part 5) vẫn ra điểm ước tính cùng thang.
+ * ETS không công bố bảng cố định (mỗi đề "equating" riêng), nên đây vẫn là bảng ƯỚC TÍNH.
  */
 class ScoreService
 {
-    /** [số câu đúng / 100 => điểm] */
-    private const LISTENING = [0 => 5, 10 => 30, 20 => 85, 30 => 140, 40 => 195, 50 => 250,
-        60 => 305, 70 => 360, 80 => 415, 90 => 470, 95 => 495, 100 => 495];
+    /** Điểm Nghe theo % câu đúng (chỉ số = phần trăm) */
+    private const LISTENING = [
+        5, 5, 5, 5, 5, 5, 5, 10, 15, 20,
+        25, 30, 35, 40, 45, 50, 55, 60, 65, 70,
+        75, 80, 85, 90, 95, 100, 110, 115, 120, 125,
+        130, 135, 140, 145, 150, 160, 165, 170, 175, 180,
+        185, 190, 195, 200, 210, 215, 220, 225, 230, 235,
+        240, 250, 255, 260, 265, 270, 280, 285, 290, 295,
+        300, 310, 315, 320, 325, 330, 340, 345, 350, 355,
+        360, 370, 375, 380, 385, 390, 400, 405, 410, 415,
+        420, 425, 430, 435, 440, 445, 450, 455, 460, 465,
+        470, 475, 480, 485, 490, 495, 495, 495, 495, 495,
+        495,
+    ];
 
-    private const READING = [0 => 5, 10 => 25, 20 => 70, 30 => 120, 40 => 170, 50 => 220,
-        60 => 275, 70 => 330, 80 => 385, 90 => 440, 97 => 495, 100 => 495];
+    /** Điểm Đọc theo % câu đúng: phần Đọc khó lấy điểm hơn ở mức thấp và trung bình */
+    private const READING = [
+        5, 5, 5, 5, 5, 5, 5, 5, 5, 10,
+        15, 20, 25, 30, 35, 40, 45, 50, 55, 60,
+        65, 70, 75, 80, 85, 90, 95, 100, 105, 110,
+        115, 120, 125, 130, 135, 140, 145, 150, 155, 160,
+        165, 170, 175, 180, 185, 190, 195, 200, 205, 210,
+        215, 220, 225, 230, 235, 240, 245, 250, 255, 260,
+        265, 270, 275, 280, 285, 290, 295, 300, 305, 310,
+        315, 320, 325, 330, 335, 340, 345, 350, 355, 360,
+        365, 370, 375, 380, 385, 390, 395, 400, 405, 410,
+        420, 430, 440, 450, 460, 470, 480, 485, 490, 495,
+        495,
+    ];
 
     public function listening(int $correct, int $total): ?int
     {
@@ -68,19 +89,8 @@ class ScoreService
         if ($total <= 0) {
             return null;
         }
+        $percent = (int) round(100 * min($correct, $total) / $total);
 
-        $x = 100 * min($correct, $total) / $total; // quy về thang 100 câu
-        $keys = array_keys($table);
-
-        for ($i = 0; $i < count($keys) - 1; $i++) {
-            [$x0, $x1] = [$keys[$i], $keys[$i + 1]];
-            if ($x >= $x0 && $x <= $x1) {
-                $y = $table[$x0] + ($x - $x0) * ($table[$x1] - $table[$x0]) / ($x1 - $x0);
-
-                return (int) max(5, min(495, round($y / 5) * 5));
-            }
-        }
-
-        return 495;
+        return $table[max(0, min(100, $percent))];
     }
 }

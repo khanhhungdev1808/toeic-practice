@@ -83,9 +83,17 @@ class PracticeController extends Controller
     public function check(CheckAnswerRequest $request): JsonResponse
     {
         $question = Question::with(['choices', 'group'])->findOrFail($request->question_id);
+        $correct = $question->answer === $request->selected;
+
+        // Đã đăng nhập thì ghi lại để trang Tiến độ tính cả phần luyện tập (khách thì không lưu gì)
+        $request->user('sanctum')?->practiceAnswers()->create([
+            'question_id' => $question->id,
+            'selected' => $request->selected,
+            'is_correct' => $correct,
+        ]);
 
         return response()->json([
-            'correct' => $question->answer === $request->selected,
+            'correct' => $correct,
             'question' => new QuestionDetailResource($question),
         ]);
     }
