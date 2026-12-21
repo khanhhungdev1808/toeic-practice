@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import LogoMark from '@/components/LogoMark.vue'
+import PersonalPopover from '@/components/shell/PersonalPopover.vue'
 import QuickSearch from '@/components/shell/QuickSearch.vue'
 import { ADMIN_NAV, GEAR, NAV } from '@/components/shell/navItems'
 import { useAuthStore } from '@/stores/auth'
@@ -20,6 +21,9 @@ const COLLAPSED_W = 84
 const width = ref(Number(localStorage.getItem('sidebar_width')) || 260)
 const collapsed = ref(localStorage.getItem('sidebar_collapsed') === '1')
 const searchOpen = ref(false)
+/** Menu bánh răng (cài đặt cá nhân, chế độ tối, màu chủ đề) */
+const personalOpen = ref(false)
+watch(() => route.fullPath, () => (personalOpen.value = false))
 const resizing = ref(false)
 
 function applyWidth() {
@@ -63,7 +67,7 @@ onUnmounted(() => document.documentElement.style.removeProperty('--sidebar-width
       <button type="button" class="_7aUMNa_iconBtn" aria-label="Tìm nhanh" @click="searchOpen = true">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
       </button>
-      <RouterLink :to="auth.isLoggedIn ? '/tai-khoan' : '/login'" class="_7aUMNa_avatarBtn" title="Cài đặt cá nhân">{{ initial }}</RouterLink>
+      <button type="button" class="_7aUMNa_avatarBtn" data-personal-trigger aria-label="Mở cài đặt cá nhân và tài khoản" title="Cài đặt cá nhân" @click="personalOpen = !personalOpen">{{ initial }}</button>
     </div>
   </nav>
 
@@ -122,7 +126,7 @@ onUnmounted(() => document.documentElement.style.removeProperty('--sidebar-width
 
     <div class="cJzEcG_footerDock">
       <div class="cJzEcG_bottomArea">
-        <RouterLink :to="auth.isLoggedIn ? '/tai-khoan' : '/login'" class="cJzEcG_personalBtn" title="Cài đặt cá nhân">
+        <button type="button" class="cJzEcG_personalBtn" data-personal-trigger aria-label="Cài đặt cá nhân và giao diện" :aria-expanded="personalOpen" title="Cài đặt cá nhân" @click="personalOpen = !personalOpen">
           <span class="cJzEcG_personalAvatar">{{ initial }}</span>
           <span class="cJzEcG_personalLabel">
             <strong>{{ auth.user?.name ?? 'Khách' }}</strong>
@@ -131,7 +135,7 @@ onUnmounted(() => document.documentElement.style.removeProperty('--sidebar-width
           <span class="cJzEcG_personalGear">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="GEAR" />
           </span>
-        </RouterLink>
+        </button>
         <button type="button" class="cJzEcG_toggleBtn" :aria-label="collapsed ? 'Mở rộng menu' : 'Thu gọn menu'" :title="collapsed ? 'Mở rộng menu' : 'Thu gọn menu'" @click="collapsed = !collapsed">
           <div :style="{ transform: collapsed ? 'none' : 'rotate(180deg)', transition: 'transform 0.3s', display: 'flex' }">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
@@ -142,4 +146,5 @@ onUnmounted(() => document.documentElement.style.removeProperty('--sidebar-width
   </nav>
 
   <QuickSearch v-model:open="searchOpen" />
+  <PersonalPopover v-if="personalOpen" :left="(collapsed ? COLLAPSED_W : width) + 12" @close="personalOpen = false" />
 </template>

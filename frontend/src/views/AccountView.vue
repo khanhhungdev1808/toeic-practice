@@ -5,22 +5,43 @@
  * Bỏ các phần cần dịch vụ ngoài (Google, cộng đồng, gói Pro); avatar dùng chữ cái đầu thay linh vật.
  */
 import { computed, onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { api, errorMessage } from '@/api/client'
 import type { Stats } from '@/api/types'
 import TmIcon from '@/components/tm/TmIcon.vue'
+import { useAppearance, type FontSize, type ThemeMode } from '@/composables/useAppearance'
 import { I } from '@/lib/tmIcons'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
 const router = useRouter()
-type Section = 'goal' | 'achievements' | 'account'
-const section = ref<Section>('goal')
+type Section = 'goal' | 'achievements' | 'appearance' | 'account'
+const route = useRoute()
+// Menu bánh răng mở thẳng nhóm Giao diện qua /tai-khoan#giao-dien
+const section = ref<Section>(route.hash === '#giao-dien' ? 'appearance' : 'goal')
 const sections: { k: Section; label: string; icon: string }[] = [
   { k: 'goal', label: 'Mục tiêu', icon: I.target },
   { k: 'achievements', label: 'Thành tích', icon: I.award },
+  { k: 'appearance', label: 'Giao diện', icon: I.palette },
   { k: 'account', label: 'Tài khoản', icon: I.shield },
 ]
+
+/* ---------- Giao diện (bQA-9G_* của trang gốc) ---------- */
+const { state: look, accents } = useAppearance()
+const themes: { k: ThemeMode; label: string; icon?: string; sub: string }[] = [
+  { k: 'light', label: 'Sáng', icon: I.sun, sub: 'Nền sáng rõ nét, mặc định cho học tập' },
+  { k: 'dark', label: 'Tối', icon: I.moon, sub: 'Nền tối dịu mắt khi học buổi tối' },
+  { k: 'system', label: 'Theo máy', sub: 'Tự đổi theo cài đặt của hệ điều hành' },
+]
+const sizes: { k: FontSize; label: string; sub: string }[] = [
+  { k: 'sm', label: 'Nhỏ', sub: '94% · Hiện được nhiều nội dung hơn' },
+  { k: 'md', label: 'Vừa', sub: '100% · Tiêu chuẩn khuyên dùng' },
+  { k: 'lg', label: 'Lớn', sub: '106% · Dễ đọc hơn' },
+  { k: 'xl', label: 'Rất lớn', sub: '113% · Chữ to nhất' },
+]
+const themeSub = computed(() => themes.find((t) => t.k === look.theme)?.sub)
+const sizeSub = computed(() => sizes.find((t) => t.k === look.fontSize)?.sub)
+const accentName = computed(() => accents.find((a) => a.key === look.accent)?.name)
 
 const stats = ref<Stats | null>(null)
 const mistakes = ref<number | null>(null)
@@ -97,7 +118,7 @@ const today = new Date().toISOString().slice(0, 10)
     </header>
 
     <nav class="VBdWPW_sectionNav" aria-label="Nhóm trên trang">
-      <div class="VBdWPW_sectionNavInner" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+      <div class="VBdWPW_sectionNavInner" style="grid-template-columns: repeat(4, minmax(0, 1fr))">
         <a v-for="s in sections" :key="s.k" :href="`#profile-${s.k}`" class="VBdWPW_sectionNavChip" :aria-current="section === s.k" @click.prevent="section = s.k">
           <TmIcon :d="s.icon" :size="18" />{{ s.label }}
         </a>
@@ -174,6 +195,50 @@ const today = new Date().toISOString().slice(0, 10)
         <RouterLink class="VBdWPW_statBox" to="/de-thi"><span class="VBdWPW_statBoxValue" data-tone="primary">{{ stats?.best_score ?? '—' }}</span><span class="VBdWPW_statBoxLabel">Điểm cao nhất</span></RouterLink>
         <RouterLink class="VBdWPW_statBox" to="/hoc"><span class="VBdWPW_statBoxValue" data-tone="success">{{ stats?.words_known ?? 0 }}</span><span class="VBdWPW_statBoxLabel">Từ đã thuộc</span></RouterLink>
         <RouterLink class="VBdWPW_statBox" to="/hoc/so-tay"><span class="VBdWPW_statBoxValue" data-tone="danger">{{ mistakes ?? '—' }}</span><span class="VBdWPW_statBoxLabel">Câu cần ôn</span></RouterLink>
+      </div>
+    </section>
+
+    <!-- Giao diện -->
+    <section v-else-if="section === 'appearance'" id="profile-appearance" class="VBdWPW_section">
+      <div class="VBdWPW_sectionHead">
+        <span class="VBdWPW_sectionIcon" aria-hidden="true"><TmIcon :d="I.palette" :size="22" /></span>
+        <div>
+          <h2 class="VBdWPW_sectionTitle">Giao diện</h2>
+          <p class="VBdWPW_sectionSub">Thử màu và cỡ chữ ngay trên trang này. Lưu trên trình duyệt này.</p>
+        </div>
+      </div>
+      <div class="bQA-9G_wrap">
+        <div class="bQA-9G_card">
+          <div class="bQA-9G_row">
+            <div class="bQA-9G_rowInfo"><span class="bQA-9G_rowTitle">Chế độ hiển thị</span><span class="bQA-9G_rowSub">{{ themeSub }}</span></div>
+            <div class="bQA-9G_pillGroup" role="radiogroup" aria-label="Chế độ hiển thị">
+              <button v-for="t in themes" :key="t.k" type="button" role="radio" :aria-checked="look.theme === t.k" class="bQA-9G_pillBtn" :class="{ 'bQA-9G_pillBtnActive': look.theme === t.k }" @click="look.theme = t.k">
+                <TmIcon v-if="t.icon" :d="t.icon" /><span>{{ t.label }}</span>
+              </button>
+            </div>
+          </div>
+          <details class="bQA-9G_picker" open>
+            <summary><span class="bQA-9G_rowTitle">Màu chủ đạo</span><span class="bQA-9G_rowSub">{{ accentName }}</span></summary>
+            <div class="bQA-9G_swatchRow" role="radiogroup" aria-label="Màu chủ đạo">
+              <button v-for="a in accents" :key="a.key" type="button" role="radio" :aria-checked="look.accent === a.key" :aria-label="`Màu chủ đạo ${a.name}`" :title="a.name"
+                class="bQA-9G_swatchBtn" :class="{ 'bQA-9G_swatchBtnActive': look.accent === a.key }" :style="{ backgroundColor: a.swatch }" @click="look.accent = a.key">
+                <TmIcon v-if="look.accent === a.key" :d="I.check" :size="14" :sw="3" />
+              </button>
+            </div>
+          </details>
+          <div class="bQA-9G_row">
+            <div class="bQA-9G_rowInfo"><span class="bQA-9G_rowTitle">Cỡ chữ</span><span class="bQA-9G_rowSub">{{ sizeSub }}</span></div>
+            <div class="bQA-9G_pillGroup" role="radiogroup" aria-label="Cỡ chữ">
+              <button v-for="t in sizes" :key="t.k" type="button" role="radio" :aria-checked="look.fontSize === t.k" class="bQA-9G_pillBtn" :class="{ 'bQA-9G_pillBtnActive': look.fontSize === t.k }" @click="look.fontSize = t.k">{{ t.label }}</button>
+            </div>
+          </div>
+          <div class="bQA-9G_row bQA-9G_rowSwitch">
+            <div class="bQA-9G_rowInfo"><span class="bQA-9G_rowTitle">Nền giấy ấm khi đọc</span><span class="bQA-9G_rowSub">Tông giấy kem dịu mắt khi làm bài đọc dài Part 6–7</span></div>
+            <button type="button" role="switch" :aria-checked="look.warmPaper" aria-label="Bật hoặc tắt nền giấy ấm khi đọc" class="bQA-9G_switch" :class="{ 'bQA-9G_switchOn': look.warmPaper }" @click="look.warmPaper = !look.warmPaper">
+              <span class="bQA-9G_switchKnob" />
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
