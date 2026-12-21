@@ -52,6 +52,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me/actual-scores', [Api\ActualScoreController::class, 'index']);
     Route::post('/me/actual-scores', [Api\ActualScoreController::class, 'store']);
     Route::delete('/me/actual-scores/{actualScore}', [Api\ActualScoreController::class, 'destroy']);
+    Route::get('/me/bookmarks', [Api\BookmarkController::class, 'index']);
+    Route::put('/me/bookmarks/{question}', [Api\BookmarkController::class, 'update']);
     Route::get('/me/tips', [Api\TipProgressController::class, 'index']);
     Route::put('/me/tips/{question}', [Api\TipProgressController::class, 'update']);
 

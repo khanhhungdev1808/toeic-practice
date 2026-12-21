@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import type { Question } from '@/api/types'
 import AnswerInsight from '@/components/practice/AnswerInsight.vue'
+import BookmarkButton from '@/components/practice/BookmarkButton.vue'
 import DictationPanel from '@/components/practice/DictationPanel.vue'
 import ListenTranscript from '@/components/practice/ListenTranscript.vue'
 import TmAudio from '@/components/tm/TmAudio.vue'
@@ -45,6 +46,7 @@ const verdict = computed(() => {
     <div class="fwTVeG_card">
       <div class="fwTVeG_chipRow">
         <span v-if="result && q.category" class="fwTVeG_chipType">{{ catLabel(q.category) }}</span>
+        <BookmarkButton :question-id="q.id" />
       </div>
       <div class="fwTVeG_modeTabsContainer" role="group" aria-label="Chế độ luyện">
         <button type="button" :aria-pressed="tab === 'do'" class="fwTVeG_modeTabBtn" :class="{ fwTVeG_activeModeTab: tab === 'do' }" @click="tab = 'do'">

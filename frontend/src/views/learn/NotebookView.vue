@@ -281,11 +281,13 @@ async function markKnown(w: Word) {
                   </div>
                   <div class="Qjk8aq_qStatus">
                     <span v-if="q.review.mastered" class="Qjk8aq_masteredChip">Đã nắm vững</span>
+                    <span v-else-if="!q.review.wrong_count" class="Qjk8aq_wrongChip">Đã đánh dấu · Hộp {{ q.review.box }}/5</span>
                     <span v-else class="Qjk8aq_wrongChip">Sai {{ q.review.wrong_count }} lần · Hộp {{ q.review.box }}/5</span>
                   </div>
                 </header>
                 <p class="Qjk8aq_qSource">
-                  Làm sai {{ timeAgo(q.answered_at) }}<template v-if="q.selected"> · lần đó bạn chọn ({{ q.selected }})</template> · <b>{{ nextLabel(q) }}</b>
+                  <template v-if="!q.review.wrong_count">Bạn tự đánh dấu để ôn lại</template>
+                  <template v-else>Làm sai {{ timeAgo(q.answered_at) }}</template><template v-if="q.selected"> · lần đó bạn chọn ({{ q.selected }})</template> · <b>{{ nextLabel(q) }}</b>
                 </p>
                 <div v-if="q.category" class="Qjk8aq_tagsRow"><span class="Qjk8aq_subCategoryBadge">{{ catLabel(q.category) }}</span></div>
 

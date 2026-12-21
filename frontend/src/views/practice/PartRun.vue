@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '@/api/client'
 import type { Question, QuestionGroup, Stats } from '@/api/types'
+import BookmarkButton from '@/components/practice/BookmarkButton.vue'
 import DictationPanel from '@/components/practice/DictationPanel.vue'
 import ListenTranscript from '@/components/practice/ListenTranscript.vue'
 import Part1Card from '@/components/practice/Part1Card.vue'
@@ -524,6 +525,7 @@ const landing = computed(() => (testSlug.value ? '/de-thi' : `/luyen-tap/part/${
         <div class="njkbDa_questionCard">
           <div class="njkbDa_cardHeader">
             <div class="njkbDa_cardHeaderGroup"><span v-if="currentQ.category" class="njkbDa_categoryBadge">{{ catLabel(currentQ.category) }}</span></div>
+            <div class="njkbDa_cardHeaderGroup"><BookmarkButton :question-id="currentQ.id" /></div>
           </div>
           <img v-if="currentQ.image_url" :src="currentQ.image_url" alt="Tranh của câu hỏi" class="cVP28G_graphicImage" style="max-height: 20rem; width: auto; border-radius: 12px" />
           <TmAudio v-if="currentQ.audio_url" :key="currentQ.audio_url" :src="currentQ.audio_url" :title="`Audio câu ${screen + 1}`" />
@@ -676,6 +678,7 @@ const landing = computed(() => (testSlug.value ? '/de-thi' : `/luyen-tap/part/${
             <div class="cVP28G_questionHead">
               <span class="cVP28G_qBadge">{{ n }}</span>
               <span v-if="q.category" class="cVP28G_chip">{{ catLabel(q.category) }}</span>
+              <span class="cVP28G_guessSlot" style="display: inline-flex; align-items: center; gap: 4px"><BookmarkButton :question-id="q.id" /></span>
             </div>
             <h2 v-if="q.stem" class="cVP28G_questionTitle">{{ q.stem }}</h2>
             <div class="cVP28G_optionsCol" role="group" :aria-label="`Đáp án câu ${n}`">

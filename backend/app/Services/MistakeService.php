@@ -11,6 +11,7 @@ use App\Models\User;
  * - Làm sai trong bài thi: vào hộp 1, đến hạn ôn ngay, tăng wrong_count.
  * - Ôn đúng: lên 1 hộp; đúng khi đã ở hộp 5 thì coi là "đã nắm vững" (ra khỏi danh sách cần ôn).
  * - Ôn sai: về hộp 1, bỏ trạng thái nắm vững.
+ * - Tự đánh dấu (nút bookmark trên màn luyện): vào hộp 1, đến hạn ôn ngay, wrong_count giữ nguyên (0 nếu chưa sai).
  * Đúng/sai luôn tính ở server từ đáp án đã chọn, không tin kết quả gửi từ trình duyệt.
  */
 class MistakeService
@@ -63,6 +64,35 @@ class MistakeService
         return $r;
     }
 
+    /**
+     * Đánh dấu / bỏ đánh dấu một câu. Bỏ đánh dấu câu chưa từng làm sai thì xoá hẳn khỏi sổ;
+     * câu đã từng sai thì vẫn giữ trong sổ (vì đó là câu cần ôn), chỉ bỏ dấu.
+     */
+    public function setBookmarked(User $user, Question $question, bool $saved): ?MistakeReview
+    {
+        $r = MistakeReview::firstOrNew(['user_id' => $user->id, 'question_id' => $question->id]);
+        if ($saved) {
+            if (! $r->exists) {
+                $r->fill(['box' => 1, 'wrong_count' => 0, 'next_review_at' => now()]);
+            }
+            $r->bookmarked_at ??= now();
+            $r->save();
+
+            return $r;
+        }
+        if (! $r->exists) {
+            return null;
+        }
+        if ($r->wrong_count === 0) {
+            $r->delete();
+
+            return null;
+        }
+        $r->update(['bookmarked_at' => null]);
+
+        return $r;
+    }
+
     public static function toArray(MistakeReview $r): array
     {
         return [
@@ -70,6 +100,7 @@ class MistakeService
             'wrong_count' => $r->wrong_count,
             'next_review_at' => $r->next_review_at,
             'mastered' => $r->mastered_at !== null,
+            'bookmarked' => $r->bookmarked_at !== null,
             'due' => $r->mastered_at === null && ($r->next_review_at === null || $r->next_review_at->isPast()),
         ];
     }

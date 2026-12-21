@@ -101,6 +101,11 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
 - "Đọc trước 8s": bật/tắt, lưu ở localStorage; mỗi set mới đếm ngược rồi tự phát audio. Audio Part 3, 4 tua 3 giây.
 - Sửa test Leitner hỏng lúc 0h–7h sáng giờ Việt Nam (so ngày khác múi giờ).
 
+### ✅ Giai đoạn 17 – Đánh dấu câu để ôn lại (xong)
+- Nút "Đánh dấu để ôn lại sau" (`BookmarkButton.vue`, `haIWha_btn`) ở Part 1, 2, 5 và từng câu Part 3, 4, 6, 7, đúng vị trí bản gốc.
+- Câu đánh dấu vào Sổ tay, ôn theo hộp Leitner như câu sai: cột `bookmarked_at` trong `mistake_reviews` (migration mới),
+  API `GET /me/bookmarks`, `PUT /me/bookmarks/{question}`. Bỏ đánh dấu câu chưa từng sai thì xoá khỏi sổ. Test: `BookmarkTest`.
+
 ### ⏭️ Việc tiếp theo (gợi ý, theo thứ tự)
 1. **Chạy dự án trên máy cá nhân** theo README. Ghi lại lỗi gặp phải.
 2. **Đọc hiểu code** theo `docs/ARCHITECTURE.md`. Tự thử: thêm 1 field, 1 API, 1 test.

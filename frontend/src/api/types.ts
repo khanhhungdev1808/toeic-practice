@@ -134,6 +134,8 @@ export interface MistakeReview {
   wrong_count: number
   next_review_at: string | null
   mastered: boolean
+  /** Người học tự bấm đánh dấu trên màn luyện */
+  bookmarked?: boolean
   due: boolean
 }
 

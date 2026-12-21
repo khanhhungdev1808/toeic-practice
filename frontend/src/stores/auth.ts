@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import { resetBookmarks } from '@/lib/bookmarks'
 import { api, TOKEN_KEY } from '@/api/client'
 import type { User } from '@/api/types'
 
@@ -56,6 +57,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   function clear() {
+    resetBookmarks() // danh sách câu đánh dấu thuộc về tài khoản vừa thoát
     user.value = null
     token.value = null
     localStorage.removeItem(TOKEN_KEY)
