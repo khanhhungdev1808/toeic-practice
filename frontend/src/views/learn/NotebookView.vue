@@ -39,6 +39,7 @@ async function load() {
     ])
     mistakes.value = m.data.data
     partCounts.value = m.data.parts
+    dueCount.value = m.data.due
     words.value = w.data.data
   } catch (e) {
     error.value = String(e)
@@ -48,12 +49,20 @@ async function load() {
 }
 onMounted(load)
 
-/* ---------- "Đã nắm vững": ẩn câu khỏi danh sách (lưu ở máy) ---------- */
-const MASTER_KEY = 'notebook_mastered'
-const mastered = ref<number[]>(JSON.parse(localStorage.getItem(MASTER_KEY) ?? '[]'))
-watch(mastered, (v) => localStorage.setItem(MASTER_KEY, JSON.stringify(v)), { deep: true })
-const toggleMastered = (id: number) => {
-  mastered.value = mastered.value.includes(id) ? mastered.value.filter((x) => x !== id) : [...mastered.value, id]
+/* ---------- Hộp Leitner của câu sai (lưu ở server, bảng mistake_reviews) ---------- */
+const dueCount = ref(0)
+const mastered = computed(() => mistakes.value.filter((q) => q.review.mastered).map((q) => q.id))
+async function toggleMastered(id: number) {
+  const q = mistakes.value.find((x) => x.id === id)
+  if (!q) return
+  q.review = (await api.put(`/me/mistakes/${id}`, { mastered: !q.review.mastered })).data
+  dueCount.value = mistakes.value.filter((x) => x.review.due).length
+}
+/** "Ôn lại hôm nay" hoặc ngày đến hạn kế tiếp */
+const nextLabel = (q: Mistake) => {
+  if (q.review.mastered) return 'Đã nắm vững'
+  if (q.review.due || !q.review.next_review_at) return 'Đến hạn ôn'
+  return `Ôn lại ${new Date(q.review.next_review_at).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })}`
 }
 
 /* ---------- Bộ lọc câu sai ---------- */
@@ -94,10 +103,10 @@ const shelf = computed(() => {
   return cols.map((x) => ({ ...x, h: Math.round((x.n / max) * 100) }))
 })
 
-const heroTitle = computed(() => (open.value.length ? `${open.value.length} câu sai đang chờ bạn ôn` : words.value.length ? `${words.value.length} từ đang học cần ôn` : 'Sổ tay đang trống'))
+const heroTitle = computed(() => (dueCount.value ? `${dueCount.value} câu sai đến hạn ôn hôm nay` : open.value.length ? `${open.value.length} câu sai trong sổ, chưa đến hạn ôn` : words.value.length ? `${words.value.length} từ đang học cần ôn` : 'Sổ tay đang trống'))
 const heroSub = computed(() =>
   open.value.length
-    ? 'Chọn lại đáp án trước khi xem lời giải. Câu nào làm đúng ở đề sau sẽ tự rời sổ tay.'
+    ? 'Chọn lại đáp án trước khi xem lời giải. Đúng thì câu lên hộp và giãn lịch ôn (1, 2, 4, 7, 15 ngày); đúng ở hộp 5 là nắm vững. Sai thì về hộp 1.'
     : 'Câu bạn chọn sai khi làm đề và từ bạn đánh dấu đang học sẽ tự vào đây.',
 )
 const buddy = computed(() => {
@@ -112,11 +121,16 @@ const qTitle = (q: Mistake) => `Câu ${Number(q.code?.match(/(\d+)$/)?.[1] ?? q.
 /* ---------- Làm lại ngay trên thẻ ---------- */
 const retry = ref<Record<number, string>>({})
 const details = ref<Record<number, boolean>>({})
-function pick(q: Mistake, label: string) {
+async function pick(q: Mistake, label: string) {
   if (retry.value[q.id]) return
   retry.value[q.id] = label
   details.value[q.id] = true
   markDone('notebook')
+  // Server tự chấm lại và chuyển hộp: đúng lên 1 hộp, sai về hộp 1
+  const { data } = await api.post(`/me/mistakes/${q.id}/review`, { selected: label })
+  const { correct: _ignored, ...review } = data
+  q.review = review
+  dueCount.value = mistakes.value.filter((x) => x.review.due).length
 }
 const choiceClass = (q: Mistake, label: string) => {
   const r = retry.value[q.id]
@@ -266,11 +280,13 @@ async function markKnown(w: Word) {
                     </div>
                   </div>
                   <div class="Qjk8aq_qStatus">
-                    <span v-if="mastered.includes(q.id)" class="Qjk8aq_masteredChip">Đã nắm vững</span>
-                    <span v-else class="Qjk8aq_wrongChip"> Sai lần trước</span>
+                    <span v-if="q.review.mastered" class="Qjk8aq_masteredChip">Đã nắm vững</span>
+                    <span v-else class="Qjk8aq_wrongChip">Sai {{ q.review.wrong_count }} lần · Hộp {{ q.review.box }}/5</span>
                   </div>
                 </header>
-                <p class="Qjk8aq_qSource">Làm sai {{ timeAgo(q.answered_at) }} · lần đó bạn chọn ({{ q.selected }})</p>
+                <p class="Qjk8aq_qSource">
+                  Làm sai {{ timeAgo(q.answered_at) }}<template v-if="q.selected"> · lần đó bạn chọn ({{ q.selected }})</template> · <b>{{ nextLabel(q) }}</b>
+                </p>
                 <div v-if="q.category" class="Qjk8aq_tagsRow"><span class="Qjk8aq_subCategoryBadge">{{ catLabel(q.category) }}</span></div>
 
                 <GroupBlock v-if="groupFor(q)" :group="groupFor(q)!" />

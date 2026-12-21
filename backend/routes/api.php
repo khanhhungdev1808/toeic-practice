@@ -44,6 +44,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/me', [Api\ProfileController::class, 'update']);
     Route::get('/me/stats', [Api\StatsController::class, 'show']);
     Route::get('/me/mistakes', [Api\MistakeController::class, 'index']);
+    Route::post('/me/mistakes/{question}/review', [Api\MistakeController::class, 'review']);
+    Route::put('/me/mistakes/{question}', [Api\MistakeController::class, 'update']);
+    Route::get('/me/tips', [Api\TipProgressController::class, 'index']);
+    Route::put('/me/tips/{question}', [Api\TipProgressController::class, 'update']);
 
     Route::post('/tests/{test:slug}/attempts', [Api\AttemptController::class, 'store']);
     Route::get('/attempts', [Api\AttemptController::class, 'index']);

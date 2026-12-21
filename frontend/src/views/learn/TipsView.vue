@@ -6,12 +6,13 @@ import LogoMark from '@/components/LogoMark.vue'
 import TmIcon from '@/components/tm/TmIcon.vue'
 import { catLabel } from '@/lib/categories'
 import { I } from '@/lib/tmIcons'
+import { useAuthStore } from '@/stores/auth'
 import LearnTabs from './LearnTabs.vue'
 
 /**
  * Markup NxOAia_* (trang /tips gốc), khối kiểm tra nhanh _49Y9Jq_* và phần chi tiết waiCHq_*.
  * Mẹo thi: mỗi câu trong kho đề có "mẹo giải nhanh". Trang này gom các mẹo đó theo Part,
- * cho tìm kiếm, lưu mẹo (localStorage) và mở lại câu gốc để thử.
+ * cho tìm kiếm, lưu mẹo (server khi đăng nhập, localStorage khi là khách) và mở lại câu gốc để thử.
  */
 const part = ref<number | 'saved' | null>(null)
 const search = ref('')
@@ -26,10 +27,36 @@ const open = ref<number | null>(null)
 const tried = ref<Record<number, string>>({})
 const more = ref<number | null>(null)
 /** Kết quả "Kiểm tra 10s" lưu trên máy: đúng -> vững, sai -> cần ôn */
+/*
+ * Mẹo đã lưu và kết quả kiểm tra: khách lưu ở localStorage; đã đăng nhập thì lưu ở server (/me/tips)
+ * để đổi máy vẫn còn. Lần đầu đăng nhập, dữ liệu cũ trên máy được đẩy lên server rồi xoá.
+ */
+const auth = useAuthStore()
 const results = ref<Record<number, 'verified' | 'needs_review'>>(JSON.parse(localStorage.getItem('tip_results') ?? '{}'))
-watch(results, (v) => localStorage.setItem('tip_results', JSON.stringify(v)), { deep: true })
 const saved = ref<number[]>(JSON.parse(localStorage.getItem('saved_tips') ?? '[]'))
-watch(saved, (v) => localStorage.setItem('saved_tips', JSON.stringify(v)), { deep: true })
+watch([results, saved], () => {
+  if (auth.isLoggedIn) return
+  localStorage.setItem('tip_results', JSON.stringify(results.value))
+  localStorage.setItem('saved_tips', JSON.stringify(saved.value))
+}, { deep: true })
+
+async function syncTips() {
+  if (!auth.isLoggedIn) return
+  const local = { saved: [...saved.value], results: { ...results.value } }
+  const ids = new Set([...local.saved, ...Object.keys(local.results).map(Number)])
+  await Promise.all([...ids].map((id) => api.put(`/me/tips/${id}`, {
+    ...(local.saved.includes(id) ? { saved: true } : {}),
+    ...(local.results[id] ? { result: local.results[id] } : {}),
+  }).catch(() => null)))
+  localStorage.removeItem('tip_results')
+  localStorage.removeItem('saved_tips')
+  const { data } = await api.get('/me/tips')
+  saved.value = data.saved
+  results.value = data.results
+}
+const saveTip = (id: number, body: { saved?: boolean; result?: string }) => {
+  if (auth.isLoggedIn) api.put(`/me/tips/${id}`, body).catch(() => null)
+}
 
 async function load(reset = true) {
   if (reset) page.value = 1
@@ -51,6 +78,7 @@ async function load(reset = true) {
 }
 
 onMounted(async () => {
+  await syncTips().catch(() => null)
   load()
   today.value = (await api.get('/questions', { params: { has_tip: 1, random: 1, per_page: 3 } })).data.data
   // đếm số mẹo từng Part cho các ô lọc
@@ -62,7 +90,9 @@ let debounce: number | undefined
 watch(search, () => { clearTimeout(debounce); debounce = window.setTimeout(() => load(), 350) })
 
 function toggleSave(id: number) {
-  saved.value = saved.value.includes(id) ? saved.value.filter((x) => x !== id) : [...saved.value, id]
+  const on = !saved.value.includes(id)
+  saved.value = on ? [...saved.value, id] : saved.value.filter((x) => x !== id)
+  saveTip(id, { saved: on })
 }
 /** Câu đầu tiên của mẹo làm tiêu đề, phần còn lại làm nội dung */
 function split(tip: string | null) {
@@ -75,6 +105,7 @@ function check(t: QuestionDetail, label: string) {
   if (tried.value[t.id]) return
   tried.value[t.id] = label
   results.value[t.id] = label === t.answer ? 'verified' : 'needs_review'
+  saveTip(t.id, { result: results.value[t.id] })
 }
 const STATUS = { new: 'Chưa học', verified: 'Vững thực chiến', needs_review: 'Cần ôn lại' } as const
 const statusOf = (id: number) => results.value[id] ?? 'new'

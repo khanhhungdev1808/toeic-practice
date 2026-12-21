@@ -61,11 +61,17 @@ mục tiêu học thiết kế API.
      `POST /writing/translations/{slug}/check` trả số từ khoá trúng, % từ trùng với câu mẫu, câu mẫu và mẹo.
      Dữ liệu ở `private-data/writing/translate.json`, nhập cùng lệnh `toeic:import-writing`.
 
+4. **Câu sai ôn theo hộp Leitner** (giống `mistakes` trong `/api/sync` của trang gốc)
+   - Bảng `mistake_reviews` (box, wrong_count, next_review_at, mastered_at); migration chuyển các câu sai cũ vào hộp 1.
+   - Nộp bài thi → `MistakeService::recordWrong` đưa câu chọn sai vào hộp 1. Sổ tay: `POST /me/mistakes/{id}/review {selected}`
+     (server tự chấm, đúng lên hộp, đúng ở hộp 5 là nắm vững, sai về hộp 1), `PUT /me/mistakes/{id} {mastered}`.
+   - Test: `MistakeReviewTest.php`.
+5. **Mẹo đã lưu lên server** (giống `/api/tips`): bảng `user_tips`, `GET /me/tips`, `PUT /me/tips/{question} {saved?, result?}`.
+   Khách vẫn dùng localStorage; đăng nhập thì đẩy dữ liệu cũ lên server một lần.
+
 ## 4. Gợi ý bài tập tự làm (theo thứ tự dễ → khó)
 
 - [ ] `actual_scores`: người học nhập điểm thi thật (Nghe, Đọc, ngày thi), hiện cạnh điểm thi thử ở Tiến độ.
-- [ ] Câu sai cũng theo hộp Leitner (`wrong_count`, `next_review_at`, `mastered`) giống `mistakes` của trang gốc.
-- [ ] Lưu mẹo đã đánh dấu lên server thay vì localStorage (bảng `user_tips`).
 - [ ] Trang "Lịch sử bài viết": gọi `GET /writing/submissions`, xem lại nhận xét AI cũ.
 - [ ] Chấm AI chạy nền bằng queue (job + polling) thay vì chờ trong request.
 - [ ] Thay lịch cố định 1-2-4-7-15 ngày bằng thuật toán FSRS (trang gốc có `stability`, `difficulty`).

@@ -9,6 +9,7 @@ use App\Http\Resources\QuestionDetailResource;
 use App\Http\Resources\QuestionResource;
 use App\Models\Attempt;
 use App\Models\Test;
+use App\Services\MistakeService;
 use App\Services\ScoreService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -62,7 +63,7 @@ class AttemptController extends Controller
         ], $attempt->wasRecentlyCreated ? 201 : 200);
     }
 
-    public function submit(SubmitAttemptRequest $request, Attempt $attempt, ScoreService $score): AttemptResource|JsonResponse
+    public function submit(SubmitAttemptRequest $request, Attempt $attempt, ScoreService $score, MistakeService $mistakes): AttemptResource|JsonResponse
     {
         $this->authorizeOwner($request, $attempt);
 
@@ -76,7 +77,7 @@ class AttemptController extends Controller
         $answers = $request->validated('answers');
         $questions = $attempt->test->questions()->get(['questions.id', 'part', 'answer']);
 
-        DB::transaction(function () use ($attempt, $answers, $questions, $score) {
+        DB::transaction(function () use ($attempt, $answers, $questions, $score, $mistakes) {
             $listening = ['correct' => 0, 'total' => 0];
             $reading = ['correct' => 0, 'total' => 0];
             $rows = [];
@@ -97,6 +98,8 @@ class AttemptController extends Controller
             }
 
             $attempt->answers()->insert($rows);
+            // Câu chọn sai (không tính bỏ trống) vào Sổ tay, hộp Leitner 1
+            $mistakes->recordWrong($attempt->user, collect($rows)->where('is_correct', false)->whereNotNull('selected')->pluck('question_id')->all());
 
             $lScore = $score->listening($listening['correct'], $listening['total']);
             $rScore = $score->reading($reading['correct'], $reading['total']);

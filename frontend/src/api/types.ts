@@ -128,9 +128,20 @@ export interface Paginated<T> {
 }
 
 /** Câu đã làm sai (Sổ tay) */
+/** Trạng thái ôn của câu sai theo hộp Leitner (MistakeService::toArray) */
+export interface MistakeReview {
+  box: number
+  wrong_count: number
+  next_review_at: string | null
+  mastered: boolean
+  due: boolean
+}
+
 export interface Mistake extends QuestionDetail {
-  test: string
+  test: string | null
+  selected: string | null
   answered_at: string
+  review: MistakeReview
 }
 
 /* ---------- Luyện viết ---------- */
