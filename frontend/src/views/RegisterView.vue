@@ -3,6 +3,8 @@ import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { errorMessage } from '@/api/client'
 import AuthShell from '@/components/AuthShell.vue'
+import TmIcon from '@/components/tm/TmIcon.vue'
+import { I } from '@/lib/tmIcons'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -26,29 +28,28 @@ async function submit() {
 </script>
 
 <template>
-  <AuthShell eyebrow="Đăng ký" title="Lấy vé lên đường" subtitle="Tạo tài khoản miễn phí trong 30 giây để bắt đầu hành trình TOEIC.">
-    <form class="space-y-4" @submit.prevent="submit">
-      <p v-if="error" class="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{{ error }}</p>
-      <div>
-        <label class="label" for="name">Họ tên</label>
-        <input id="name" v-model="form.name" class="input" required autocomplete="name" />
+  <AuthShell eyebrow="Đăng ký" title="Lấy vé lên đường" subtitle="Tạo tài khoản miễn phí để lưu tiến độ và bắt đầu hành trình TOEIC.">
+    <form @submit.prevent="submit">
+      <p v-if="error" class="aydn6q_errorBox">{{ error }}</p>
+      <label class="auth-field">Họ tên
+        <input v-model="form.name" required autocomplete="name" />
+      </label>
+      <label class="auth-field">Email
+        <input v-model="form.email" type="email" required autocomplete="email" placeholder="ban@example.com" />
+      </label>
+      <div class="auth-row">
+        <label class="auth-field">Mật khẩu (≥ 8 ký tự)
+          <input v-model="form.password" type="password" required minlength="8" autocomplete="new-password" />
+        </label>
+        <label class="auth-field">Nhập lại mật khẩu
+          <input v-model="form.password_confirmation" type="password" required autocomplete="new-password" />
+        </label>
       </div>
-      <div>
-        <label class="label" for="email">Email</label>
-        <input id="email" v-model="form.email" class="input" type="email" required autocomplete="email" placeholder="ban@example.com" />
-      </div>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label class="label" for="password">Mật khẩu (≥ 8 ký tự)</label>
-          <input id="password" v-model="form.password" class="input" type="password" required minlength="8" autocomplete="new-password" />
-        </div>
-        <div>
-          <label class="label" for="password2">Nhập lại mật khẩu</label>
-          <input id="password2" v-model="form.password_confirmation" class="input" type="password" required autocomplete="new-password" />
-        </div>
-      </div>
-      <button class="btn-primary w-full !py-3.5 text-base" :disabled="loading">{{ loading ? 'Đang tạo…' : 'Tạo tài khoản →' }}</button>
+      <button class="aydn6q_googleBtn auth-submit" :disabled="loading">{{ loading ? 'Đang tạo…' : 'Tạo tài khoản' }} <TmIcon :d="I.arrowRight" /></button>
     </form>
-    <p class="mt-5 text-center text-sm text-muted">Đã có tài khoản? <RouterLink to="/login" class="font-semibold text-brand-700 hover:underline">Đăng nhập</RouterLink></p>
+
+    <template #footer>
+      <p>Đã có tài khoản? <RouterLink to="/login">Đăng nhập</RouterLink></p>
+    </template>
   </AuthShell>
 </template>

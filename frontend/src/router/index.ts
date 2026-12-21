@@ -37,7 +37,8 @@ const router = createRouter({
     { path: '/hoc/meo-thi', name: 'tips', component: v('learn/TipsView'), meta: { title: 'Mẹo thi' } },
     { path: '/hoc/so-tay', name: 'notebook', component: v('learn/NotebookView'), meta: { title: 'Sổ tay' } },
     { path: '/tu-vung', name: 'topics', component: v('TopicsView'), meta: { title: 'Chủ đề từ vựng' } },
-    { path: '/tu-vung/:slug', name: 'topic', component: v('TopicView') },
+    // Trang gốc không có trang riêng cho chủ đề: mở Thư viện từ vựng đã lọc sẵn chủ đề
+    { path: '/tu-vung/:slug', name: 'topic', redirect: (to) => ({ path: '/hoc/tra-tu', query: { topic: to.params.slug as string } }) },
 
     // --- Luyện tập ---
     { path: '/luyen-tap', name: 'practice', component: v('PracticeHubView'), meta: { title: 'Luyện tập' } },

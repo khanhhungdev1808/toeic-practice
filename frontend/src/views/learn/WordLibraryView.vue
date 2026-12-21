@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { api } from '@/api/client'
 import type { Paginated, Stats, Topic, Word } from '@/api/types'
 import TmIcon from '@/components/tm/TmIcon.vue'
@@ -20,7 +21,8 @@ const topics = ref<Topic[]>([])
 const stats = ref<Stats | null>(null)
 const search = ref('')
 const searchIn = ref<'both' | 'en' | 'vi'>('both')
-const topic = ref('')
+// /tu-vung/:slug chuyển về đây kèm ?topic=slug để mở sẵn chủ đề đó
+const topic = ref((useRoute().query.topic as string) || '')
 const band = ref('')
 const status = ref('')
 const showFilter = ref(false)

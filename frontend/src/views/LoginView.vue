@@ -3,6 +3,8 @@ import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { errorMessage } from '@/api/client'
 import AuthShell from '@/components/AuthShell.vue'
+import TmIcon from '@/components/tm/TmIcon.vue'
+import { I } from '@/lib/tmIcons'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -12,7 +14,7 @@ const form = reactive({ email: '', password: '' })
 const error = ref('')
 const loading = ref(false)
 
-// Tài khoản do `php artisan db:seed` tạo, chỉ dùng khi chạy trên máy
+// Nút điền nhanh tài khoản do `php artisan db:seed` tạo, chỉ dùng khi chạy trên máy
 const demoAccounts = [
   { label: 'Học viên mẫu', email: 'student@example.com' },
   { label: 'Quản trị mẫu', email: 'admin@example.com' },
@@ -37,24 +39,27 @@ async function submit() {
 </script>
 
 <template>
-  <AuthShell eyebrow="Đăng nhập" title="Sẵn sàng vào học?" subtitle="Đăng nhập để làm đề, lưu tiến độ và ôn lại câu sai.">
-    <form class="space-y-4" @submit.prevent="submit">
-      <p v-if="error" class="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{{ error }}</p>
-      <div>
-        <label class="label" for="email">Email</label>
-        <input id="email" v-model="form.email" class="input" type="email" required autocomplete="email" placeholder="ban@example.com" />
-      </div>
-      <div>
-        <label class="label" for="password">Mật khẩu</label>
-        <input id="password" v-model="form.password" class="input" type="password" required autocomplete="current-password" />
-      </div>
-      <button class="btn-primary w-full !py-3.5 text-base" :disabled="loading">{{ loading ? 'Đang đăng nhập…' : 'Đăng nhập →' }}</button>
+  <AuthShell eyebrow="Đăng nhập / Đăng ký" title="Sẵn sàng vào học?" subtitle="Đăng nhập để làm đề, lưu tiến độ và ôn lại câu sai.">
+    <form @submit.prevent="submit">
+      <p v-if="error" class="aydn6q_errorBox">{{ error }}</p>
+      <label class="auth-field">Email
+        <input v-model="form.email" type="email" required autocomplete="email" placeholder="ban@example.com" />
+      </label>
+      <label class="auth-field">Mật khẩu
+        <input v-model="form.password" type="password" required autocomplete="current-password" />
+      </label>
+      <button class="aydn6q_googleBtn auth-submit" :disabled="loading">{{ loading ? 'Đang đăng nhập…' : 'Đăng nhập' }} <TmIcon :d="I.arrowRight" /></button>
     </form>
 
-    <div class="my-5 flex items-center gap-3 text-sm text-muted"><span class="h-px flex-1 bg-line" />hoặc dùng tài khoản mẫu<span class="h-px flex-1 bg-line" /></div>
-    <div class="grid grid-cols-2 gap-3">
-      <button v-for="a in demoAccounts" :key="a.email" type="button" class="btn-outline !rounded-full text-sm" @click="useDemo(a.email)">{{ a.label }}</button>
+    <div class="aydn6q_orDivider"><span>hoặc</span></div>
+    <RouterLink to="/hom-nay" class="aydn6q_guestBtn" style="text-decoration: none"><TmIcon :d="I.user" :size="18" />Vào học ngay, không cần tài khoản</RouterLink>
+    <p class="aydn6q_guestHint">Không đăng nhập vẫn xem bài học và luyện tập được, nhưng kết quả không được lưu.</p>
+    <div class="auth-demo" style="margin-top: 12px">
+      <button v-for="a in demoAccounts" :key="a.email" type="button" class="aydn6q_inAppSecondary" @click="useDemo(a.email)">{{ a.label }}</button>
     </div>
-    <p class="mt-5 text-center text-sm text-muted">Chưa có tài khoản? <RouterLink to="/register" class="font-semibold text-brand-700 hover:underline">Đăng ký miễn phí</RouterLink></p>
+
+    <template #footer>
+      <p>Chưa có tài khoản? <RouterLink to="/register">Đăng ký miễn phí</RouterLink></p>
+    </template>
   </AuthShell>
 </template>

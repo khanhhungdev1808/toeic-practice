@@ -1,77 +1,86 @@
 <script setup lang="ts">
-import AppLogo from '@/components/AppLogo.vue'
+import { useRouter } from 'vue-router'
+import HaLongScene from '@/components/HaLongScene.vue'
+import LogoMark from '@/components/LogoMark.vue'
+import TmIcon from '@/components/tm/TmIcon.vue'
+import { I } from '@/lib/tmIcons'
 
-/** Khung chung cho trang Đăng nhập / Đăng ký, thiết kế kiểu "vé khởi hành": tranh bên trái, form bên phải */
+/**
+ * Khung chung cho Đăng nhập / Đăng ký, dựng theo markup "vé khởi hành" của trang gốc
+ * (`WjAWKq_*` cho tấm vé, `aydn6q_*` cho phần form). Trang gốc chỉ có nút Google,
+ * ở đây thay bằng form email + mật khẩu (Sanctum) nên có thêm vài style nhỏ cho ô nhập.
+ */
 defineProps<{ eyebrow: string; title: string; subtitle: string }>()
+const router = useRouter()
 
-const benefits = ['Lưu tiến độ và xem lại câu sai.', 'Làm đề thi thử 200 câu có chấm điểm.', 'Học từ vựng theo chủ đề bằng flashcard.']
+const benefits = ['Lưu tiến độ và ôn câu sai trong Sổ tay.', 'Luyện Part 1–7 và thi thử có chấm điểm.', 'Theo dõi tỉ lệ đúng theo từng Part.']
+
+function back() {
+  // Mở thẳng trang đăng nhập (không có lịch sử) thì quay về trang chủ
+  if (window.history.state?.back) router.back()
+  else router.push('/')
+}
 </script>
 
 <template>
-  <div class="relative min-h-[calc(100vh-4rem)] overflow-hidden bg-[radial-gradient(circle_at_80%_20%,#dff3ee,transparent_55%)] py-10">
-    <div class="container-page">
-      <div class="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] bg-white shadow-[0_30px_80px_-30px_rgba(15,118,110,0.35)] md:grid-cols-[1fr_1.05fr]">
-        <!-- Nửa trái: phần "cuống vé" có tranh -->
-        <div class="ticket-stub relative hidden min-h-[560px] flex-col overflow-hidden bg-gradient-to-b from-[#86d3cf] via-[#b9e4dc] to-[#e9f5ee] md:flex">
-          <div class="relative z-10 p-10">
-            <p class="mb-6 text-xs font-bold tracking-[0.25em] text-[#0b3b36] uppercase">🎫 Vé khởi hành</p>
-            <p class="text-5xl leading-[1.05] font-extrabold tracking-tight text-[#0b3b36]">Học TOEIC.<br />Đi khắp Việt Nam.</p>
-            <!-- máy bay giấy bay vòng -->
-            <svg class="mt-8 w-full max-w-sm text-[#0b3b36]/60" viewBox="0 0 320 70" fill="none">
-              <path d="M4 60c40-10 90-14 130-8 30 4 40-30 22-38-20-8-30 24-4 34 40 14 90-6 150-40" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-              <path d="M290 6l24-4-12 22-4-9-8-9z" fill="#fff" stroke="#0b3b36" stroke-width="1.5" stroke-linejoin="round" />
-            </svg>
-          </div>
-          <img src="/landing/ha-long.svg" alt="" class="absolute inset-x-0 bottom-0 h-[62%] w-full object-cover object-[70%_50%]" />
-          <img src="/landing/junk-boat.svg" alt="" class="float absolute bottom-10 left-[30%] w-40 drop-shadow-xl" />
-          <!-- con dấu tròn -->
-          <div class="absolute bottom-6 left-6 grid size-24 place-items-center rounded-full border-2 border-dashed border-accent-dark bg-cream/90 text-center text-[11px] leading-tight font-extrabold tracking-widest text-accent-dark uppercase">
-            Hạ Long<br />✦<br />2026
-          </div>
+  <main>
+    <div class="WjAWKq_page">
+      <div class="WjAWKq_ticket">
+        <div class="WjAWKq_cover">
+          <HaLongScene poster>
+            <div class="WjAWKq_caption" aria-hidden="true">
+              <div><TmIcon :d="I.ticket" :size="19" /> Vé khởi hành</div>
+              <strong>Học TOEIC.<br /><em>Đi khắp Việt Nam.</em></strong>
+            </div>
+            <svg viewBox="0 0 360 82" class="WjAWKq_flight" aria-hidden="true"><path class="WjAWKq_trail" d="M12 57 C78 15 177 79 217 47 C254 16 198 3 203 35 C210 77 293 45 334 23" pathLength="1" stroke-dasharray="1" stroke="currentColor" stroke-width="1.1" opacity=".45" fill="none" /><g class="WjAWKq_plane"><path d="M-14-12 19 0-14 12l5-12Z" fill="#fffcdf" stroke="#106457" stroke-linejoin="round" /><path d="M-9 0 19 0-14 12Z" fill="#e9b34c" stroke="#106457" stroke-linejoin="round" /><path d="M-9 0-9 7 19 0Z" fill="#f78342" stroke="#106457" stroke-linejoin="round" /></g></svg>
+            <div class="WjAWKq_seal" aria-hidden="true">
+              <span>Hạ Long</span>
+              <svg width="58" height="38" viewBox="0 0 72 44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M36 38C23 26 29 11 36 3c7 8 13 23 0 35ZM36 38C16 39 6 28 2 19l12 1m22 18c20 1 30-10 34-19l-12 1" /><path d="M36 38C22 36 13 26 12 10c8 2 13 6 16 10m8 18c14-2 23-12 24-28-8 2-13 6-16 10M17 42h38" /></svg>
+              <span>Việt Nam</span>
+            </div>
+          </HaLongScene>
         </div>
 
-        <!-- Nửa phải: nội dung form -->
-        <div class="p-8 md:p-12">
-          <div class="mb-8 flex items-center justify-between">
-            <AppLogo />
-            <!-- mã vạch trang trí -->
-            <div class="hidden h-8 gap-[3px] sm:flex" aria-hidden="true">
-              <span v-for="i in 18" :key="i" class="bg-brand-700/70" :style="{ width: `${(i * 7) % 3 + 1}px` }" />
+        <div class="WjAWKq_sheet">
+          <div class="WjAWKq_letterhead">
+            <RouterLink to="/" class="WjAWKq_brand"><LogoMark :size="34" /><span>TOEIC <small>Practice</small></span></RouterLink>
+            <span class="WjAWKq_postmark" aria-hidden="true" />
+          </div>
+          <div class="aydn6q_panel">
+            <div class="aydn6q_cardNav">
+              <span>{{ eyebrow }}</span>
+              <button type="button" class="aydn6q_backBtn" title="Quay lại" @click="back"><TmIcon :d="I.arrowLeft" /><span>Quay lại</span></button>
             </div>
-          </div>
-          <div class="mb-2 flex items-center justify-between">
-            <p class="text-xs font-bold tracking-widest text-brand-700 uppercase">{{ eyebrow }}</p>
-            <RouterLink to="/" class="text-sm font-semibold text-muted hover:text-ink">← Quay lại</RouterLink>
-          </div>
-          <h1 class="mb-2 text-4xl font-extrabold tracking-tight">{{ title }}</h1>
-          <p class="mb-8 text-muted">{{ subtitle }}</p>
+            <div>
+              <h1>{{ title }}</h1>
+              <p class="aydn6q_subtitle">{{ subtitle }}</p>
+            </div>
 
-          <slot />
+            <slot />
 
-          <div class="mt-8 rounded-2xl bg-brand-50 p-5">
-            <p class="mb-3 font-bold">Có tài khoản để làm gì?</p>
-            <ul class="space-y-2 text-sm text-ink/80">
-              <li v-for="b in benefits" :key="b" class="flex gap-2"><span class="font-bold text-emerald-600">✓</span>{{ b }}</li>
-            </ul>
+            <div class="aydn6q_why">
+              <p class="aydn6q_whyTitle">Có tài khoản để làm gì?</p>
+              <ul>
+                <li v-for="b in benefits" :key="b"><TmIcon :d="I.check" :sw="2.5" />{{ b }}</li>
+              </ul>
+            </div>
+            <div class="aydn6q_footer"><slot name="footer" /></div>
           </div>
         </div>
       </div>
     </div>
-  </div>
+  </main>
 </template>
 
-<style scoped>
-/* Đường răng cưa giữa cuống vé và thân vé: các chấm tròn màu trắng chạy dọc mép phải */
-.ticket-stub::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: -6px;
-  bottom: 0;
-  width: 12px;
-  background: radial-gradient(circle, #fff 5px, transparent 5.5px) 0 0 / 12px 18px repeat-y;
-  z-index: 20;
-}
-.float { animation: float 6s ease-in-out infinite; }
-@keyframes float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
+<style>
+/* Ô nhập cho form email/mật khẩu: trang gốc không có, dùng lại biến màu của tấm vé (--line, --jade...) */
+.auth-field { display: grid; gap: 6px; margin-bottom: 14px; font-size: .85rem; font-weight: 700; color: var(--ink) }
+.auth-field { min-width: 0 }
+.auth-field input { width: 100%; min-width: 0; min-height: 50px; padding: 12px 18px; border: 1px solid var(--line); border-radius: 30px; background: transparent; color: var(--ink); font-size: .98rem; font-weight: 500 }
+.auth-field input:focus { outline: none; border-color: var(--jade); box-shadow: 0 0 0 3px color-mix(in srgb, var(--jade) 18%, transparent) }
+.auth-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+@media (max-width: 520px) { .auth-row { grid-template-columns: 1fr } }
+.auth-submit { width: 100% }
+.auth-demo { display: flex; gap: 10px; justify-content: center }
+.auth-demo .aydn6q_inAppSecondary { cursor: pointer }
 </style>
