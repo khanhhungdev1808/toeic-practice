@@ -42,7 +42,7 @@ class User extends Authenticatable
     public function words(): BelongsToMany
     {
         return $this->belongsToMany(Word::class, 'user_words')
-            ->withPivot(['status', 'review_count', 'last_reviewed_at'])
+            ->withPivot(['status', 'box', 'review_count', 'last_reviewed_at', 'next_review_at'])
             ->withTimestamps();
     }
 }

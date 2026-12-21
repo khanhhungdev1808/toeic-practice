@@ -1,0 +1,53 @@
+# Phân tích backend trang gốc (toeicmaster) và đối chiếu với dự án
+
+Cách lấy: mở trang gốc bằng Playwright ở **chế độ khách** (không dùng tài khoản thật), đi qua các trang
+chính và ghi lại mọi request gọi về server (bỏ file tĩnh `_next`, ảnh, font). Chỉ xem *hình dạng* dữ liệu
+(tên trường), không lưu nội dung.
+
+## 1. Kiến trúc trang gốc
+
+| Phần | Trang gốc | Dự án mình |
+|---|---|---|
+| Khung | Next.js (React, render phía server + client) | Vue SPA + Laravel REST API |
+| Đăng nhập | NextAuth: Google + **tài khoản khách** tự tạo (`guest-…@guest…invalid`), cookie phiên | Sanctum, token Bearer, email + mật khẩu |
+| Câu hỏi | **File JSON tĩnh** `/data/toeicmaster/test12/part5.json`, có sẵn `correctAnswer` | Lưu trong MySQL, API **không trả đáp án** khi đang làm, chấm ở server |
+| Chấm bài | Ở trình duyệt | Ở server (`ScoreService`, `AttemptController`) |
+| Dữ liệu người học | Kiểu **local-first**: lưu ở trình duyệt rồi đồng bộ cả cục qua `GET/POST /api/sync` | Mỗi hành động gọi API riêng, lưu thành bảng (attempts, answers, user_words) |
+
+Nhận xét: trang gốc tối ưu cho tốc độ (đề là file tĩnh, có CDN, chạy cả khi mạng chập chờn).
+Đổi lại, ai mở DevTools cũng xem được đáp án. Dự án mình chấm ở server nên an toàn hơn và hợp với
+mục tiêu học thiết kế API.
+
+## 2. Các API của trang gốc
+
+| API | Dùng để | Dự án mình |
+|---|---|---|
+| `GET /api/auth/session` | Lấy người dùng hiện tại | `GET /api/me` |
+| `GET /api/sync`, `POST /api/sync` | Đồng bộ cả cục: lộ trình học, câu sai (`box`, `wrongCount`, `nextReviewDate`, `isMastered`)… | Tách thành `/me/mistakes`, `/me/stats`, `PUT /me` |
+| `GET /api/leitner` | Hộp Leitner của từng từ (`box`, `lastReview`, `nextReview`, thêm `stability`/`difficulty` kiểu FSRS) | **Đã làm:** `user_words.box`, `next_review_at`, `POST /words/{id}/review` |
+| `GET /api/exam-history` | Lịch sử thi: điểm thô/quy đổi Nghe-Đọc, điểm theo Part, Part yếu nhất, thời gian làm | `GET /attempts`, `GET /attempts/{id}` (đã có điểm theo Part) |
+| `GET /api/actual-score` | Người học tự nhập điểm thi thật để đối chiếu | Chưa có (gợi ý bài tập) |
+| `GET /api/prediction-accuracy` | Độ sát của điểm dự đoán so với điểm thật | Chưa có (cần actual-score trước) |
+| `GET /api/tips` | Mẹo đã lưu / đã thuộc / đã xem | Đang lưu ở localStorage |
+| `POST /api/sync/lantern` | Lịch ôn lại các quy tắc ngữ pháp đã học | Chưa có |
+| `POST /api/events` | Ghi sự kiện thống kê (analytics) | Không cần (chạy local) |
+| `GET /api/plan`, `/api/pro/*`, `/api/community/*`, `/api/tests/reviews` | Gói Pro, lượt AI, cộng đồng, bình luận đề | Bỏ (không làm Pro, AI, cộng đồng) |
+
+## 3. Đã làm theo trong lần này
+
+1. **Ôn từ vựng theo hộp Leitner** (giống `/api/leitner`)
+   - Migration `add_leitner_to_user_words_table`: thêm `box` (1-5) và `next_review_at`.
+   - `app/Services/LeitnerService.php`: nhớ thì lên 1 hộp, quên thì về hộp 1; hộp 1→5 chờ 1, 2, 4, 7, 15 ngày.
+   - `POST /api/words/{word}/review {remembered: bool}`; `PUT /progress` giữ nguyên ("Đã thuộc" vào hộp 5).
+   - `GET /api/words/session` lấy các từ **đến hạn ôn** trước, rồi mới tới từ mới.
+   - Frontend: flashcard, quiz, bắn từ gọi `reviewWord()`; Thư viện từ hiện đúng hộp (thanh 5 vạch).
+   - Test: `tests/Feature/LeitnerReviewTest.php`.
+2. **Ước tính số câu đúng cho điểm mục tiêu**: `GET /api/score/target?score=650` dùng chung bảng quy đổi
+   với phần chấm đề (bảng "Lộ trình" ở trang chủ). Test: `ScoreTargetTest.php`.
+
+## 4. Gợi ý bài tập tự làm (theo thứ tự dễ → khó)
+
+- [ ] `actual_scores`: người học nhập điểm thi thật (Nghe, Đọc, ngày thi), hiện cạnh điểm thi thử ở Tiến độ.
+- [ ] Câu sai cũng theo hộp Leitner (`wrong_count`, `next_review_at`, `mastered`) giống `mistakes` của trang gốc.
+- [ ] Lưu mẹo đã đánh dấu lên server thay vì localStorage (bảng `user_tips`).
+- [ ] Thay lịch cố định 1-2-4-7-15 ngày bằng thuật toán FSRS (trang gốc có `stability`, `difficulty`).

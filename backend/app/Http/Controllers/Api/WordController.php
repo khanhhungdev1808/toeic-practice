@@ -68,11 +68,11 @@ class WordController extends Controller
 
         $review = collect();
         if ($user) {
+            // Từ đến hạn ôn theo lịch Leitner (cả từ "đã thuộc" ở hộp 5 khi tới hạn), hạn sớm nhất trước
             $review = $this->baseQuery($user)
-                ->where('user_words.status', 'learning')
-                ->where(fn ($q) => $q->whereNull('user_words.last_reviewed_at')
-                    ->orWhere('user_words.last_reviewed_at', '<', today()))
-                ->orderBy('user_words.last_reviewed_at')
+                ->whereNotNull('user_words.status')
+                ->where('user_words.next_review_at', '<=', now())
+                ->orderBy('user_words.next_review_at')
                 ->limit($limit)
                 ->get();
         }
@@ -96,6 +96,6 @@ class WordController extends Controller
             ->when($user, fn ($q) => $q
                 ->leftJoin('user_words', fn ($j) => $j->on('user_words.word_id', '=', 'words.id')
                     ->where('user_words.user_id', $user->id))
-                ->select('words.*', 'user_words.status as my_status'));
+                ->select('words.*', 'user_words.status as my_status', 'user_words.box as my_box', 'user_words.next_review_at as my_next_review'));
     }
 }

@@ -47,7 +47,7 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
 - Đề lấy từ sách: để trong `database/private-data/` (đã .gitignore), chỉ dùng cá nhân.
 
 ### ✅ Giai đoạn 9 – Giao diện ứng dụng kiểu sidebar (xong)
-- Bố cục mới: `components/shell/AppShell.vue` (sidebar thu gọn được, drawer trên điện thoại, tìm nhanh Ctrl/⌘K). Route chọn bố cục qua `meta.layout` (`landing` | `bare` | mặc định là app).
+- Bố cục mới: `components/shell/AppShell.vue` (sidebar thu gọn được, drawer trên điện thoại, tìm nhanh Ctrl/⌘K). Route chọn bố cục qua `meta.layout` (`bare` | mặc định là app; trang chủ tự dựng header/footer).
 - Các khu: Hôm nay (`/hom-nay`), Học (`/hoc/*`: từ vựng, flashcard, bắn từ, quiz, tra từ, bài học, ngữ pháp, mẹo thi, sổ tay), Luyện tập (`/luyen-tap`, `/luyen-tap/part/:n`), Đề thi (`/de-thi`), Tiến độ (`/tien-do`), Tài khoản (`/tai-khoan`).
 - API mới: `PUT /me` (mục tiêu điểm, phút/ngày, ngày thi), `/practice/part/{n}`, `/words`, `/words/random`, `/words/session`, `/me/mistakes`; `/me/stats` thêm streak, activity_days. Migration thêm cột mục tiêu vào `users`.
 - Icon: ban đầu `lucide-vue-next`, nay thay bằng `TmIcon` (xem Giai đoạn 10). Ảnh minh hoạ ở `frontend/public/scenes/` và `frontend/public/journey/`. Thư viện tiện ích ở `src/lib/` (places, daily, words, categories, stamps).
@@ -59,13 +59,19 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
 - Backend: `/practice/part/{n}?test=slug` (luyện 1 Part của 1 đề), `/tests` trả số câu theo Part, `/me/stats` tính ngày học trong 12 tuần.
 - Repo phải để **Private** vì có CSS và hình của trang gốc.
 
+### ✅ Giai đoạn 11 – Rà giao diện lần cuối + học theo backend gốc (xong)
+- Menu bánh răng (chế độ tối, 8 màu chủ đề, cỡ chữ, nền giấy ấm) theo markup gốc: `useAppearance`, `PersonalPopover`, mục "Giao diện" trong Tài khoản.
+- Trang chủ, Đăng nhập, Đăng ký dựng lại bằng markup gốc (`jke6-a_*`, `wF2LAW_*`, `WjAWKq_*`, `aydn6q_*`). `/tu-vung/:slug` mở Thư viện từ đã lọc chủ đề.
+- Phân tích API trang gốc: xem `docs/BACKEND_GOC.md`. Đã làm: hộp Leitner cho từ vựng (`POST /words/{id}/review`), `GET /score/target`.
+
 ### ⏭️ Việc tiếp theo (gợi ý, theo thứ tự)
 1. **Chạy dự án trên máy cá nhân** theo README. Ghi lại lỗi gặp phải.
 2. **Đọc hiểu code** theo `docs/ARCHITECTURE.md`. Tự thử: thêm 1 field, 1 API, 1 test.
 3. Bài tập tự làm (để học):
    - [ ] Đổi mật khẩu (sửa tên và mục tiêu đã có ở `PUT /me`)
    - [ ] Bảng xếp hạng theo tuần
-   - [ ] Lặp lại ngắt quãng (spaced repetition) cho flashcard
+   - [x] ~~Lặp lại ngắt quãng cho flashcard~~ (đã làm bằng hộp Leitner)
+   - [ ] Các bài tập trong `docs/BACKEND_GOC.md` mục 4
 4. Đề Full 200 câu: chuyển đề từ sách vào `database/private-data/<tên đề>/test.json` theo `docs/IMPORT_FORMAT.md`, chạy `toeic:import`. Hoặc nhờ Claude soạn đề Reading/Listening mới.
 5. Nâng cao: chấm Writing bằng AI (queue + API AI), đăng nhập Google (Socialite), test frontend (Vitest), deploy.
 

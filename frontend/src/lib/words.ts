@@ -18,6 +18,21 @@ export async function saveWordStatus(word: Word, status: 'learning' | 'known') {
   if (useAuthStore().isLoggedIn) await api.put(`/words/${word.id}/progress`, { status }).catch(() => {})
 }
 
+/**
+ * Ghi nhận một lần ôn theo lịch Leitner: nhớ thì lên 1 hộp, quên thì về hộp 1 (backend tính hạn ôn kế tiếp).
+ * Giao diện cập nhật ngay bằng kết quả API trả về.
+ */
+export async function reviewWord(word: Word, remembered: boolean) {
+  if (!remembered) word.status = 'learning'
+  if (!useAuthStore().isLoggedIn) return
+  try {
+    const { data } = await api.post(`/words/${word.id}/review`, { remembered })
+    word.status = data.status
+    word.box = data.box
+    word.next_review_at = data.next_review_at
+  } catch { /* lỗi mạng: lần ôn sau sẽ ghi lại */ }
+}
+
 /** Trộn mảng (Fisher–Yates) */
 export function shuffle<T>(arr: T[]): T[] {
   const a = [...arr]

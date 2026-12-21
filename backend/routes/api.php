@@ -45,6 +45,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/attempts/{attempt}/submit', [Api\AttemptController::class, 'submit']);
 
     Route::put('/words/{word}/progress', [Api\WordProgressController::class, 'update']);
+    Route::post('/words/{word}/review', [Api\WordProgressController::class, 'review']);
     Route::delete('/words/{word}/progress', [Api\WordProgressController::class, 'destroy']);
 
     // --- Quản trị ---

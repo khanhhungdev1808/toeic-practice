@@ -5,7 +5,7 @@ import { api } from '@/api/client'
 import type { Topic, Word } from '@/api/types'
 import TmIcon from '@/components/tm/TmIcon.vue'
 import { I } from '@/lib/tmIcons'
-import { getRecord, saveRecord, saveWordStatus, shuffle, speak } from '@/lib/words'
+import { getRecord, reviewWord, saveRecord, shuffle, speak } from '@/lib/words'
 import LearnTabs from './LearnTabs.vue'
 import VocabModes from './VocabModes.vue'
 
@@ -84,7 +84,7 @@ function choose(meaning: string) {
   const ok = meaning === word.value.meaning
   answers.value.push({ word: word.value, picked: meaning, ok })
   if (!ok) {
-    saveWordStatus(word.value, 'learning') // sai thì đưa vào danh sách cần ôn
+    reviewWord(word.value, false) // sai thì về hộp 1, ôn lại ngày mai
     if (mode.value === 'sprint' && --lives.value <= 0) return void setTimeout(finish, 600)
   }
   // Nước rút tự chuyển câu; Quiz chờ bấm "Câu tiếp" (hoặc Enter)

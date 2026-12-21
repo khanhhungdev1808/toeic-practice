@@ -5,7 +5,7 @@ import type { Topic, Word } from '@/api/types'
 import TmIcon from '@/components/tm/TmIcon.vue'
 import { useFocusMode } from '@/composables/useFocusMode'
 import { I } from '@/lib/tmIcons'
-import { getRecord, saveRecord, saveWordStatus, shuffle, speak } from '@/lib/words'
+import { getRecord, reviewWord, saveRecord, shuffle, speak } from '@/lib/words'
 import LearnTabs from './LearnTabs.vue'
 import VocabModes from './VocabModes.vue'
 
@@ -160,7 +160,7 @@ function lose(c: Card) {
   missed.value.push(c.word)
   burst(c.x, floorY.value, '#f87171', 16)
   showToast('miss', `Trượt: ${c.word.word}`)
-  saveWordStatus(c.word, 'learning') // trượt thì đưa vào danh sách cần ôn
+  reviewWord(c.word, false) // trượt thì về hộp 1, ôn lại ngày mai
   if (--lives.value <= 0) finish()
 }
 

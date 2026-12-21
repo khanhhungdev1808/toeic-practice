@@ -63,9 +63,9 @@ class LearningApiTest extends TestCase
         $this->getJson('/api/words?search=hóa')->assertOk()->assertJsonPath('data.0.word', 'invoice');
         $this->getJson('/api/words/random?limit=4')->assertOk()->assertJsonCount(3, 'data');
 
-        // từ "đang học" ôn từ hôm qua phải được đưa vào phiên, đứng trước từ mới
+        // từ "đang học" đã đến hạn ôn (lịch Leitner) phải được đưa vào phiên, đứng trước từ mới
         $user = User::factory()->create();
-        $user->words()->attach($budget->id, ['status' => 'learning', 'last_reviewed_at' => now()->subDay()]);
+        $user->words()->attach($budget->id, ['status' => 'learning', 'box' => 1, 'last_reviewed_at' => now()->subDay(), 'next_review_at' => now()->subMinute()]);
         Sanctum::actingAs($user);
 
         $res = $this->getJson('/api/words/session?limit=2')->assertOk();

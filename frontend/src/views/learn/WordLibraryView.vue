@@ -13,8 +13,8 @@ import VocabModes from './VocabModes.vue'
 /**
  * Thư viện từ vựng (markup YV-h1W_* chép từ tab "Tra từ" gốc).
  * Tìm theo từ/nghĩa, lọc theo chủ đề, band, mức độ thuộc; tải thêm theo trang.
- * Bản gốc chia mức thuộc theo 5 hộp Leitner; dự án mình có 3 trạng thái
- * (chưa học / đang học / đã thuộc) nên quy về hộp 0 / 2 / 5 để dùng lại thanh màu gốc.
+ * Mức thuộc theo 5 hộp Leitner như bản gốc: backend lưu hộp (1-5) và hạn ôn của từng từ
+ * (xem LeitnerService), thanh màu 5 vạch hiển thị đúng hộp hiện tại.
  */
 const auth = useAuthStore()
 const topics = ref<Topic[]>([])
@@ -62,9 +62,10 @@ function more() { page.value++; load(false) }
 const quick = computed(() => topics.value.slice(0, 8).map((t) => ({ slug: t.slug, label: t.name.split(/[&,(]/)[0]!.trim().split(' ').slice(0, 2).join(' ') })))
 const filterCount = computed(() => [band.value, status.value, topic.value, searchIn.value !== 'both'].filter(Boolean).length)
 
-const level = (w: Word) => (w.status === 'known' ? 5 : w.status === 'learning' ? 2 : 0)
+// Mức thuộc = hộp Leitner thật từ API (1-5); dữ liệu thiếu hộp thì quy từ trạng thái
+const level = (w: Word) => w.box ?? (w.status === 'known' ? 5 : w.status === 'learning' ? 1 : 0)
 const levelColor = (w: Word) => (level(w) ? `var(--box-${level(w)})` : 'var(--border-focus)')
-const statusText = (w: Word) => (w.status === 'known' ? 'Đã thuộc' : w.status === 'learning' ? 'Đang học' : 'Chưa học')
+const statusText = (w: Word) => (w.status === 'known' ? 'Đã thuộc' : w.status === 'learning' ? `Hộp ${w.box ?? 1}/5` : 'Chưa học')
 /** Tô đậm phần khớp với từ khoá tìm kiếm */
 function parts(text: string) {
   const q = search.value.trim()

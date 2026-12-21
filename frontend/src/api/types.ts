@@ -100,6 +100,8 @@ export interface Word {
   band: number | null
   example: string | null
   status?: WordStatus
+  box?: number | null // hộp Leitner 1-5 (null: chưa học)
+  next_review_at?: string | null
   topic?: { slug: string; name: string }
 }
 

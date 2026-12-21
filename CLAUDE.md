@@ -35,6 +35,8 @@ Hướng dẫn cho Claude (và người) khi làm việc với repo này.
   - Hình minh hoạ gốc ở `public/journey/*.svg`, bản đồ ảnh theo Part ở `lib/places.ts` (`PARTS`, `partInfo`, `JOURNEY`).
   - Giữ thương hiệu riêng "TOEIC Practice" và `LogoMark`; không dùng tên hay linh vật của toeicmaster.
 - Icon: `components/tm/TmIcon.vue` với path trong `lib/tmIcons.ts` (đối tượng `I`). Trình phát audio: `components/tm/TmAudio.vue`. Chế độ tập trung (ẩn sidebar): `composables/useFocusMode.ts`. Trạng thái chuyên đề luyện tập: `lib/practice.ts`.
+- Giao diện (tối/sáng, màu chủ đề, cỡ chữ): `composables/useAppearance.ts`, đặt `data-theme`, `data-accent`, `data-font-size` lên `<html>`; bảng màu ở `lib/accents.ts`.
+- Ôn từ vựng: gọi `reviewWord(word, remembered)` (`lib/words.ts`), backend xếp hộp Leitner trong `LeitnerService`.
 - Thanh tab theo khu: `PracticeTabs.vue` (Luyện tập), `views/learn/LearnTabs.vue` (Học); markup `sm0v6q_*`.
 - Vì repo chứa CSS và hình của toeicmaster, **repo phải để Private**.
 - `npm run build` phải pass (không lỗi TypeScript) trước khi commit.

@@ -6,7 +6,7 @@ import type { Word } from '@/api/types'
 import LogoMark from '@/components/LogoMark.vue'
 import TmIcon from '@/components/tm/TmIcon.vue'
 import { I } from '@/lib/tmIcons'
-import { saveWordStatus, shuffle, speak } from '@/lib/words'
+import { reviewWord, saveWordStatus, shuffle, speak } from '@/lib/words'
 import { useAuthStore } from '@/stores/auth'
 import LearnTabs from './LearnTabs.vue'
 
@@ -124,7 +124,8 @@ function next() {
   if (!s) return
   if (!comesBack.value && s.kind !== 'intro') {
     done.value[s.word.id] = true
-    saveWordStatus(s.word, missed.value[s.word.id] ? 'learning' : 'known')
+    // hết các bước của từ: vấp lần nào thì coi như quên (về hộp 1), không vấp thì lên 1 hộp
+    reviewWord(s.word, !missed.value[s.word.id])
   }
   pos.value++
   enter()
