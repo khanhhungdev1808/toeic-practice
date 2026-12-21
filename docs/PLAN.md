@@ -112,7 +112,10 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
   loại văn bản (E-mail, Notice…), in đậm To:/From:, tên người nhắn "[9:41 A.M.]"; Part 7 nhiều đoạn ngăn bằng `---`.
 - Cỡ chữ A-/A+ và "Giấy ấm" (lưu localStorage, `data-reading-paper` trên `<html>`); Part 7 có "Tô vàng" và lọc Đoạn đơn/đôi/ba.
 - Nộp xong: ô trống hiện đáp án (đúng xanh, sai gạch), "Giải thích chi tiết" theo thẻ từng câu, "Song ngữ",
-  Part 7 có "Soi vị trí trong bài" (tìm cụm trích dẫn của lời giải trong bài đọc). Chỉ đổi giao diện, API giữ nguyên.
+  Part 7 có "Soi vị trí trong bài" (tìm cụm trích dẫn của lời giải trong bài đọc).
+- "Lưu ý về B": tách dòng "- (B) ..." có sẵn trong lời giải (`splitExplanation`), hiện riêng như bản gốc.
+- "Ôn từ trong bài" (Part 7, `ClozeReview.vue`, `qYgelG_*`): che 4 từ trong bài, gợi ý chữ cái đầu, chấm, xem đáp án,
+  lưu từ sai vào sổ từ. Từ che ưu tiên từ có trong kho, tra bằng API mới `POST /words/lookup` (test `WordLookupTest`).
 
 ### ⏭️ Việc tiếp theo (gợi ý, theo thứ tự)
 1. **Chạy dự án trên máy cá nhân** theo README. Ghi lại lỗi gặp phải.

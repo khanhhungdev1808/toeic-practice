@@ -2,10 +2,11 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import type { Question, QuestionGroup } from '@/api/types'
 import BookmarkButton from '@/components/practice/BookmarkButton.vue'
+import ClozeReview from '@/components/practice/ClozeReview.vue'
 import TmIcon from '@/components/tm/TmIcon.vue'
 import { catLabel } from '@/lib/categories'
 import type { RunResult } from '@/lib/practice'
-import { blankContext, parsePassages, quotedPhrases, STRUCTURE_LABEL } from '@/lib/reading'
+import { blankContext, parsePassages, quotedPhrases, splitExplanation, STRUCTURE_LABEL } from '@/lib/reading'
 import { I } from '@/lib/tmIcons'
 
 /**
@@ -56,6 +57,7 @@ watch(
     emit('active', props.items[0]?.q.id ?? 0)
     cards.value = {}
     evidence.value = null
+    cloze.value = bilingual.value = false
   },
 )
 // Nộp xong: mở sẵn thẻ của câu sai đầu tiên giống bản gốc
@@ -129,6 +131,16 @@ watch(paper, (on) => {
 onBeforeUnmount(() => delete document.documentElement.dataset.readingPaper)
 
 const bilingual = ref(false)
+/** Part 7 sau khi nộp: "Ôn từ trong bài" thay đoạn văn bằng bài che từ (ClozeReview) */
+const cloze = ref(false)
+const plainText = computed(() => (props.group?.passage ?? '').replace(/\n-{3,}\n/g, '\n\n'))
+/** Lời giải tách phần lý do và ghi chú từng lựa chọn ("- (B) ...") */
+const explain = (q: Question) => splitExplanation(props.results[q.id]?.detail.explanation)
+/** Ghi chú của các lựa chọn còn lại (trừ lựa chọn đã hiện ở "Lưu ý về ...") cho mục "Xem lời giải đầy đủ" */
+const otherNotes = (q: Question) => {
+  const r = props.results[q.id]
+  return Object.entries(explain(q).notes).filter(([l]) => r?.correct || l !== r?.selected)
+}
 
 /* ---------- Tô vàng (Part 7) ---------- */
 const highlightOn = ref(false)
@@ -204,11 +216,20 @@ function pieces(t: string): { t: string; hit: boolean }[] {
         </div>
       </div>
 
-      <div v-if="part === 7 && done && group?.translation" class="bUxhVG_reviewBar" role="group" aria-label="Ôn lại bài đọc">
-        <button type="button" class="bUxhVG_reviewBtn" :class="{ bUxhVG_reviewBtnActive: bilingual }" :aria-pressed="bilingual" @click="bilingual = !bilingual"><TmIcon :d="I.bookOpen" :size="14" /> Song ngữ</button>
+      <div v-if="part === 7 && done" class="bUxhVG_reviewBar" role="group" aria-label="Ôn lại bài đọc">
+        <button v-if="group?.translation" type="button" class="bUxhVG_reviewBtn" :class="{ bUxhVG_reviewBtnActive: bilingual }" :aria-pressed="bilingual" @click="bilingual = !bilingual"><TmIcon :d="I.bookOpen" :size="14" /> Song ngữ</button>
+        <button type="button" class="bUxhVG_reviewBtn" :class="{ bUxhVG_reviewBtnActive: cloze }" :aria-pressed="cloze" @click="cloze = !cloze"><TmIcon :d="I.type" :size="14" /> {{ cloze ? 'Đọc bài gốc' : 'Ôn từ trong bài' }}</button>
       </div>
 
-      <div ref="passageBox" @mouseup="onMouseUp" @click="onPassageClick">
+      <!-- Ôn từ trong bài: một thẻ, giữ tiêu đề của văn bản đầu, nội dung là bài che từ -->
+      <article v-if="part === 7 && cloze" class="bUxhVG_passageCard">
+        <div class="bUxhVG_passageHeader">
+          <div v-if="passages[0]?.type" class="bUxhVG_passageBadgeRow"><span class="bUxhVG_passageTypeBadge">{{ passages[0]!.type }}</span></div>
+          <h2 class="bUxhVG_passageTitle">{{ passages[0]?.title ?? fallbackTitle }}</h2>
+        </div>
+        <div class="bUxhVG_passageContent"><ClozeReview :key="group?.id" :text="plainText" /></div>
+      </article>
+      <div v-else ref="passageBox" @mouseup="onMouseUp" @click="onPassageClick">
         <template v-for="(ps, pi) in passages" :key="`${group?.id}-${pi}`">
           <!-- Part 6: tiêu đề + chữ, không bọc thẻ -->
           <template v-if="part === 6">
@@ -375,13 +396,19 @@ function pieces(t: string): { t: string; hit: boolean }[] {
                   {{ results[q.id]!.selected ? `Bạn chọn ${results[q.id]!.selected} ·` : 'Bạn bỏ qua câu này' }} <span>{{ text(results[q.id], results[q.id]!.selected) }}</span>
                 </div>
                 <div class="IDeLyq_insight">
-                  <div v-if="results[q.id]!.detail.explanation" class="IDeLyq_reason">
+                  <div v-if="explain(q).reason" class="IDeLyq_reason">
                     <strong class="IDeLyq_label">Vì sao chọn {{ results[q.id]!.detail.answer }}?</strong>
-                    <div style="white-space: pre-line">{{ results[q.id]!.detail.explanation }}</div>
+                    <div style="white-space: pre-line">{{ explain(q).reason }}</div>
                   </div>
-                  <details v-if="results[q.id]!.detail.tip || results[q.id]!.detail.vocabulary" class="IDeLyq_more">
+                  <!-- Lưu ý về lựa chọn sai của người học, lấy từ dòng "- (X) ..." của lời giải -->
+                  <div v-if="!results[q.id]!.correct && results[q.id]!.selected && explain(q).notes[results[q.id]!.selected!]" class="IDeLyq_miss">
+                    <strong class="IDeLyq_label">Lưu ý về {{ results[q.id]!.selected }}</strong>
+                    <div>{{ explain(q).notes[results[q.id]!.selected!] }}</div>
+                  </div>
+                  <details v-if="results[q.id]!.detail.tip || results[q.id]!.detail.vocabulary || otherNotes(q).length" class="IDeLyq_more">
                     <summary>Xem lời giải đầy đủ<TmIcon :d="I.chevronDown" /></summary>
                     <div class="IDeLyq_sections">
+                      <div v-for="[label, note] in otherNotes(q)" :key="label" class="IDeLyq_option"><strong>{{ label }}</strong><div>{{ note }}</div></div>
                       <div v-if="results[q.id]!.detail.tip"><b>Mẹo giải nhanh:</b> {{ results[q.id]!.detail.tip }}</div>
                       <div v-if="results[q.id]!.detail.vocabulary"><b>Từ vựng ăn điểm:</b> {{ results[q.id]!.detail.vocabulary }}</div>
                     </div>
@@ -392,7 +419,7 @@ function pieces(t: string): { t: string; hit: boolean }[] {
                   <div class="IDeLyq_sections">
                     <div v-for="ch in results[q.id]!.detail.choices" :key="ch.label" class="IDeLyq_option">
                       <strong>{{ ch.label }}</strong>
-                      <div><span>{{ ch.text }}</span></div>
+                      <div><span>{{ ch.text }}</span><div v-if="explain(q).notes[ch.label]">{{ explain(q).notes[ch.label] }}</div></div>
                     </div>
                   </div>
                 </details>

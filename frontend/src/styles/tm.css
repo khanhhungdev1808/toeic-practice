@@ -2988,6 +2988,20 @@ p.hFmjpW_checkHint:empty {display:none}
 .dHdJ7G_itemMeta {color:var(--text-secondary);flex-wrap:wrap;align-items:center;gap:8px;font-size:.72rem;display:flex}
 .dHdJ7G_check {color:var(--secondary);flex-shrink:0}
 @media (max-width:640px) { .dHdJ7G_menu {top:auto;left:16px;right:16px;bottom:calc(var(--nav-height,72px) + 12px + env(safe-area-inset-bottom,0px));width:auto;position:fixed} .dHdJ7G_list {max-height:55vh} }
+.qYgelG_cloze {flex-direction:column;gap:12px;display:flex}
+.qYgelG_loading, .qYgelG_hint {color:var(--text-secondary);margin:0;font-size:.85rem}
+.qYgelG_text {white-space:pre-wrap;color:var(--foreground);font-size:1rem;line-height:2.1}
+.qYgelG_blank {border:none;border-bottom:2px solid var(--primary);background:var(--bg-secondary);min-width:4ch;max-width:100%;color:var(--foreground);font:inherit;border-radius:4px 4px 0 0;margin:0 1px;padding:0 4px;line-height:1.5;display:inline-block}
+.qYgelG_blank:focus {outline:2px solid var(--primary);outline-offset:1px}
+.qYgelG_answer {border-radius:4px;padding:0 4px;font-weight:600}
+.qYgelG_right {border-bottom-color:var(--success);background:rgba(var(--success-rgb), .12);color:var(--success-text)}
+.qYgelG_wrong {border-bottom-color:var(--danger);background:rgba(var(--danger-rgb), .12);color:var(--danger-text)}
+.qYgelG_actions {flex-wrap:wrap;align-items:center;gap:8px;display:flex}
+.qYgelG_primary, .qYgelG_secondary {cursor:pointer;border-radius:10px;align-items:center;gap:6px;min-height:40px;padding:8px 14px;font-size:.9rem;font-weight:600;display:inline-flex}
+.qYgelG_primary {background:var(--primary);color:#fff;border:none}
+.qYgelG_secondary {border:1px solid var(--border);color:var(--foreground);background:0 0}
+.qYgelG_score {color:var(--foreground);font-weight:700}
+.qYgelG_saved {color:var(--success-text);font-size:.85rem}
 .rCq2FW_trigger {border:1px solid var(--border);background:var(--card);min-height:44px;color:var(--text-secondary);cursor:pointer;border-radius:12px;flex-shrink:0;align-items:center;gap:6px;padding:8px 12px;font-size:.82rem;font-weight:600;transition:color .15s,border-color .15s;display:inline-flex}
 .rCq2FW_trigger:hover {color:var(--primary);border-color:var(--primary)}
 .rCq2FW_overlay {z-index:9999;-webkit-backdrop-filter:blur(6px);background:#0009;justify-content:center;align-items:center;padding:1rem;display:flex;position:fixed;inset:0}

@@ -118,3 +118,57 @@ export function quotedPhrases(explanation: string | null | undefined): string[] 
   for (const m of (explanation ?? '').matchAll(/["“]([^"”]{8,})["”]/g)) out.push(m[1]!.trim().replace(/\.{3}|…/g, '').trim())
   return out
 }
+
+/**
+ * Lời giải trong DB là chữ thuần, ghi chú cho từng lựa chọn nằm ở các dòng "- (B) ...".
+ * Tách ra để hiện "Lưu ý về B" (lựa chọn sai của người học) và so sánh các lựa chọn giống bản gốc.
+ */
+export function splitExplanation(text: string | null | undefined): { reason: string; notes: Record<string, string> } {
+  const notes: Record<string, string> = {}
+  const keep: string[] = []
+  for (const line of (text ?? '').split('\n')) {
+    const m = line.match(/^\s*[-•–]\s*\(([A-D])\)\s*(.+)$/)
+    if (m) notes[m[1]!] = m[2]!.trim()
+    // "Dịch nghĩa:" đã hiện riêng dưới câu hỏi (bản dịch của câu), không lặp lại trong phần lý do
+    else if (!/^\s*Dịch nghĩa\s*:/i.test(line)) keep.push(line)
+  }
+  return { reason: keep.join('\n').trim(), notes }
+}
+
+/* ---------- Ôn từ trong bài (che từ, gợi ý chữ cái đầu) ---------- */
+export interface ClozeToken {
+  text: string
+  /** Vị trí trong danh sách từ bị che, hoặc -1 nếu là chữ thường */
+  blank: number
+}
+/** Từ quá phổ biến, che đi không giúp học từ vựng */
+const STOP = new Set(('about above after again against also because been before being below between both could does doing during each ' +
+  'from further have having here into just more most other over same should some such than that their them then there these they ' +
+  'this those through under until very were what when where which while will with would your yours please thank thanks dear ' +
+  'sincerely regards today tomorrow yesterday').split(' '))
+
+/** Tách một dòng thành từ và phần còn lại (dấu câu, khoảng trắng), giữ nguyên thứ tự để ghép lại đúng chữ gốc */
+export const splitTokens = (line: string) => line.split(/([A-Za-z][A-Za-z'’-]*[A-Za-z]|[A-Za-z])/).filter((t) => t !== '')
+
+/** Các từ có thể che: chữ thường (bỏ tên riêng viết hoa), dài từ 4 chữ, không nằm trong danh sách từ phổ biến */
+export function clozeCandidates(text: string): string[] {
+  const out = new Set<string>()
+  for (const t of text.match(/[A-Za-z][A-Za-z'’-]*[A-Za-z]/g) ?? []) {
+    if (t.length >= 4 && t === t.toLowerCase() && !STOP.has(t) && !/['’-]/.test(t)) out.add(t)
+  }
+  return [...out]
+}
+
+/**
+ * Chọn tối đa `n` từ để che, rải đều trong bài. Ưu tiên từ có trong kho từ vựng (`preferred`)
+ * để người học lưu được vào sổ từ; thiếu thì bù bằng từ dài khác.
+ */
+export function pickCloze(candidates: string[], preferred: Set<string>, n = 4): string[] {
+  const spread = (list: string[], k: number) =>
+    list.length <= k ? list : Array.from({ length: k }, (_, i) => list[Math.floor(((i + 0.5) * list.length) / k)]!)
+  const inBank = candidates.filter((w) => preferred.has(w))
+  const picked = spread(inBank, n)
+  if (picked.length < n) picked.push(...spread(candidates.filter((w) => !preferred.has(w) && w.length >= 6), n - picked.length))
+  // Giữ thứ tự xuất hiện trong bài
+  return candidates.filter((w) => picked.includes(w))
+}

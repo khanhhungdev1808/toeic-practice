@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\Word;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /** Tra từ, lấy từ ngẫu nhiên cho trò chơi, và tạo phiên ôn flashcard */
 class WordController extends Controller
@@ -86,6 +87,25 @@ class WordController extends Controller
         return WordResource::collection($review->concat($new))->additional([
             'meta' => ['review' => $review->count(), 'new' => $new->count()],
         ]);
+    }
+
+    /**
+     * Tra cùng lúc nhiều từ trong kho (không phân biệt hoa thường), dùng cho "Ôn từ trong bài" ở Part 7:
+     * màn đọc gửi các từ trong đoạn văn, chỉ những từ có trong kho mới được che để người học có thể lưu vào sổ từ.
+     */
+    public function lookup(Request $request)
+    {
+        $request->validate([
+            'words' => ['required', 'array', 'max:300'],
+            'words.*' => ['string', 'max:40'],
+        ]);
+        $list = collect($request->input('words'))->map(fn ($w) => mb_strtolower(trim($w)))->filter()->unique()->values();
+
+        $words = $this->baseQuery($request->user('sanctum'))
+            ->whereIn(DB::raw('lower(words.word)'), $list)
+            ->get();
+
+        return WordResource::collection($words);
     }
 
     /** Truy vấn chung: kèm tên chủ đề, và trạng thái học nếu đã đăng nhập */

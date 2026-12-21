@@ -35,6 +35,7 @@ Route::get('/practice/dictation/group/{group}', [Api\PracticeController::class, 
 Route::get('/words', [Api\WordController::class, 'index']);
 Route::get('/words/random', [Api\WordController::class, 'random']);
 Route::get('/words/session', [Api\WordController::class, 'session']);
+Route::post('/words/lookup', [Api\WordController::class, 'lookup']);
 Route::get('/tests', [Api\TestController::class, 'index']);
 Route::get('/tests/{test:slug}', [Api\TestController::class, 'show']);
 Route::get('/topics', [Api\TopicController::class, 'index']);
