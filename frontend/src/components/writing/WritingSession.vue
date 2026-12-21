@@ -241,7 +241,7 @@ const sentencePlaceholder = (w: string[]) => `Một câu có ${w.map((x) => `"${
                 <div class="FARPzq_emailBody">{{ task.content.email.body }}</div>
               </article>
               <p v-if="task.content.directions" class="FARPzq_taskDirections" lang="en">{{ task.content.directions }}</p>
-              <p v-if="task.content.question" class="FARPzq_question" lang="en">{{ task.content.question }}</p>
+              <p v-if="task.content.question" class="FARPzq_question" lang="en" style="white-space: pre-line">{{ task.content.question }}</p>
               <ul v-if="task.content.requirements?.length" class="FARPzq_reqList" aria-label="Yêu cầu của đề">
                 <li v-for="r in task.content.requirements" :key="r">{{ r }}</li>
               </ul>
