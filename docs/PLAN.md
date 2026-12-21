@@ -76,6 +76,12 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
 - Mẹo: lưu mẹo và kết quả kiểm tra lên server (`user_tips`), khách vẫn dùng localStorage.
 - Tiến độ: nhập điểm thi thật, so với dự đoán; lịch sử bài viết. Phòng chờ thi: độ sát của điểm ước lượng.
 
+### ✅ Giai đoạn 14 – Chuyển động và màn Part 1, 2 theo bản gốc (xong)
+- Đo chuyển động thật trên trang gốc bằng `document.getAnimations()` rồi so với app: chọn đáp án, sang câu, phát audio.
+- Part 1 (`Part1Card.vue`, `JxckKq_*`) và Part 2 (`Part2Card.vue`, `fwTVeG_*`) có bố cục riêng: tab Làm bài / Xem lời thoại,
+  lời thoại tương tác có bản dịch (`ListenTranscript.vue`, tách dòng ở `lib/transcript.ts`), nút Lưu mẹo.
+- Part 2 chỉ mở đáp án khi audio đã phát. Sang câu thì audio tự phát. Mở lời thoại trước khi chọn = bỏ qua câu đó.
+
 ### ⏭️ Việc tiếp theo (gợi ý, theo thứ tự)
 1. **Chạy dự án trên máy cá nhân** theo README. Ghi lại lỗi gặp phải.
 2. **Đọc hiểu code** theo `docs/ARCHITECTURE.md`. Tự thử: thêm 1 field, 1 API, 1 test.

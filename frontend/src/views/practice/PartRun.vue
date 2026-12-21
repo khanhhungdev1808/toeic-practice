@@ -2,14 +2,16 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '@/api/client'
-import type { Question, QuestionDetail, QuestionGroup, Stats } from '@/api/types'
+import type { Question, QuestionGroup, Stats } from '@/api/types'
+import Part1Card from '@/components/practice/Part1Card.vue'
+import Part2Card from '@/components/practice/Part2Card.vue'
 import TmAudio from '@/components/tm/TmAudio.vue'
 import TmIcon from '@/components/tm/TmIcon.vue'
 import { useFocusMode } from '@/composables/useFocusMode'
 import { catLabel } from '@/lib/categories'
 import { markDone } from '@/lib/daily'
 import { JOURNEY, partInfo } from '@/lib/places'
-import { isGroupPart, STATUS_LABEL, topicStat, topicStatus } from '@/lib/practice'
+import { isGroupPart, type RunResult, STATUS_LABEL, topicStat, topicStatus } from '@/lib/practice'
 import { addStamp } from '@/lib/stamps'
 import { I } from '@/lib/tmIcons'
 import { useAuthStore } from '@/stores/auth'
@@ -17,7 +19,8 @@ import { useAuthStore } from '@/stores/auth'
 /**
  * Màn làm bài luyện Part, dựng theo markup gốc:
  * - Giới thiệu (Dvqpqa_intro*, njkbDa_intro*): số câu, tiến độ chuyên đề, chọn chế độ Học kỹ / Tốc độ 20s.
- * - Part 1, 2, 5 (một câu mỗi màn, njkbDa_*): chọn là chấm ngay, hiện lời giải bên phải.
+ * - Part 1 (JxckKq_*, Part1Card) và Part 2 (fwTVeG_*, Part2Card): bố cục riêng có tab "Xem lời thoại".
+ * - Part 5 (một câu mỗi màn, njkbDa_*): chọn là chấm ngay, hiện lời giải bên phải.
  * - Part 3, 4, 6, 7 (một "set" mỗi màn, cVP28G_*): chọn đủ các câu rồi "Nộp bài Set này".
  * - Kết quả (RvezwW_*, pxnReq_*, f7P2da_*).
  * Đáp án chỉ có sau khi gửi lên /practice/check, nên không lộ đáp án trước khi chọn.
@@ -33,9 +36,12 @@ const testSlug = computed(() => (route.query.test as string) || null)
 const testTitle = ref<string | null>(null)
 const grouped = computed(() => isGroupPart(props.part))
 
-type Result = { selected: string | null; correct: boolean; detail: QuestionDetail }
 const questions = ref<Question[]>([])
-const results = ref<Record<number, Result>>({})
+const results = ref<Record<number, RunResult>>({})
+/** Part 2: câu nào đã bấm phát audio (đáp án chỉ mở sau đó, kể cả khi chọn bằng phím) */
+const heard = ref<Record<number, boolean>>({})
+/** Tự phát audio khi chuyển câu (người dùng vừa bấm nên trình duyệt cho phát), câu đầu thì để người học tự bấm */
+const autoplay = ref(false)
 const picks = ref<Record<number, string>>({}) // lựa chọn tạm của Part nhóm, trước khi nộp set
 const screen = ref(0)
 const phase = ref<'loading' | 'intro' | 'run' | 'done'>('loading')
@@ -64,6 +70,8 @@ async function load() {
 function reset() {
   results.value = {}
   picks.value = {}
+  heard.value = {}
+  autoplay.value = false
   screen.value = 0
   onlyIds.value = null
   detailOpen.value = {}
@@ -95,6 +103,14 @@ const wrongIds = computed(() => pool.value.filter((q) => results.value[q.id] && 
 const skippedCount = computed(() => pool.value.filter((q) => results.value[q.id]?.selected === null).length)
 const percent = computed(() => (pool.value.length ? Math.round((100 * correctCount.value) / pool.value.length) : 0))
 const isLast = computed(() => screen.value + 1 >= screens.value.length)
+/**
+ * Màu thanh dưới (đúng/sai). Bản gốc giữ class màu của lần chấm gần nhất kể cả khi thanh đang ẩn,
+ * nên lúc trượt lên chỉ có chuyển động trượt, không bị đổi màu nền cùng lúc. Làm giống vậy.
+ */
+const footerTone = ref<'yDkUEq_footerCorrect' | 'yDkUEq_footerIncorrect'>('yDkUEq_footerIncorrect')
+watch(screenDone, (done) => {
+  if (done) footerTone.value = current.value!.items.every(({ q }) => results.value[q.id]?.correct) ? 'yDkUEq_footerCorrect' : 'yDkUEq_footerIncorrect'
+})
 
 /* ---------- Chế độ tập trung: ẩn sidebar khi đang làm (giống bản gốc, có nút "Hiện menu") ---------- */
 const focusPref = ref(true)
@@ -110,7 +126,7 @@ function tick() {
   elapsed.value++
   if (mode.value === 'speed' && !grouped.value && currentQ.value && !results.value[currentQ.value.id]) {
     left.value--
-    if (left.value <= 0) timeout(currentQ.value)
+    if (left.value <= 0) skip(currentQ.value)
   }
 }
 onMounted(() => (timer = window.setInterval(tick, 1000)))
@@ -126,13 +142,18 @@ async function check(q: Question, label: string) {
   const { data } = await api.post('/practice/check', { question_id: q.id, selected: label })
   results.value[q.id] = { selected: label, correct: data.correct, detail: data.question }
 }
-/** Hết giờ ở chế độ Tốc độ: tính sai, lấy lời giải qua /questions/{id} */
-async function timeout(q: Question) {
+/**
+ * Hết giờ ở chế độ Tốc độ, hoặc mở "Xem lời thoại" trước khi chọn: tính là bỏ qua (sai),
+ * lấy lời giải qua /questions/{id}. Không có cách nào xem đáp án mà câu vẫn được tính điểm.
+ */
+async function skip(q: Question) {
+  if (results.value[q.id]) return
   const { data } = await api.get(`/questions/${q.id}`)
   results.value[q.id] = { selected: null, correct: false, detail: data.data ?? data }
 }
 async function chooseSingle(q: Question, label: string) {
-  if (results.value[q.id]) return
+  if (results.value[q.id] || !q.choices.some((c) => c.label === label)) return
+  if (props.part === 2 && !heard.value[q.id]) return
   await check(q, label)
 }
 const pickedInSet = computed(() => current.value?.items.filter(({ q }) => picks.value[q.id]).length ?? 0)
@@ -153,6 +174,7 @@ function go(i: number) {
   if (i < 0 || i >= screens.value.length) return
   screen.value = i
   reviewTab.value = 'all'
+  autoplay.value = true
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 function next() {
@@ -180,6 +202,21 @@ function reviewWrong() {
   const first = screens.value.findIndex((s) => s.items.some(({ q }) => wrongIds.value.includes(q.id)))
   phase.value = 'run'
   go(Math.max(0, first))
+}
+
+/* ---------- Lưu mẹo (nút "Lưu mẹo" ở Part 1, 2): cùng chỗ lưu với trang Mẹo thi ---------- */
+const savedTips = ref<number[]>([])
+onMounted(async () => {
+  savedTips.value = auth.isLoggedIn
+    ? ((await api.get('/me/tips').catch(() => null))?.data.saved ?? [])
+    : JSON.parse(localStorage.getItem('saved_tips') ?? '[]')
+})
+function toggleTip(id: number) {
+  const on = !savedTips.value.includes(id)
+  savedTips.value = on ? [...savedTips.value, id] : savedTips.value.filter((x) => x !== id)
+  // Đã đăng nhập lưu lên server; khách lưu ở localStorage, trang Mẹo thi sẽ đồng bộ khi đăng nhập
+  if (auth.isLoggedIn) api.put(`/me/tips/${id}`, { saved: on }).catch(() => null)
+  else localStorage.setItem('saved_tips', JSON.stringify(savedTips.value))
 }
 
 /* ---------- Phím tắt: A–D hoặc 1–4 chọn đáp án, Enter sang câu ---------- */
@@ -327,7 +364,7 @@ const landing = computed(() => (testSlug.value ? '/de-thi' : `/luyen-tap/part/${
         <dl class="RvezwW_legend">
           <div><dt><i class="RvezwW_correct" />Đúng</dt><dd>{{ correctCount }}</dd></div>
           <div><dt><i class="RvezwW_wrong" />Sai</dt><dd>{{ pool.length - correctCount - skippedCount }}</dd></div>
-          <div><dt><i class="RvezwW_skipped" />Hết giờ</dt><dd>{{ skippedCount }}</dd></div>
+          <div><dt><i class="RvezwW_skipped" />Bỏ qua</dt><dd>{{ skippedCount }}</dd></div>
         </dl>
         <div class="RvezwW_signature">
           <span>{{ title }}</span>
@@ -369,7 +406,7 @@ const landing = computed(() => (testSlug.value ? '/de-thi' : `/luyen-tap/part/${
   </div>
 
   <!-- ===== Làm bài ===== -->
-  <div v-else-if="current" :class="grouped ? 'cVP28G_container' : 'njkbDa_container'" data-study-session>
+  <div v-else-if="current" :class="grouped ? 'cVP28G_container' : part === 1 ? 'JxckKq_container' : part === 2 ? 'fwTVeG_container' : 'njkbDa_container'" data-study-session>
     <header class="_8ejEjq_topBar">
       <div class="_8ejEjq_row">
         <div class="_8ejEjq_left">
@@ -406,8 +443,20 @@ const landing = computed(() => (testSlug.value ? '/de-thi' : `/luyen-tap/part/${
       </div>
     </header>
 
-    <!-- ----- Part 1, 2, 5: một câu mỗi màn ----- -->
-    <div v-if="!grouped && currentQ" class="njkbDa_main">
+    <!-- ----- Part 1, 2: bố cục riêng theo bản gốc ----- -->
+    <Part1Card
+      v-if="part === 1 && currentQ" :q="currentQ" :n="screen + 1" :result="results[currentQ.id]"
+      :tip-saved="savedTips.includes(currentQ.id)" :autoplay="autoplay"
+      @choose="chooseSingle(currentQ, $event)" @reveal="skip(currentQ)" @save-tip="toggleTip(currentQ.id)"
+    />
+    <Part2Card
+      v-else-if="part === 2 && currentQ" :q="currentQ" :n="screen + 1" :result="results[currentQ.id]"
+      :heard="!!heard[currentQ.id]" :tip-saved="savedTips.includes(currentQ.id)" :autoplay="autoplay"
+      @choose="chooseSingle(currentQ, $event)" @reveal="skip(currentQ)" @heard="heard[currentQ.id] = true" @save-tip="toggleTip(currentQ.id)"
+    />
+
+    <!-- ----- Part 5: một câu mỗi màn ----- -->
+    <div v-else-if="!grouped && currentQ" class="njkbDa_main">
       <div class="njkbDa_workspace">
         <div class="njkbDa_questionCard">
           <div class="njkbDa_cardHeader">
@@ -562,7 +611,7 @@ const landing = computed(() => (testSlug.value ? '/de-thi' : `/luyen-tap/part/${
     </div>
 
     <!-- Thanh số câu (dock) -->
-    <nav class="yHONba_nav yHONba_dock" :class="{ njkbDa_questionNav: !grouped }" aria-label="Chuyển câu">
+    <nav class="yHONba_nav yHONba_dock" :class="{ njkbDa_questionNav: !grouped && part >= 5 }" aria-label="Chuyển câu">
       <button type="button" class="yHONba_arrow" :disabled="screen === 0" :aria-label="grouped ? 'Set trước' : 'Câu trước'" @click="go(screen - 1)"><TmIcon :d="I.arrowLeft" /></button>
       <div class="yHONba_strip" role="group" aria-label="Chọn câu">
         <div v-for="(s, si) in screens" :key="si" class="yHONba_group">
@@ -578,7 +627,7 @@ const landing = computed(() => (testSlug.value ? '/de-thi' : `/luyen-tap/part/${
     </nav>
 
     <!-- Thanh dưới: chỉ hiện khi màn hiện tại đã chấm -->
-    <div class="yDkUEq_footer yDkUEq_footerCompact" :class="screenDone ? ['yDkUEq_footerVisible', current.items.every(({ q }) => results[q.id]?.correct) ? 'yDkUEq_footerCorrect' : 'yDkUEq_footerIncorrect'] : 'yDkUEq_footerHidden'" :aria-hidden="!screenDone">
+    <div class="yDkUEq_footer yDkUEq_footerCompact" :class="[screenDone ? 'yDkUEq_footerVisible' : 'yDkUEq_footerHidden', footerTone]" :aria-hidden="!screenDone">
       <div class="yDkUEq_actionArea">
         <button class="yDkUEq_nextBtnCompact" type="button" @click="next">
           {{ isLast ? 'Xem kết quả' : grouped ? 'Set tiếp theo' : 'Câu tiếp theo' }}

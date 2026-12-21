@@ -39,6 +39,7 @@ Hướng dẫn cho Claude (và người) khi làm việc với repo này.
 - Giao diện (tối/sáng, màu chủ đề, cỡ chữ): `composables/useAppearance.ts`, đặt `data-theme`, `data-accent`, `data-font-size` lên `<html>`; bảng màu ở `lib/accents.ts`.
 - Ôn từ vựng: gọi `reviewWord(word, remembered)` (`lib/words.ts`), backend xếp hộp Leitner trong `LeitnerService`.
 - Thanh tab theo khu: `PracticeTabs.vue` (Luyện tập), `views/learn/LearnTabs.vue` (Học); markup `sm0v6q_*`.
+- Màn luyện Part: `views/practice/PartRun.vue`; Part 1, 2 tách ra `components/practice/Part1Card.vue`, `Part2Card.vue`. Chuyển động lấy từ CSS gốc (transition, keyframes), chỉ cần đổi class đúng lúc; giữ nguyên phần tử khi sang câu để màu chuyển mượt.
 - Vì repo chứa CSS và hình của toeicmaster, **repo phải để Private**.
 - `npm run build` phải pass (không lỗi TypeScript) trước khi commit.
 
