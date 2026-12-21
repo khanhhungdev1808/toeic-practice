@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Question;
+use App\Models\QuestionGroup;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -40,5 +41,44 @@ class DictationTest extends TestCase
 
         $this->getJson("/api/practice/dictation/{$p5->id}")->assertNotFound();
         $this->getJson("/api/practice/dictation/{$noTranscript->id}")->assertNotFound();
+    }
+
+    public function test_part3_dialogue_is_split_by_speaker_without_narrator_or_answers(): void
+    {
+        $group = QuestionGroup::create([
+            'code' => 'g-test', 'part' => 3,
+            'transcript' => "N: Questions 32 through 34 refer to the following conversation.\nW: Hi Marcus, is the order placed?\nM: Not yet.\nW1: Thanks.",
+            'translation' => 'W: Chào Marcus',
+        ]);
+        Question::factory()->create(['part' => 3, 'question_group_id' => $group->id, 'answer' => 'C', 'explanation' => 'Lý do chọn C']);
+
+        $res = $this->getJson("/api/practice/dictation/group/{$group->id}")->assertOk();
+        $res->assertJsonCount(3, 'data.lines')
+            ->assertJsonPath('data.lines.0', ['kind' => 'speaker', 'label' => 'W', 'text' => 'Hi Marcus, is the order placed?'])
+            ->assertJsonPath('data.lines.1.label', 'M')
+            ->assertJsonPath('data.lines.2.label', 'W');
+
+        $body = $res->getContent();
+        $this->assertStringNotContainsString('Questions 32', $body);
+        $this->assertStringNotContainsString('Chào', $body);
+        $this->assertStringNotContainsString('Lý do', $body);
+    }
+
+    public function test_intro_line_without_prefix_is_skipped(): void
+    {
+        $group = QuestionGroup::create([
+            'code' => 'g-p4', 'part' => 4,
+            'transcript' => "Questions 71 through 73 refer to the following talk.\nGood morning, everyone. Welcome to the tour.",
+        ]);
+
+        $this->getJson("/api/practice/dictation/group/{$group->id}")->assertOk()
+            ->assertJsonCount(1, 'data.lines')
+            ->assertJsonPath('data.lines.0', ['kind' => 'speaker', 'label' => null, 'text' => 'Good morning, everyone. Welcome to the tour.']);
+    }
+
+    public function test_dialogue_only_for_part3_and_4(): void
+    {
+        $p6 = QuestionGroup::create(['code' => 'g-p6', 'part' => 6, 'transcript' => 'W: text']);
+        $this->getJson("/api/practice/dictation/group/{$p6->id}")->assertNotFound();
     }
 }

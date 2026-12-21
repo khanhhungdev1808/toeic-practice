@@ -1,24 +1,24 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, watch } from 'vue'
-import { api } from '@/api/client'
 import LoadingState from '@/components/LoadingState.vue'
 import TmIcon from '@/components/tm/TmIcon.vue'
 import { useAsync } from '@/composables/useAsync'
+import { loadLines, practiceLines, type LineSource } from '@/lib/dialogue'
 import { analyze, blankIndexes, diffWords, LEVEL_LABEL, norm, words, type DiffToken, type Level } from '@/lib/dictation'
 import { I } from '@/lib/tmIcons'
-import { speak } from '@/lib/transcript'
+import { speak, speakerName, type TranscriptLine } from '@/lib/transcript'
 
 /**
- * Tab "Chép chính tả" của Part 1, 2 (markup DrqCMa_* và O6Kxnq_* của trang gốc).
+ * Tab "Chép chính tả" của Part 1–4 (markup DrqCMa_* và O6Kxnq_* của trang gốc).
+ * Part 1, 2 chép theo câu hỏi (source = question), Part 3, 4 theo đoạn (source = group, có thêm "Chép cả đoạn").
  * Chỉ nhận chữ của từng dòng lời thoại từ API, KHÔNG có đáp án đúng: nhờ vậy học viên
  * có thể chép trước khi chọn đáp án mà câu không bị tính là bỏ qua.
  * Audio từng dòng đọc bằng giọng máy (Web Speech) vì file gốc là cả đoạn, không cắt theo câu.
  */
-const props = defineProps<{ questionId: number; n: number; part: number }>()
+const props = defineProps<{ source: LineSource; id: number; title: string; part: number }>()
 const emit = defineEmits<{ back: [] }>()
 
-type Line = { kind: 'prompt' | 'option'; label: string | null; text: string }
-type Mode = 'cloze' | 'full'
+type Mode = 'cloze' | 'full' | 'passage'
 type LineState = {
   level: Level
   inputs: Record<number, string>
@@ -31,7 +31,7 @@ type LineState = {
   tokens: DiffToken[] | null
 }
 
-const lines = ref<Line[]>([])
+const lines = ref<TranscriptLine[]>([])
 const idx = ref(0)
 const mode = ref<Mode>('cloze')
 const methodOpen = ref(false)
@@ -40,16 +40,16 @@ const done = reactive(new Set<number>())
 const box = ref<HTMLElement | null>(null)
 
 const { loading, error, run } = useAsync(async () => {
-  const { data } = await api.get<{ data: { lines: Line[] } }>(`/practice/dictation/${props.questionId}`)
-  lines.value = data.data.lines
+  lines.value = practiceLines(await loadLines(props.source, props.id))
 })
 
 // Sang câu khác thì làm lại từ đầu: dữ liệu và tiến độ chép gắn với từng câu
 watch(
-  () => props.questionId,
+  () => `${props.source}:${props.id}`,
   () => {
     lines.value = []
     idx.value = 0
+    if (mode.value === 'passage' && props.source !== 'group') mode.value = 'cloze'
     done.clear()
     for (const k of Object.keys(states)) delete states[+k]
     run()
@@ -58,22 +58,20 @@ watch(
 )
 
 const line = computed(() => lines.value[idx.value])
-const list = computed(() => (line.value ? words(line.value.text) : []))
+/** Câu đang chép: một dòng, hoặc cả đoạn ở chế độ "Chép cả đoạn" */
+const target = computed(() => (mode.value === 'passage' ? lines.value.map((l) => l.text).join(' ') : (line.value?.text ?? '')))
+const list = computed(() => words(target.value))
 const st = computed<LineState>(() => {
-  const k = idx.value
+  // Chép cả đoạn lưu riêng ở khoá -1, không lẫn với bài chép từng câu
+  const k = mode.value === 'passage' ? -1 : idx.value
   if (!states[k]) states[k] = { level: 'medium', inputs: {}, revealed: [], hint: false, checked: false, full: '', frame: false, tiles: [], tokens: null }
   return states[k]!
 })
 // Hạt giống cố định theo câu + dòng: mức Dễ luôn khuyết cùng các từ khi quay lại
-const blanks = computed(() => blankIndexes(list.value, st.value.level, props.questionId * 10 + idx.value))
+const blanks = computed(() => blankIndexes(list.value, st.value.level, props.id * 10 + idx.value))
 const blankSet = computed(() => new Set(blanks.value))
 
-const speaker = computed(() => {
-  const l = line.value
-  if (!l) return ''
-  if (l.kind === 'option') return `${props.part === 2 ? 'Đáp án' : 'Lựa chọn'} (${l.label})`
-  return props.part === 2 ? 'Câu hỏi / Phát biểu' : 'Lời thoại'
-})
+const speaker = computed(() => (line.value ? speakerName(line.value, props.part) : ''))
 const progress = computed(() => (lines.value.length ? Math.round((done.size / lines.value.length) * 100) : 0))
 
 const isRight = (i: number) => norm(st.value.inputs[i] ?? '') === norm(list.value[i] ?? '')
@@ -113,9 +111,9 @@ function checkCloze() {
   if (clozeAllRight.value) done.add(idx.value)
 }
 function checkFull() {
-  const tokens = diffWords(st.value.full, line.value?.text ?? '')
+  const tokens = diffWords(st.value.full, target.value)
   st.value.tokens = tokens
-  if (analyze(tokens).tone === 'good') done.add(idx.value)
+  if (mode.value !== 'passage' && analyze(tokens).tone === 'good') done.add(idx.value)
 }
 const fullScore = computed(() => {
   const t = st.value.tokens
@@ -170,7 +168,7 @@ const steps = [
 const levels = [
   { band: 'Dưới 550', name: 'Cloze', desc: 'Điền từ khuyết, tập trung từ khóa.', mode: 'cloze' as Mode },
   { band: '550–750', name: 'Full', desc: 'Chép cả câu, bắt cả từ chức năng.', mode: 'full' as Mode },
-  { band: '750+', name: 'Chép cả đoạn', desc: 'Chép liền nhiều câu, luyện độ bền khi nghe.', mode: null },
+  { band: '750+', name: 'Chép cả đoạn', desc: 'Chép liền nhiều câu, luyện độ bền khi nghe.', mode: 'passage' as Mode },
 ]
 </script>
 
@@ -179,7 +177,7 @@ const levels = [
     <div class="DrqCMa_topBar">
       <div class="DrqCMa_titleGroup">
         <span class="DrqCMa_titleIcon"><TmIcon :d="I.headphones" :size="18" /></span>
-        <span class="DrqCMa_title">Chép chính tả Câu {{ n }}</span>
+        <span class="DrqCMa_title">{{ title }}</span>
       </div>
       <div class="DrqCMa_modeToggleGroup" role="group" aria-label="Kiểu chép">
         <button type="button" class="DrqCMa_modeBtn" :class="{ DrqCMa_active: mode === 'cloze' }" :aria-pressed="mode === 'cloze'" @click="setMode('cloze')">
@@ -187,6 +185,9 @@ const levels = [
         </button>
         <button type="button" class="DrqCMa_modeBtn" :class="{ DrqCMa_active: mode === 'full' }" :aria-pressed="mode === 'full'" @click="setMode('full')">
           Chép cả câu<span class="DrqCMa_modeSuffix"> (Full)</span>
+        </button>
+        <button v-if="source === 'group'" type="button" class="DrqCMa_modeBtn" :class="{ DrqCMa_active: mode === 'passage' }" :aria-pressed="mode === 'passage'" @click="setMode('passage')">
+          Chép cả đoạn
         </button>
       </div>
     </div>
@@ -220,7 +221,7 @@ const levels = [
 
     <LoadingState :loading="loading" :error="error">
       <template v-if="line">
-        <div class="DrqCMa_lineNavigation">
+        <div v-if="mode !== 'passage'" class="DrqCMa_lineNavigation">
           <div class="DrqCMa_lineBadge">
             <span class="DrqCMa_speakerTag">{{ speaker }}</span>
             <span>Câu {{ idx + 1 }} / {{ lines.length }}</span>
@@ -276,7 +277,7 @@ const levels = [
 
           <div class="DrqCMa_actionRow">
             <div class="DrqCMa_leftControls">
-              <button type="button" class="DrqCMa_audioAssistBtn" @click="speak(line.text)"><TmIcon :d="I.volume" :size="15" /> Nghe câu này</button>
+              <button type="button" class="DrqCMa_audioAssistBtn" @click="speak(target)"><TmIcon :d="I.volume" :size="15" /> {{ mode === 'passage' ? 'Nghe cả đoạn' : 'Nghe câu này' }}</button>
               <template v-if="mode === 'cloze'">
                 <button type="button" class="DrqCMa_hintBtn" :aria-pressed="st.hint" @click="st.hint = !st.hint"><TmIcon :d="I.tip" :size="15" /> Gợi ý chữ cái đầu</button>
                 <button type="button" class="DrqCMa_audioAssistBtn" @click="revealAll"><TmIcon :d="I.eye" :size="15" /> Hiện đáp án</button>
@@ -291,7 +292,7 @@ const levels = [
                 {{ mode === 'cloze' ? 'Kiểm tra từ điền' : 'Kiểm tra chính tả' }}
               </button>
               <button
-                v-if="idx < lines.length - 1" type="button" class="DrqCMa_checkBtn"
+                v-if="mode !== 'passage' && idx < lines.length - 1" type="button" class="DrqCMa_checkBtn"
                 style="background: var(--surface-hover); color: var(--foreground); border: 1px solid var(--border)" @click="nextLine"
               >Câu tiếp theo →</button>
             </div>
@@ -304,7 +305,7 @@ const levels = [
                 {{ clozeAllRight ? 'Hoàn hảo! Bạn đã điền chính xác tất cả các từ khuyết.' : 'Có từ chưa chính xác. Hãy quan sát ô viền đỏ hoặc bấm “Gợi ý chữ cái đầu”.' }}
               </span>
             </div>
-            <div class="DrqCMa_targetSentenceRevealed"><strong>Câu thoại hoàn chỉnh:</strong> {{ line.text }}</div>
+            <div class="DrqCMa_targetSentenceRevealed"><strong>Câu thoại hoàn chỉnh:</strong> {{ target }}</div>
             <div class="O6Kxnq_clozeCoach" :data-tone="clozeTone">
               <p class="O6Kxnq_clozeCoachText">
                 {{ clozeAllRight ? 'Rất tốt! Bạn đã sẵn sàng thử mức Khó hoặc chuyển sang Chép cả câu (Full).' : 'Câu này hơi nhiều từ mới — hạ xuống Dễ (1–2 từ) hoặc bật Gợi ý chữ cái đầu rồi nghe lại 1 lượt.' }}
@@ -315,7 +316,7 @@ const levels = [
                   <button type="button" class="O6Kxnq_pillBtn" @click="toFull">Chuyển sang Chép cả câu (Full)</button>
                 </template>
                 <template v-else>
-                  <button type="button" class="O6Kxnq_pillBtn O6Kxnq_pillBtnPrimary" @click="speak(line.text)">Nghe lại câu này</button>
+                  <button type="button" class="O6Kxnq_pillBtn O6Kxnq_pillBtnPrimary" @click="speak(target)">Nghe lại câu này</button>
                   <button v-if="st.level !== 'easy'" type="button" class="O6Kxnq_pillBtn" @click="lower">Hạ xuống Dễ (1–2 từ)</button>
                 </template>
               </div>
@@ -323,7 +324,7 @@ const levels = [
           </div>
 
           <!-- Kết quả chép cả câu -->
-          <div v-if="mode === 'full' && st.tokens && fullScore && coach" class="DrqCMa_feedbackCard" role="status">
+          <div v-if="mode !== 'cloze' && st.tokens && fullScore && coach" class="DrqCMa_feedbackCard" role="status">
             <div class="DrqCMa_feedbackHeader">
               <span class="DrqCMa_accuracyBadge" :class="coach.tone === 'good' ? 'DrqCMa_passed' : 'DrqCMa_failed'">
                 Độ chính xác: {{ fullScore.pct }}% ({{ fullScore.ok }}/{{ fullScore.total }} từ đúng)
@@ -338,7 +339,7 @@ const levels = [
                 <span v-else class="DrqCMa_tokenExtra" title="Từ thừa">{{ t.text }}</span>
               </template>
             </div>
-            <div class="DrqCMa_targetSentenceRevealed"><strong>Câu thoại chuẩn:</strong> {{ line.text }}</div>
+            <div class="DrqCMa_targetSentenceRevealed"><strong>{{ mode === 'passage' ? 'Đoạn chuẩn:' : 'Câu thoại chuẩn:' }}</strong> {{ target }}</div>
             <section class="O6Kxnq_coachCard" :data-tone="coach.tone">
               <header class="O6Kxnq_coachHead">
                 <span class="O6Kxnq_coachHeadIcon"><TmIcon :d="I.sparkles" :size="16" /></span>

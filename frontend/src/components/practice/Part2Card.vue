@@ -97,7 +97,7 @@ const verdict = computed(() => {
       </template>
 
       <!-- Chép chính tả không lộ đáp án nên làm trước khi chọn vẫn được, không tính bỏ qua -->
-        <DictationPanel v-else-if="tab === 'dictation'" :question-id="q.id" :n="n" :part="2" @back="tab = 'do'" />
+        <DictationPanel v-else-if="tab === 'dictation'" source="question" :id="q.id" :title="`Chép chính tả Câu ${n}`" :part="2" @back="tab = 'do'" />
 
         <template v-else>
         <div v-if="!result" class="JP3jZW_note" role="note">

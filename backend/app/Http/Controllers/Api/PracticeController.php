@@ -101,4 +101,16 @@ class PracticeController extends Controller
 
         return response()->json(['data' => ['lines' => $transcripts->lines($question->transcript)]]);
     }
+
+    /**
+     * Lời thoại Part 3, 4 theo lượt nói, cho các tab Chép chính tả, Đọc nhại, Xem lời thoại của một đoạn.
+     * Lời thoại là bài nghe chứ không phải đáp án nên bản gốc cho xem trước khi nộp (kèm cảnh báo);
+     * vẫn không trả bản dịch, đáp án hay lời giải.
+     */
+    public function dialogue(QuestionGroup $group, TranscriptService $transcripts): JsonResponse
+    {
+        abort_unless(in_array($group->part, [3, 4]) && $group->transcript, 404);
+
+        return response()->json(['data' => ['lines' => $transcripts->dialogue($group->transcript)]]);
+    }
 }

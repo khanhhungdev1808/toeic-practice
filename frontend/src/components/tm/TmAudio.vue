@@ -8,10 +8,16 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
  * `autoplay`: tự phát khi vừa hiện (giống bản gốc: sang câu mới là audio chạy luôn). Trình duyệt chỉ cho
  *  phát khi người dùng vừa thao tác (bấm, gõ phím), nên lỗi chặn tự phát được bỏ qua.
  * Sự kiện `play`: báo cho màn cha khi audio bắt đầu phát (Part 2 chỉ mở đáp án sau lúc này).
+ * `skip`: số giây tua của nút -/+ và phím J/L (bản gốc: Part 1, 2 là 5 giây, Part 3, 4 là 3 giây).
+ * Hàm `play()` được expose để màn cha tự phát (vd. hết 8 giây đọc trước của Part 3, 4).
  */
-const props = withDefaults(defineProps<{ src: string; title?: string; hotkeys?: boolean; autoplay?: boolean }>(), { title: 'Audio', hotkeys: false, autoplay: false })
+const props = withDefaults(defineProps<{ src: string; title?: string; hotkeys?: boolean; autoplay?: boolean; skip?: number }>(), {
+  title: 'Audio',
+  hotkeys: false,
+  autoplay: false,
+  skip: 5,
+})
 const emit = defineEmits<{ play: [] }>()
-const SKIP = 5
 
 const el = ref<HTMLAudioElement | null>(null)
 const playing = ref(false)
@@ -31,6 +37,12 @@ function toggle() {
   if (a.paused) a.play().catch(() => {})
   else a.pause()
 }
+/** Màn cha gọi để phát ngay (trình duyệt có thể chặn nếu người dùng chưa thao tác) */
+function play() {
+  el.value?.play().catch(() => {})
+}
+defineExpose({ play })
+
 function seek(delta: number) {
   if (el.value) el.value.currentTime = Math.max(0, Math.min(duration.value, el.value.currentTime + delta))
 }
@@ -45,7 +57,9 @@ function ab() {
   else loopA.value = loopB.value = null
 }
 function onTime() {
-  const a = el.value!
+  // Có thể gọi tới đúng lúc thẻ audio vừa bị gỡ (chuyển sang tab khác) nên kiểm tra trước
+  const a = el.value
+  if (!a) return
   time.value = a.currentTime
   if (loopA.value !== null && loopB.value !== null && a.currentTime >= loopB.value) a.currentTime = loopA.value
 }
@@ -64,8 +78,8 @@ function onKey(e: KeyboardEvent) {
   const t = e.target as HTMLElement
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return
   if (e.code === 'Space') { e.preventDefault(); toggle() }
-  else if (e.key === 'j' || e.key === 'J') seek(-SKIP)
-  else if (e.key === 'l' || e.key === 'L') seek(SKIP)
+  else if (e.key === 'j' || e.key === 'J') seek(-props.skip)
+  else if (e.key === 'l' || e.key === 'L') seek(props.skip)
   else if (e.key === 'r' || e.key === 'R') { if (el.value) { el.value.currentTime = 0; el.value.play().catch(() => {}) } }
 }
 onMounted(() => {
@@ -96,8 +110,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         <svg v-if="playing" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" /><rect x="14" y="4" width="4" height="16" /></svg>
         <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21" /></svg>
       </button>
-      <button type="button" class="_8Vcwza_rewindBtn" title="Lùi lại 5 giây" @click="seek(-SKIP)">-5s</button>
-      <button type="button" class="_8Vcwza_rewindBtn" title="Tua tới 5 giây" @click="seek(SKIP)">+5s</button>
+      <button type="button" class="_8Vcwza_rewindBtn" :title="`Lùi lại ${skip} giây`" @click="seek(-skip)">-{{ skip }}s</button>
+      <button type="button" class="_8Vcwza_rewindBtn" :title="`Tua tới ${skip} giây`" @click="seek(skip)">+{{ skip }}s</button>
       <button type="button" class="_8Vcwza_speedCycleBtn" :aria-label="`Tốc độ ${rate} lần, bấm để đổi`" @click="cycleRate">{{ rate }}×</button>
       <button type="button" class="_8Vcwza_abBtn" :class="{ _8Vcwza_active: loopA !== null, _8Vcwza_looping: loopB !== null }" title="Lặp đoạn A-B (Shadowing)" @click="ab">
         {{ loopA === null ? 'A-B' : loopB === null ? 'A-…' : 'A↻B' }}
@@ -107,6 +121,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         <div class="_8Vcwza_timeRow"><span>{{ fmt(time) }}</span><span>{{ fmt(duration || 0) }}</span></div>
       </div>
     </div>
-    <div v-if="hotkeys" class="_8Vcwza_shortcuts">Space phát/dừng · J/L lùi/tiến 5s · R nghe lại</div>
+    <div v-if="hotkeys" class="_8Vcwza_shortcuts">Space phát/dừng · J/L lùi/tiến {{ skip }}s · R nghe lại</div>
   </div>
 </template>

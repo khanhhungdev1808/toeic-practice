@@ -90,6 +90,17 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
   Logic thuần ở `lib/dictation.ts`.
 - Chưa làm: mức "Chép cả đoạn", XP. Nghe từng dòng dùng giọng máy (Web Speech) vì audio gốc không cắt theo câu.
 
+### ✅ Giai đoạn 16 – Công cụ nghe Part 3, 4 (xong)
+- API `GET /practice/dictation/group/{group}` (`TranscriptService::dialogue`): lời thoại theo lượt nói (W/M), bỏ câu dẫn
+  "Questions … refer to", không trả bản dịch, đáp án hay lời giải.
+- Thẻ đoạn có hàng nút Chép chính tả / Đọc nhại / Đọc trước 8s / Xem lời thoại; bấm vào thì chuyển sang thanh tab
+  (`cVP28G_modeTabs`) giống bản gốc. Lời thoại cho xem trước khi nộp (kèm cảnh báo), không tính bỏ qua.
+- Chép chính tả dùng lại `DictationPanel` (thêm mức "Chép cả đoạn"). Bài nói Part 4 tự chia từng câu (`lib/dialogue.ts`).
+- Đọc nhại (`ShadowPanel.vue`, `ILFpcG_*`): nghe / nghe chậm / đọc cùng bằng giọng máy, "Nói lại" nhận giọng nói
+  (SpeechRecognition của Chrome/Edge) rồi tô từ đúng / nghe nhầm / thiếu, "Thu giọng" ghi âm để tự nghe lại.
+- "Đọc trước 8s": bật/tắt, lưu ở localStorage; mỗi set mới đếm ngược rồi tự phát audio. Audio Part 3, 4 tua 3 giây.
+- Sửa test Leitner hỏng lúc 0h–7h sáng giờ Việt Nam (so ngày khác múi giờ).
+
 ### ⏭️ Việc tiếp theo (gợi ý, theo thứ tự)
 1. **Chạy dự án trên máy cá nhân** theo README. Ghi lại lỗi gặp phải.
 2. **Đọc hiểu code** theo `docs/ARCHITECTURE.md`. Tự thử: thêm 1 field, 1 API, 1 test.

@@ -3,17 +3,22 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '@/api/client'
 import type { Question, QuestionGroup, Stats } from '@/api/types'
+import DictationPanel from '@/components/practice/DictationPanel.vue'
+import ListenTranscript from '@/components/practice/ListenTranscript.vue'
 import Part1Card from '@/components/practice/Part1Card.vue'
 import Part2Card from '@/components/practice/Part2Card.vue'
+import ShadowPanel from '@/components/practice/ShadowPanel.vue'
 import TmAudio from '@/components/tm/TmAudio.vue'
 import TmIcon from '@/components/tm/TmIcon.vue'
 import { useFocusMode } from '@/composables/useFocusMode'
 import { catLabel } from '@/lib/categories'
 import { markDone } from '@/lib/daily'
+import { loadLines, practiceLines } from '@/lib/dialogue'
 import { JOURNEY, partInfo } from '@/lib/places'
 import { isGroupPart, type RunResult, STATUS_LABEL, topicStat, topicStatus } from '@/lib/practice'
 import { addStamp } from '@/lib/stamps'
 import { I } from '@/lib/tmIcons'
+import { parseDialogue, type TranscriptLine } from '@/lib/transcript'
 import { useAuthStore } from '@/stores/auth'
 
 /**
@@ -22,6 +27,7 @@ import { useAuthStore } from '@/stores/auth'
  * - Part 1 (JxckKq_*, Part1Card) và Part 2 (fwTVeG_*, Part2Card): bố cục riêng có tab "Xem lời thoại".
  * - Part 5 (một câu mỗi màn, njkbDa_*): chọn là chấm ngay, hiện lời giải bên phải.
  * - Part 3, 4, 6, 7 (một "set" mỗi màn, cVP28G_*): chọn đủ các câu rồi "Nộp bài Set này".
+ *   Part 3, 4 có thêm công cụ nghe: Chép chính tả, Đọc nhại, Đọc trước 8s, Xem lời thoại (tab cVP28G_modeTabs).
  * - Kết quả (RvezwW_*, pxnReq_*, f7P2da_*).
  * Đáp án chỉ có sau khi gửi lên /practice/check, nên không lộ đáp án trước khi chọn.
  */
@@ -75,6 +81,7 @@ function reset() {
   screen.value = 0
   onlyIds.value = null
   detailOpen.value = {}
+  tool.value = 'do'
 }
 onMounted(async () => {
   load()
@@ -174,6 +181,7 @@ function go(i: number) {
   if (i < 0 || i >= screens.value.length) return
   screen.value = i
   reviewTab.value = 'all'
+  tool.value = 'do'
   autoplay.value = true
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
@@ -223,6 +231,8 @@ function toggleTip(id: number) {
 function onKey(e: KeyboardEvent) {
   if (phase.value !== 'run' || !current.value) return
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement).tagName)) return
+  // Đang ở tab công cụ nghe thì phím chữ không chọn đáp án ẩn phía sau
+  if (tool.value !== 'do') return
   const idx = 'abcd'.indexOf(e.key.toLowerCase()) >= 0 ? 'abcd'.indexOf(e.key.toLowerCase()) : '1234'.indexOf(e.key)
   if (idx >= 0) {
     const label = 'ABCD'[idx]!
@@ -272,6 +282,59 @@ const rangeLabel = computed(() => {
   return items.length > 1 ? `Câu ${items[0]!.n}–${items[items.length - 1]!.n}` : `Câu ${items[0]?.n ?? 1}`
 })
 const reviewTab = ref<number | 'all'>('all')
+
+/* ---------- Công cụ nghe Part 3, 4 (giống bản gốc) ---------- */
+const listeningPart = computed(() => props.part === 3 || props.part === 4)
+const tool = ref<'do' | 'dictation' | 'shadow' | 'transcript'>('do')
+/** "Câu 32 - 34" như tiêu đề các tab của bản gốc */
+const rangeSpaced = computed(() => rangeLabel.value.replace('–', ' - '))
+const kindLabel = computed(() => (props.part === 3 ? 'Hội thoại' : 'Bài nói'))
+/**
+ * Lời thoại cho tab Đọc nhại / Xem lời thoại. Trước khi nộp: lấy chữ từ API (không có đáp án, không có bản dịch).
+ * Sau khi nộp: dùng lời thoại có trong kết quả chấm để hiện kèm bản dịch từng lượt nói.
+ */
+const preLines = ref<TranscriptLine[]>([])
+watch([tool, () => current.value?.group?.id], async ([t, gid]) => {
+  if (t === 'do' || !gid || !listeningPart.value) return
+  preLines.value = await loadLines('group', gid).catch(() => [])
+})
+const toolLines = computed(() =>
+  reviewedGroup.value?.transcript ? parseDialogue(reviewedGroup.value.transcript, reviewedGroup.value.translation) : preLines.value,
+)
+
+/**
+ * "Đọc trước 8s": bật thì mỗi set mới có 8 giây đọc lướt câu hỏi rồi audio tự phát.
+ * Lưu lựa chọn ở localStorage để lần sau vẫn bật, giống bản gốc.
+ */
+const PREREAD_SECONDS = 8
+const preread = ref(localStorage.getItem('preread_8s') === '1')
+const prereadLeft = ref(0)
+const groupAudio = ref<InstanceType<typeof TmAudio> | null>(null)
+let prereadTimer: number | undefined
+function stopPreread() {
+  window.clearInterval(prereadTimer)
+  prereadLeft.value = 0
+}
+function startPreread() {
+  stopPreread()
+  if (!preread.value || !listeningPart.value || phase.value !== 'run' || screenDone.value || tool.value !== 'do') return
+  prereadLeft.value = PREREAD_SECONDS
+  prereadTimer = window.setInterval(() => {
+    if (--prereadLeft.value <= 0) playNow()
+  }, 1000)
+}
+function playNow() {
+  stopPreread()
+  groupAudio.value?.play()
+}
+function togglePreread() {
+  preread.value = !preread.value
+  localStorage.setItem('preread_8s', preread.value ? '1' : '0')
+  startPreread()
+}
+watch([screen, phase], startPreread)
+watch(tool, (t) => t !== 'do' && stopPreread())
+onBeforeUnmount(stopPreread)
 const visibleItems = computed(() => (current.value?.items ?? []).filter(({ q }) => !screenDone.value || reviewTab.value === 'all' || q.id === reviewTab.value))
 const setCorrect = computed(() => current.value?.items.filter(({ q }) => results.value[q.id]?.correct).length ?? 0)
 
@@ -518,16 +581,60 @@ const landing = computed(() => (testSlug.value ? '/de-thi' : `/luyen-tap/part/${
       </div>
     </div>
 
+    <!-- ----- Part 3, 4: tab công cụ nghe thay cho phần làm bài ----- -->
+    <template v-else-if="tool !== 'do' && current.group">
+      <div class="cVP28G_modeTabs" role="group" aria-label="Chế độ luyện">
+        <button type="button" class="cVP28G_modeTabBtn" aria-pressed="false" @click="tool = 'do'"><TmIcon :d="I.trophy" :size="16" /> Làm bài</button>
+        <button type="button" class="cVP28G_modeTabBtn" :class="{ cVP28G_activeModeTab: tool === 'dictation' }" :aria-pressed="tool === 'dictation'" @click="tool = 'dictation'"><TmIcon :d="I.headphones" :size="16" /> Chép chính tả</button>
+        <button type="button" class="cVP28G_modeTabBtn" :class="{ cVP28G_activeModeTab: tool === 'shadow' }" :aria-pressed="tool === 'shadow'" @click="tool = 'shadow'"><TmIcon :d="I.mic" :size="16" /> Đọc nhại</button>
+        <button type="button" class="cVP28G_modeTabBtn" :class="{ cVP28G_activeModeTab: tool === 'transcript' }" :aria-pressed="tool === 'transcript'" @click="tool = 'transcript'"><TmIcon :d="I.fileText" :size="16" /> Xem lời thoại</button>
+      </div>
+      <div class="cVP28G_toolCard" :class="{ cVP28G_shadowCard: tool === 'shadow' }">
+        <DictationPanel
+          v-if="tool === 'dictation'" source="group" :id="current.group.id" :part="part"
+          :title="`Chép chính tả ${kindLabel} (${rangeSpaced})`" @back="tool = 'do'"
+        />
+        <template v-else>
+          <!-- Lời thoại là bài nghe, không phải đáp án: bản gốc cho xem trước khi nộp, chỉ nhắc nên làm bài trước -->
+          <div v-if="!screenDone" class="JP3jZW_note" role="note">
+            <span>Lời thoại có thể lộ đáp án. Nếu đang luyện nghe, hãy nghe và trả lời trước.</span>
+            <button type="button" class="JP3jZW_backBtn" @click="tool = 'do'">Về làm bài</button>
+          </div>
+          <ShadowPanel v-if="tool === 'shadow'" :lines="practiceLines(toolLines)" :part="part" />
+          <ListenTranscript v-else :lines="toolLines" :title="`Lời thoại tương tác (${rangeSpaced})`" dictatable @dictate="tool = 'dictation'" />
+        </template>
+      </div>
+    </template>
+
     <!-- ----- Part 3, 4, 6, 7: một set mỗi màn ----- -->
     <div v-else class="cVP28G_workspace">
       <section class="cVP28G_setCard" :aria-label="part <= 4 ? 'Đoạn hội thoại' : 'Đoạn văn'">
         <div class="cVP28G_setCardHead">
           <div class="cVP28G_chips">
             <span class="cVP28G_chip">{{ rangeLabel }}</span>
-            <button v-if="reviewedGroup?.transcript" type="button" class="cVP28G_inlineModeBtn" @click="transcriptOpen = !transcriptOpen"><TmIcon :d="I.fileText" :size="14" /> {{ transcriptOpen ? 'Ẩn lời thoại' : 'Xem lời thoại' }}</button>
+            <button v-if="!listeningPart && reviewedGroup?.transcript" type="button" class="cVP28G_inlineModeBtn" @click="transcriptOpen = !transcriptOpen"><TmIcon :d="I.fileText" :size="14" /> {{ transcriptOpen ? 'Ẩn lời thoại' : 'Xem lời thoại' }}</button>
+          </div>
+          <div v-if="listeningPart && current.group" class="cVP28G_inlineModes" role="group" aria-label="Chế độ luyện bổ sung">
+            <button type="button" class="cVP28G_inlineModeBtn" @click="tool = 'dictation'"><TmIcon :d="I.headphones" :size="14" /> Chép chính tả</button>
+            <button type="button" class="cVP28G_inlineModeBtn" @click="tool = 'shadow'"><TmIcon :d="I.mic" :size="14" /> Đọc nhại</button>
+            <button
+              v-if="!screenDone" type="button" class="cVP28G_inlineModeBtn" :aria-pressed="preread"
+              :style="preread ? { borderColor: 'var(--primary)', color: 'var(--primary)' } : undefined" @click="togglePreread"
+            >Đọc trước {{ PREREAD_SECONDS }}s{{ preread ? ' (Bật)' : '' }}</button>
+            <button type="button" class="cVP28G_inlineModeBtn" @click="tool = 'transcript'"><TmIcon :d="I.fileText" :size="14" /> Xem lời thoại</button>
           </div>
         </div>
-        <TmAudio v-if="shownGroup?.audio_url" :key="shownGroup.audio_url" :src="shownGroup.audio_url" :title="`Audio ${part <= 3 ? 'Hội thoại' : 'Bài nói'} (${rangeLabel})`" hotkeys />
+        <div
+          v-if="prereadLeft > 0" role="status"
+          style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--primary-border, rgba(99, 102, 241, 0.35)); background: var(--primary-soft, rgba(99, 102, 241, 0.08)); font-size: 0.84rem"
+        >
+          <span><strong>Đọc lướt {{ current.items.length }} câu hỏi trước khi nghe:</strong> audio tự phát sau <strong>{{ prereadLeft }}s</strong></span>
+          <button type="button" class="cVP28G_inlineModeBtn" @click="playNow">Phát ngay</button>
+        </div>
+        <TmAudio
+          v-if="shownGroup?.audio_url" ref="groupAudio" :key="shownGroup.audio_url" :src="shownGroup.audio_url"
+          :title="`Audio ${kindLabel} (${rangeSpaced})`" :skip="listeningPart ? 3 : 5" hotkeys
+        />
         <a v-if="shownGroup?.image_url" class="cVP28G_graphicWrapper" :href="shownGroup.image_url" target="_blank" rel="noopener" title="Bấm để xem ảnh cỡ lớn">
           <img class="cVP28G_graphicImage" :src="shownGroup.image_url" alt="Hình của đoạn" />
         </a>
@@ -537,7 +644,7 @@ const landing = computed(() => (testSlug.value ? '/de-thi' : `/luyen-tap/part/${
           <span>Questions {{ current.items[0]!.n }} through {{ current.items[current.items.length - 1]!.n }} refer to the following {{ part === 3 ? 'conversation' : part === 4 ? 'talk' : 'text' }}.</span>
         </div>
         <div v-if="transcriptOpen && reviewedGroup?.transcript" class="cVP28G_transcriptScrollArea" style="white-space: pre-line">{{ reviewedGroup.transcript }}</div>
-        <details v-if="reviewedGroup?.translation" class="cVP28G_strategy"><summary>Bản dịch</summary><p style="white-space: pre-line">{{ reviewedGroup.translation }}</p></details>
+        <details v-if="!listeningPart && reviewedGroup?.translation" class="cVP28G_strategy"><summary>Bản dịch</summary><p style="white-space: pre-line">{{ reviewedGroup.translation }}</p></details>
         <details v-if="!screenDone" class="cVP28G_strategy">
           <summary>{{ part <= 4 ? `Đọc lướt ${current.items.length} câu trước khi nghe` : 'Đọc câu hỏi trước, rồi tìm trong đoạn' }}</summary>
           Tìm từ khóa quan trọng trong từng câu hỏi.<span class="cVP28G_strategyKeys"> Phím tắt: <kbd>A</kbd>–<kbd>D</kbd> hoặc <kbd>1</kbd>–<kbd>4</kbd> chọn đáp án, <kbd>Enter</kbd> nộp set.</span>

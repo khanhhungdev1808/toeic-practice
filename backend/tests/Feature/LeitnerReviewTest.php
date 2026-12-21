@@ -29,8 +29,10 @@ class LeitnerReviewTest extends TestCase
         $res = $this->actingAs($user)->postJson("/api/words/{$word->id}/review", ['remembered' => true])
             ->assertOk()->assertJson(['box' => 2]);
 
-        // hộp 2 chờ 2 ngày
-        $this->assertSame(now()->addDays(2)->toDateString(), \Illuminate\Support\Carbon::parse($res->json('next_review_at'))->toDateString());
+        // hộp 2 chờ 2 ngày. API trả giờ UTC nên đổi về múi giờ của app trước khi so ngày,
+        // nếu không test sẽ lệch 1 ngày khi chạy lúc 0h–7h sáng giờ Việt Nam.
+        $next = \Illuminate\Support\Carbon::parse($res->json('next_review_at'))->setTimezone(config('app.timezone'));
+        $this->assertSame(now()->addDays(2)->toDateString(), $next->toDateString());
     }
 
     public function test_forgetting_sends_word_back_to_box_one(): void

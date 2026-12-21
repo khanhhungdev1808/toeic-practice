@@ -31,6 +31,7 @@ Route::get('/practice/daily', [Api\PracticeController::class, 'daily']);
 Route::get('/practice/part/{part}', [Api\PracticeController::class, 'part'])->whereNumber('part');
 Route::post('/practice/check', [Api\PracticeController::class, 'check']);
 Route::get('/practice/dictation/{question}', [Api\PracticeController::class, 'dictation']);
+Route::get('/practice/dictation/group/{group}', [Api\PracticeController::class, 'dialogue']);
 Route::get('/words', [Api\WordController::class, 'index']);
 Route::get('/words/random', [Api\WordController::class, 'random']);
 Route::get('/words/session', [Api\WordController::class, 'session']);

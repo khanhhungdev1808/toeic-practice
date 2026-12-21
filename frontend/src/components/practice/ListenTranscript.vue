@@ -2,18 +2,22 @@
 import { onBeforeUnmount, ref } from 'vue'
 import TmIcon from '@/components/tm/TmIcon.vue'
 import { I } from '@/lib/tmIcons'
-import { speak, type TranscriptLine } from '@/lib/transcript'
+import { speak, speakerName, type TranscriptLine } from '@/lib/transcript'
 
 /**
  * Khung "Lời thoại tương tác" theo markup gốc (wx_VCW_*, YJDpPa_*): mỗi dòng có nhãn
  * (Câu hỏi / Lựa chọn A...), câu tiếng Anh, nút loa nghe lại và bản dịch tiếng Việt bên dưới.
  * Dòng đáp án đúng được tô xanh kèm nhãn "Đáp án đúng".
+ * Part 3, 4: mỗi dòng là một lượt nói, nhãn Người phụ nữ / Người đàn ông (wx_VCW_woman, wx_VCW_man).
  * Slot mặc định: chèn khối lời giải (AnswerInsight) giữa tiêu đề và các dòng, giống bản gốc.
+ * dictatable: hiện nút "Chép chính tả bài này" ở góc phải tiêu đề (bắn sự kiện dictate).
  */
-const props = withDefaults(defineProps<{ lines: TranscriptLine[]; title: string; answer?: string | null; optionWord?: string }>(), {
+const props = withDefaults(defineProps<{ lines: TranscriptLine[]; title: string; answer?: string | null; optionWord?: string; dictatable?: boolean }>(), {
   answer: null,
   optionWord: 'Lựa chọn',
+  dictatable: false,
 })
+const emit = defineEmits<{ dictate: [] }>()
 
 const playingIdx = ref<number | null>(null)
 function play(i: number, text: string) {
@@ -24,7 +28,10 @@ function play(i: number, text: string) {
 }
 onBeforeUnmount(() => 'speechSynthesis' in window && window.speechSynthesis.cancel())
 
-const badge = (l: TranscriptLine) => (l.kind === 'option' ? `${props.optionWord} (${l.label})` : 'Câu hỏi / Phát biểu')
+const badge = (l: TranscriptLine) =>
+  l.kind === 'speaker' ? speakerName(l, 3) : l.kind === 'option' ? `${props.optionWord} (${l.label})` : 'Câu hỏi / Phát biểu'
+const badgeClass = (l: TranscriptLine) =>
+  l.kind === 'speaker' ? (l.label === 'M' ? 'wx_VCW_man' : 'wx_VCW_woman') : l.kind === 'option' ? 'wx_VCW_option' : 'wx_VCW_prompt'
 </script>
 
 <template>
@@ -34,17 +41,20 @@ const badge = (l: TranscriptLine) => (l.kind === 'option' ? `${props.optionWord}
         <span class="wx_VCW_titleIcon"><TmIcon :d="I.fileText" :size="18" /></span>
         <span class="wx_VCW_titleText">{{ title }}</span>
       </div>
+      <div v-if="dictatable" class="wx_VCW_headerActions">
+        <button type="button" class="wx_VCW_dictateBtn" @click="emit('dictate')"><TmIcon :d="I.headphones" :size="15" /><span>Chép chính tả bài này</span></button>
+      </div>
     </div>
     <slot />
     <div class="wx_VCW_linesList" role="group" aria-label="Các câu trong lời thoại">
       <div
         v-for="(l, i) in lines" :key="i" :data-line-index="i" class="wx_VCW_lineItem"
-        :class="{ wx_VCW_isCorrect: answer && l.label === answer, wx_VCW_isPlaying: playingIdx === i }"
+        :class="{ wx_VCW_isCorrect: answer && l.kind === 'option' && l.label === answer, wx_VCW_isPlaying: playingIdx === i }"
       >
         <div class="wx_VCW_lineTop">
-          <div>
-            <span class="wx_VCW_speakerBadge" :class="l.kind === 'option' ? 'wx_VCW_option' : 'wx_VCW_prompt'">{{ badge(l) }}</span>
-            <span v-if="answer && l.label === answer" class="wx_VCW_correctTag"><TmIcon :d="I.checkCircle" :size="14" /> Đáp án đúng</span>
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span class="wx_VCW_speakerBadge" :class="badgeClass(l)">{{ badge(l) }}</span>
+            <span v-if="answer && l.kind === 'option' && l.label === answer" class="wx_VCW_correctTag"><TmIcon :d="I.checkCircle" :size="14" /> Đáp án đúng</span>
           </div>
         </div>
         <div class="YJDpPa_linePair">
