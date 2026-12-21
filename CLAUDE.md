@@ -24,6 +24,7 @@ Hướng dẫn cho Claude (và người) khi làm việc với repo này.
 - Không bao giờ trả `answer` của câu hỏi khi người dùng đang làm bài: dùng `QuestionResource` (không đáp án) và `QuestionDetailResource` (có đáp án).
 - Tài nguyên của người dùng (attempt) phải kiểm tra quyền sở hữu, trả 404 nếu không phải của mình.
 - Mỗi tính năng mới cần test trong `tests/Feature`. Chạy `php artisan test` trước khi commit.
+- Luyện viết: bài mẫu (`sample`) chỉ trả sau khi kiểm tra/nộp, giống quy tắc đáp án. AI chấm đi qua interface `App\Contracts\WritingGrader`; test bind bộ chấm giả, không gọi API thật.
 - Đổi cấu trúc database thì tạo migration mới, không sửa migration cũ đã chạy.
 
 ## Quy ước frontend

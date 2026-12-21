@@ -45,9 +45,24 @@ mục tiêu học thiết kế API.
 2. **Ước tính số câu đúng cho điểm mục tiêu**: `GET /api/score/target?score=650` dùng chung bảng quy đổi
    với phần chấm đề (bảng "Lộ trình" ở trang chủ). Test: `ScoreTargetTest.php`.
 
+3. **Luyện viết** (giống `/viet` và `/api/writing/attempts` của trang gốc)
+   - Bảng `writing_tasks` (đề: `content` là phần được xem khi viết, `sample` là bài mẫu chỉ trả sau khi nộp)
+     và `writing_submissions` (bài làm, kết quả kiểm tra máy, điểm và nhận xét AI).
+   - `WritingCheckService`: kiểm tra không cần AI. Viết câu: có đủ 2 từ (chấp nhận -s/-ed/-ing), có đúng 1 câu;
+     email/luận: đếm từ so với mức tối thiểu và mức nên đạt.
+   - `ClaudeWritingGrader` (cài sau interface `WritingGrader`): gửi đề + bài (kèm tranh) cho Claude, nhận JSON
+     theo schema cố định (điểm, nhận xét từng câu, câu sửa, mẹo). Test thay bằng bộ chấm giả nên không tốn tiền.
+   - API: `GET /writing/tasks`, `GET /writing/tasks/{slug}`, `POST /writing/tasks/{slug}/check` (khách),
+     `POST /writing/tasks/{slug}/submissions`, `POST /writing/submissions/{id}/grade` (giới hạn 10 lần/phút),
+     `GET /writing/submissions[/{id}]` (chỉ chủ bài, người khác nhận 404).
+   - Nhập đề: `php artisan toeic:import-writing` đọc `database/private-data/writing/writing.json` + `images/`.
+   - Frontend: tab "Viết" trong Luyện tập, `/luyen-tap/viet?task=slug`. Test: `tests/Feature/WritingTest.php`.
+
 ## 4. Gợi ý bài tập tự làm (theo thứ tự dễ → khó)
 
 - [ ] `actual_scores`: người học nhập điểm thi thật (Nghe, Đọc, ngày thi), hiện cạnh điểm thi thử ở Tiến độ.
 - [ ] Câu sai cũng theo hộp Leitner (`wrong_count`, `next_review_at`, `mastered`) giống `mistakes` của trang gốc.
 - [ ] Lưu mẹo đã đánh dấu lên server thay vì localStorage (bảng `user_tips`).
+- [ ] Trang "Lịch sử bài viết": gọi `GET /writing/submissions`, xem lại nhận xét AI cũ.
+- [ ] Chấm AI chạy nền bằng queue (job + polling) thay vì chờ trong request.
 - [ ] Thay lịch cố định 1-2-4-7-15 ngày bằng thuật toán FSRS (trang gốc có `stability`, `difficulty`).

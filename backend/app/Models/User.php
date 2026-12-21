@@ -45,4 +45,9 @@ class User extends Authenticatable
             ->withPivot(['status', 'box', 'review_count', 'last_reviewed_at', 'next_review_at'])
             ->withTimestamps();
     }
+
+    public function writingSubmissions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(WritingSubmission::class);
+    }
 }

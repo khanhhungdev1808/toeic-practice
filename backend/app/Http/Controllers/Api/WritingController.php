@@ -1,0 +1,115 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Contracts\WritingGrader;
+use App\Exceptions\WritingGraderException;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\WritingAnswerRequest;
+use App\Http\Resources\WritingSubmissionResource;
+use App\Http\Resources\WritingTaskResource;
+use App\Models\WritingSubmission;
+use App\Models\WritingTask;
+use App\Services\WritingCheckService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/** Luyện Viết: danh sách đề, kiểm tra nhanh (khách), nộp bài và chấm bằng AI (cần đăng nhập) */
+class WritingController extends Controller
+{
+    public function __construct(private WritingCheckService $checker) {}
+
+    /** GET /writing/tasks — danh sách đề gọn để hiện lưới thẻ, kèm quy định từng dạng */
+    public function index(): JsonResponse
+    {
+        $tasks = WritingTask::orderBy('type')->orderBy('sort_order')->get()->map(fn (WritingTask $t) => [
+            'slug' => $t->slug,
+            'type' => $t->type,
+            'title' => $t->title,
+            'level' => $t->level,
+            'focus' => $t->focus,
+            // dòng xem trước: tiêu đề email / câu hỏi luận
+            'preview' => match ($t->type) {
+                'email' => 'Subject: '.($t->content['email']['subject'] ?? ''),
+                'essay' => $t->content['question'] ?? '',
+                default => null,
+            },
+            'thumbs' => $t->type === 'sentence'
+                ? collect($t->content['items'] ?? [])->take(3)->map(fn ($i) => WritingTaskResource::url($i['image_path'] ?? null))->filter()->values()
+                : [],
+        ]);
+
+        return response()->json([
+            'data' => $tasks,
+            'meta' => ['types' => WritingTask::TYPES, 'ai_enabled' => (bool) config('services.anthropic.key')],
+        ]);
+    }
+
+    public function show(WritingTask $task): WritingTaskResource
+    {
+        return new WritingTaskResource($task);
+    }
+
+    /** POST /writing/tasks/{task}/check — không lưu, ai cũng dùng được: kiểm tra tự động + bài mẫu */
+    public function check(WritingAnswerRequest $request, WritingTask $task): JsonResponse
+    {
+        return response()->json([
+            'checks' => $this->checker->check($task, $request->answers),
+            'sample' => $task->sample,
+        ]);
+    }
+
+    /** POST /writing/tasks/{task}/submissions — lưu bài làm của người đăng nhập */
+    public function store(WritingAnswerRequest $request, WritingTask $task): JsonResponse
+    {
+        $checks = $this->checker->check($task, $request->answers);
+        $submission = $request->user()->writingSubmissions()->create([
+            'writing_task_id' => $task->id,
+            'answers' => array_values($request->answers),
+            'word_count' => $checks['word_count'],
+            'checks' => $checks,
+            'duration_seconds' => $request->duration_seconds,
+        ]);
+
+        return (new WritingSubmissionResource($submission))
+            ->additional(['sample' => $task->sample])
+            ->response()->setStatusCode(201);
+    }
+
+    /** POST /writing/submissions/{submission}/grade — chấm bằng AI rồi lưu kết quả */
+    public function grade(Request $request, WritingSubmission $submission, WritingGrader $grader): JsonResponse
+    {
+        abort_unless($submission->user_id === $request->user()->id, 404);
+
+        try {
+            $result = $grader->grade($submission->task, $submission->answers);
+        } catch (WritingGraderException $e) {
+            return response()->json(['message' => $e->getMessage()], 503);
+        }
+
+        $submission->update([
+            'ai_score' => $result['score'],
+            'ai_max' => $result['max'],
+            'ai_feedback' => $result,
+            'graded_at' => now(),
+        ]);
+
+        return (new WritingSubmissionResource($submission->load('task')))->response();
+    }
+
+    /** GET /writing/submissions — lịch sử bài viết của tôi */
+    public function submissions(Request $request)
+    {
+        return WritingSubmissionResource::collection(
+            $request->user()->writingSubmissions()->with('task')->latest()->paginate(20)
+        );
+    }
+
+    public function submission(Request $request, WritingSubmission $submission): JsonResponse
+    {
+        abort_unless($submission->user_id === $request->user()->id, 404);
+
+        return (new WritingSubmissionResource($submission->load('task')))
+            ->additional(['sample' => $submission->task->sample])->response();
+    }
+}

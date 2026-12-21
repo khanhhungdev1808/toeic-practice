@@ -64,6 +64,12 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
 - Trang chủ, Đăng nhập, Đăng ký dựng lại bằng markup gốc (`jke6-a_*`, `wF2LAW_*`, `WjAWKq_*`, `aydn6q_*`). `/tu-vung/:slug` mở Thư viện từ đã lọc chủ đề.
 - Phân tích API trang gốc: xem `docs/BACKEND_GOC.md`. Đã làm: hộp Leitner cho từ vựng (`POST /words/{id}/review`), `GET /score/target`.
 
+### ✅ Giai đoạn 12 – Luyện viết (xong)
+- Danh sách đề và trang làm bài dựng theo markup gốc (`JWTDEa_*`, `FARPzq_*`, `gzIYeG_*`): viết câu theo tranh, trả lời email, bài luận.
+- Không cần AI: đồng hồ "tính từ khi gõ", bản nháp tự lưu, kiểm tra máy, bài mẫu, tự chấm theo tiêu chí ETS.
+- Có AI: nút "AI chấm bài" gọi Claude qua `anthropic-ai/sdk`, cần `ANTHROPIC_API_KEY` trong `backend/.env` (tốn phí theo token).
+- Đề và tranh để trong `database/private-data/writing` (không commit), nhập bằng `toeic:import-writing`.
+
 ### ⏭️ Việc tiếp theo (gợi ý, theo thứ tự)
 1. **Chạy dự án trên máy cá nhân** theo README. Ghi lại lỗi gặp phải.
 2. **Đọc hiểu code** theo `docs/ARCHITECTURE.md`. Tự thử: thêm 1 field, 1 API, 1 test.
@@ -73,7 +79,7 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
    - [x] ~~Lặp lại ngắt quãng cho flashcard~~ (đã làm bằng hộp Leitner)
    - [ ] Các bài tập trong `docs/BACKEND_GOC.md` mục 4
 4. Đề Full 200 câu: chuyển đề từ sách vào `database/private-data/<tên đề>/test.json` theo `docs/IMPORT_FORMAT.md`, chạy `toeic:import`. Hoặc nhờ Claude soạn đề Reading/Listening mới.
-5. Nâng cao: chấm Writing bằng AI (queue + API AI), đăng nhập Google (Socialite), test frontend (Vitest), deploy.
+5. Nâng cao: chấm Writing chạy nền bằng queue, đăng nhập Google (Socialite), test frontend (Vitest), deploy.
 
 ## Ghi chú cho phiên làm việc sau
 - Đọc file này và `CLAUDE.md` trước khi làm.

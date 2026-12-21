@@ -19,6 +19,10 @@ Route::post('/login', [Api\AuthController::class, 'login'])->middleware('throttl
 Route::get('/questions', [Api\QuestionController::class, 'index']);
 Route::get('/questions/categories', [Api\QuestionController::class, 'categories']);
 Route::get('/questions/{question}', [Api\QuestionController::class, 'show']);
+// Luyện Viết: xem đề và tự kiểm tra không cần đăng nhập
+Route::get('/writing/tasks', [Api\WritingController::class, 'index']);
+Route::get('/writing/tasks/{task}', [Api\WritingController::class, 'show']);
+Route::post('/writing/tasks/{task}/check', [Api\WritingController::class, 'check']);
 Route::get('/score/target', [Api\ScoreController::class, 'target']);
 Route::get('/practice/daily', [Api\PracticeController::class, 'daily']);
 Route::get('/practice/part/{part}', [Api\PracticeController::class, 'part'])->whereNumber('part');
@@ -44,6 +48,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/attempts/{attempt}', [Api\AttemptController::class, 'show']);
     Route::post('/attempts/{attempt}/submit', [Api\AttemptController::class, 'submit']);
 
+    Route::post('/writing/tasks/{task}/submissions', [Api\WritingController::class, 'store']);
+    Route::get('/writing/submissions', [Api\WritingController::class, 'submissions']);
+    Route::get('/writing/submissions/{submission}', [Api\WritingController::class, 'submission']);
+    // Chấm AI tốn tiền theo token: giới hạn 10 lần/phút mỗi người
+    Route::post('/writing/submissions/{submission}/grade', [Api\WritingController::class, 'grade'])->middleware('throttle:10,1');
     Route::put('/words/{word}/progress', [Api\WordProgressController::class, 'update']);
     Route::post('/words/{word}/review', [Api\WordProgressController::class, 'review']);
     Route::delete('/words/{word}/progress', [Api\WordProgressController::class, 'destroy']);

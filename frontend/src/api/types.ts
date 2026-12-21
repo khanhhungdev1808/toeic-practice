@@ -132,3 +132,91 @@ export interface Mistake extends QuestionDetail {
   test: string
   answered_at: string
 }
+
+/* ---------- Luyện viết ---------- */
+export type WritingType = 'sentence' | 'email' | 'essay'
+
+export interface WritingRules {
+  label: string
+  questions: string
+  minutes: number
+  max_score: number
+  min_words: number
+  target_words: number
+}
+
+/** Thẻ đề trong danh sách */
+export interface WritingTaskSummary {
+  slug: string
+  type: WritingType
+  title: string
+  level: string | null
+  focus: string | null
+  preview: string | null
+  thumbs: string[]
+}
+
+export interface WritingPhrase {
+  en: string
+  vi: string
+}
+
+/** Đề đầy đủ, KHÔNG có bài mẫu (bài mẫu chỉ trả về sau khi kiểm tra / nộp) */
+export interface WritingTask {
+  slug: string
+  type: WritingType
+  title: string
+  level: string | null
+  focus: string | null
+  rules: WritingRules
+  max_total: number
+  content: {
+    items?: { image_url: string | null; words: string[] }[]
+    email?: { from: string; to: string; subject: string; body: string }
+    directions?: string | null
+    requirements?: string[]
+    question?: string
+    vietnamese?: string | null
+    hints?: string[]
+    phrases?: WritingPhrase[]
+  }
+}
+
+export interface WritingSample {
+  items?: { tip: string | null; models: string[] }[]
+  model?: string | null
+}
+
+export interface WritingChecks {
+  type: WritingType
+  word_count: number
+  items?: { words: number; used: string[]; missing: string[]; one_sentence: boolean; ok: boolean }[]
+  min_words?: number
+  target_words?: number
+  enough?: boolean
+  reached_target?: boolean
+}
+
+export interface WritingFeedback {
+  score: number
+  max: number
+  level: string
+  summary: string
+  items: { index: number; score: number; corrected: string; comment: string }[]
+  fixes: { before: string; after: string; note: string }[]
+  tip: string
+}
+
+export interface WritingSubmission {
+  id: number
+  task?: { slug: string; type: WritingType; title: string }
+  answers: string[]
+  word_count: number
+  checks: WritingChecks
+  duration_seconds: number | null
+  ai_score: number | null
+  ai_max: number | null
+  ai_feedback: WritingFeedback | null
+  graded_at: string | null
+  created_at: string
+}

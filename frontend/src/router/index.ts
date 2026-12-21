@@ -42,6 +42,8 @@ const router = createRouter({
 
     // --- Luyện tập ---
     { path: '/luyen-tap', name: 'practice', component: v('PracticeHubView'), meta: { title: 'Luyện tập' } },
+    // Luyện viết: ?task=slug mở đề, không có thì hiện danh sách (giống /viet?task= của trang gốc)
+    { path: '/luyen-tap/viet', name: 'writing', component: v('WritingView'), meta: { title: 'Luyện viết' } },
     { path: '/luyen-tap/part/:part(\\d)', name: 'part-practice', component: v('PartPracticeView'), meta: { title: 'Luyện theo Part' } },
     { path: '/try', name: 'try', component: v('PracticeView'), meta: { title: 'Làm thử 5 câu' } },
     { path: '/ngan-hang', name: 'bank', component: v('QuestionBankView'), meta: { title: 'Ngân hàng Part 5' } },

@@ -11,6 +11,7 @@ const tabs = [
   { to: '/luyen-tap', label: 'Gợi ý', icon: I.target, on: (p: string) => p === '/luyen-tap' },
   { to: '/luyen-tap/part/1', label: 'Nghe', icon: I.headphones, on: (p: string) => /^\/luyen-tap\/part\/[1-4]$/.test(p) },
   { to: '/luyen-tap/part/5', label: 'Đọc', icon: I.bookOpen, on: (p: string) => /^\/luyen-tap\/part\/[5-7]$/.test(p) || p === '/ngan-hang' },
+  { to: '/luyen-tap/viet', label: 'Viết', icon: I.pencil, on: (p: string) => p === '/luyen-tap/viet' },
   { to: '/try', label: 'Phản xạ 5 câu', icon: I.zap, on: (p: string) => p === '/try' },
 ]
 const current = computed(() => tabs.find((t) => t.on(route.path))?.to)
