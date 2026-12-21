@@ -45,7 +45,7 @@ async function remove(q: QuestionDetail) {
           <thead class="border-b border-border bg-app text-fg2"><tr><th class="px-4 py-3">Mã</th><th class="px-4 py-3">Part</th><th class="px-4 py-3">Câu hỏi</th><th class="px-4 py-3">Đáp án</th><th class="px-4 py-3" /></tr></thead>
           <tbody class="divide-y divide-line">
             <tr v-for="q in result.data" :key="q.id">
-              <td class="px-4 py-3 text-fg2">{{ q.code ?? q.id }}</td>
+              <td class="whitespace-nowrap px-4 py-3 text-fg2">{{ q.code ?? q.id }}</td>
               <td class="px-4 py-3">{{ q.part }}</td>
               <td class="max-w-md truncate px-4 py-3">{{ q.stem }}</td>
               <td class="px-4 py-3 font-semibold">{{ q.answer }}</td>

@@ -21,8 +21,8 @@ onMounted(run)
   <LearnTabs />
   <VocabModes title="Chủ đề từ vựng" />
   <LoadingState :loading="loading" :error="error">
-    <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-      <RouterLink v-for="(t, i) in topics" :key="t.id" :to="`/tu-vung/${t.slug}`" class="group flex items-center gap-4 rounded-3xl border border-border bg-white p-3 pr-5 transition hover:border-brand-500 hover:shadow-[var(--shadow-soft)]">
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      <RouterLink v-for="(t, i) in topics" :key="t.id" :to="`/tu-vung/${t.slug}`" class="group flex min-w-0 items-center gap-4 rounded-3xl border border-border bg-surface p-3 pr-5 transition hover:border-brand-500 hover:shadow-[var(--shadow-soft)]">
         <div class="stamp h-20 w-24 shrink-0 -rotate-2 transition group-hover:rotate-0"><img :src="img(i)" alt="" class="size-full rounded-sm object-cover" /></div>
         <div class="min-w-0 flex-1">
           <p class="truncate text-lg font-bold group-hover:text-brand-700">{{ t.name }}</p>

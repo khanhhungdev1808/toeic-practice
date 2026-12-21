@@ -26,7 +26,7 @@ onMounted(run)
 
 /** Nguồn đề suy ra từ slug: tm-... (TOEICMaster), ets-... (ETS), còn lại là đề luyện tự soạn */
 const SOURCES = [
-  { key: 'tm', label: 'Đề full TOEICMaster', tagline: 'Đề đủ 200 câu, 7 Part, chấm thang 990 như thi thật', test: (s: string) => s.startsWith('tm-') },
+  { key: 'tm', label: 'Đề full 200 câu', tagline: 'Đề đủ 200 câu, 7 Part, chấm thang 990 như thi thật', test: (s: string) => s.startsWith('tm-') },
   { key: 'ets', label: 'ETS mẫu', tagline: 'Đề mẫu miễn phí của ETS, làm để quen cấu trúc đề', test: (s: string) => s.startsWith('ets') },
   { key: 'own', label: 'Đề luyện theo Part', tagline: 'Đề ngắn 15–20 phút, luyện riêng một Part', test: (s: string) => !s.startsWith('tm-') && !s.startsWith('ets') },
 ]

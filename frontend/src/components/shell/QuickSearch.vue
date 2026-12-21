@@ -89,7 +89,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   <Teleport to="body">
     <Transition enter-from-class="opacity-0" leave-to-class="opacity-0" enter-active-class="transition" leave-active-class="transition">
       <div v-if="open" class="fixed inset-0 z-[60] grid place-items-start bg-fg/40 px-4 pt-[12vh] backdrop-blur-sm" @click.self="open = false">
-        <div class="mx-auto w-full max-w-xl overflow-hidden rounded-3xl border border-border bg-white shadow-[var(--shadow-lift)]">
+        <div class="mx-auto w-full max-w-xl overflow-hidden rounded-3xl border border-border bg-surface shadow-[var(--shadow-lift)]">
           <div class="flex items-center gap-3 border-b border-border px-5 py-4">
             <Search class="size-5 text-fg2" />
             <input ref="input" v-model="query" class="flex-1 bg-transparent text-lg outline-none" placeholder="Tìm trang, đề thi, chủ đề..." />

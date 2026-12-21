@@ -9,7 +9,7 @@ defineProps<{ question: QuestionDetail }>()
   <div class="space-y-3 rounded-2xl border border-border bg-app p-5 text-[15px] leading-relaxed [&>p]:whitespace-pre-line">
     <p><span class="font-semibold text-emerald-700">Đáp án đúng: ({{ question.answer }})</span>
       {{ question.choices.find((c) => c.label === question.answer)?.text ?? '' }}</p>
-    <details v-if="question.transcript" class="rounded-xl border border-border bg-white px-3 py-2">
+    <details v-if="question.transcript" class="rounded-xl border border-border bg-surface px-3 py-2">
       <summary class="cursor-pointer font-semibold">Lời thoại (transcript)</summary>
       <p class="mt-1 whitespace-pre-line">{{ question.transcript }}</p>
     </details>

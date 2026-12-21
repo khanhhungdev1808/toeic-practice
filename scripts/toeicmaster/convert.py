@@ -153,8 +153,8 @@ def convert_test(key: str, data: dict, media_dir: str, out_root: str, missing: l
 
     test = {
         'slug': slug,
-        'title': f'TOEICMaster – Đề {num}',
-        'description': 'Đề full 200 câu lấy từ toeicmaster.com.vn (được chủ trang đồng ý). Chỉ dùng học cá nhân, không chia sẻ.',
+        'title': f'Đề thi thử {num}',  # không dùng tên trang nguồn trên giao diện
+        'description': 'Đề full 200 câu, đủ 7 Part. Chỉ dùng học cá nhân, không chia sẻ.',
         'duration_minutes': 120,
         'expected_questions': 200,
         'items': items,

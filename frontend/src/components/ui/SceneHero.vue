@@ -37,7 +37,7 @@ withDefaults(defineProps<{
       <div v-if="variant === 'dark'" class="absolute inset-0 bg-gradient-to-r from-teal-deep via-teal-deep/40 to-transparent" />
       <!-- mép đục lỗ của bưu thiếp -->
       <div v-if="variant === 'postcard'" class="perforation absolute inset-y-0 -left-1.5 w-3" />
-      <span v-if="place" class="absolute top-4 left-5 flex items-center gap-1.5 rounded-xl bg-white/95 px-3 py-1.5 text-[15px] font-bold text-fg shadow-sm">
+      <span v-if="place" class="absolute top-4 left-5 flex items-center gap-1.5 rounded-xl bg-surface/95 px-3 py-1.5 text-[15px] font-bold text-fg shadow-sm">
         <MapPin class="size-4 text-accent-dark" />{{ place }}
       </span>
       <!-- con tem góc phải -->

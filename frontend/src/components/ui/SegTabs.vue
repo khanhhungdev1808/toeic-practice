@@ -10,7 +10,7 @@ const isOn = (i: (typeof props.items)[number]) => (i.to ? route.path === i.to : 
 </script>
 
 <template>
-  <div class="inline-flex max-w-full gap-1 overflow-x-auto rounded-3xl border border-border bg-white p-1.5">
+  <div class="inline-flex max-w-full gap-1 overflow-x-auto rounded-3xl border border-border bg-surface p-1.5">
     <component
       :is="i.to ? 'RouterLink' : 'button'" v-for="i in items" :key="i.label" :to="i.to"
       class="flex shrink-0 items-center gap-2 rounded-2xl px-5 py-2.5 font-semibold transition"

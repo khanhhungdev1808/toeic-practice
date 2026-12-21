@@ -6,7 +6,7 @@ defineProps<{ title: string; text?: string; icon?: Component }>()
 </script>
 
 <template>
-  <div class="rounded-[2rem] border-2 border-dashed border-border bg-white px-6 py-14 text-center">
+  <div class="rounded-[2rem] border-2 border-dashed border-border bg-surface px-6 py-14 text-center">
     <div class="mx-auto mb-5 grid size-20 place-items-center rounded-full bg-brand-50 text-brand-600">
       <component :is="icon ?? CircleCheck" class="size-10" />
     </div>

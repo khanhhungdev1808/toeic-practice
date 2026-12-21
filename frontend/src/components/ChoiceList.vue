@@ -19,7 +19,7 @@ function classes(label: string) {
   if (reveal && label === props.answer) return 'border-emerald-500 bg-emerald-50'
   if (reveal && label === props.selected) return 'border-rose-400 bg-rose-50'
   if (label === props.selected) return 'border-brand-600 bg-brand-50 ring-2 ring-brand-100'
-  return 'border-border bg-white hover:border-brand-500 hover:bg-brand-50/40'
+  return 'border-border bg-surface hover:border-brand-500 hover:bg-brand-50/40'
 }
 </script>
 
