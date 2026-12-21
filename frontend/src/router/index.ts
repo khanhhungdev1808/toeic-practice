@@ -7,8 +7,8 @@ declare module 'vue-router' {
     guest?: boolean // chỉ dành cho người chưa đăng nhập
     admin?: boolean // cần quyền admin
     title?: string
-    /** landing: trang giới thiệu có header/footer · bare: trang trống (đăng nhập, phòng thi) · mặc định: khung sidebar */
-    layout?: 'landing' | 'bare'
+    /** bare: trang tự dựng toàn bộ khung (trang chủ, đăng nhập, phòng thi) · mặc định: khung sidebar */
+    layout?: 'bare'
   }
 }
 
@@ -20,7 +20,7 @@ const router = createRouter({
   history: createWebHistory(),
   scrollBehavior: (to, from) => (to.path === from.path ? undefined : { top: 0 }),
   routes: [
-    { path: '/', name: 'home', component: v('HomeView'), meta: { layout: 'landing' } },
+    { path: '/', name: 'home', component: v('HomeView'), meta: { layout: 'bare' } },
     { path: '/login', name: 'login', component: v('LoginView'), meta: { guest: true, layout: 'bare', title: 'Đăng nhập' } },
     { path: '/register', name: 'register', component: v('RegisterView'), meta: { guest: true, layout: 'bare', title: 'Đăng ký' } },
 

@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import AppFooter from '@/components/AppFooter.vue'
-import AppHeader from '@/components/AppHeader.vue'
 import AppShell from '@/components/shell/AppShell.vue'
 
 const route = useRoute()
@@ -11,11 +9,7 @@ const layout = computed(() => route.meta.layout ?? 'app')
 </script>
 
 <template>
-  <div v-if="layout === 'landing'" class="flex min-h-screen flex-col">
-    <AppHeader />
-    <main class="flex-1"><RouterView /></main>
-    <AppFooter />
-  </div>
-  <RouterView v-else-if="layout === 'bare'" />
+  <!-- 'bare': trang tự dựng toàn bộ khung (trang chủ, đăng nhập, phòng thi) -->
+  <RouterView v-if="layout === 'bare'" />
   <AppShell v-else><RouterView /></AppShell>
 </template>

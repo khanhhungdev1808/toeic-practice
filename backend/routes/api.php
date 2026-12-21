@@ -19,6 +19,7 @@ Route::post('/login', [Api\AuthController::class, 'login'])->middleware('throttl
 Route::get('/questions', [Api\QuestionController::class, 'index']);
 Route::get('/questions/categories', [Api\QuestionController::class, 'categories']);
 Route::get('/questions/{question}', [Api\QuestionController::class, 'show']);
+Route::get('/score/target', [Api\ScoreController::class, 'target']);
 Route::get('/practice/daily', [Api\PracticeController::class, 'daily']);
 Route::get('/practice/part/{part}', [Api\PracticeController::class, 'part'])->whereNumber('part');
 Route::post('/practice/check', [Api\PracticeController::class, 'check']);

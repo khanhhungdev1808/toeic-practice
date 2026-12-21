@@ -31,6 +31,37 @@ class ScoreService
         return $this->convert(self::READING, $correct, $total);
     }
 
+    /**
+     * Ước tính cần đúng bao nhiêu câu để đạt điểm mục tiêu.
+     * Chia đều Nghe và Đọc (cùng số câu đúng trên 100) rồi tìm số câu nhỏ nhất
+     * mà tổng điểm quy đổi đạt mục tiêu. Đây chỉ là MỘT phương án, không phải cách duy nhất.
+     *
+     * @return array{target:int, correct_per_skill:int, total_correct:int, percent:int, listening:int, reading:int}
+     */
+    public function target(int $score): array
+    {
+        $score = max(10, min(990, $score));
+
+        for ($n = 0; $n <= 100; $n++) {
+            $listening = $this->listening($n, 100);
+            $reading = $this->reading($n, 100);
+            if ($listening + $reading >= $score) {
+                break;
+            }
+        }
+
+        $n = min($n, 100);
+
+        return [
+            'target' => $score,
+            'correct_per_skill' => $n,
+            'total_correct' => $n * 2,
+            'percent' => $n, // trên thang 100 câu mỗi kỹ năng nên số câu cũng là phần trăm
+            'listening' => $this->listening($n, 100),
+            'reading' => $this->reading($n, 100),
+        ];
+    }
+
     /** Trả về null nếu đề không có câu nào thuộc kỹ năng này */
     private function convert(array $table, int $correct, int $total): ?int
     {
