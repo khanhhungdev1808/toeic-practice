@@ -49,7 +49,8 @@ const router = createRouter({
     { path: '/ngan-hang', name: 'bank', component: v('QuestionBankView'), meta: { title: 'Ngân hàng Part 5' } },
 
     // --- Đề thi ---
-    { path: '/de-thi', name: 'tests', component: v('TestsView'), meta: { title: 'Đề thi' } },
+    { path: '/de-thi', name: 'tests', component: v('ExamHubView'), meta: { title: 'Đề thi' } },
+    { path: '/de-thi/kho', name: 'test-library', component: v('TestsView'), meta: { title: 'Kho đề' } },
     { path: '/de-thi/:slug', name: 'test-detail', component: v('TestDetailView') },
     { path: '/thi/:slug', name: 'exam', component: v('ExamView'), meta: { auth: true, layout: 'bare', title: 'Phòng thi' } },
     { path: '/ket-qua/:id', name: 'result', component: v('ResultView'), meta: { auth: true, title: 'Kết quả' } },

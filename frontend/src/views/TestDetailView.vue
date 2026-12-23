@@ -8,6 +8,7 @@ import TmIcon from '@/components/tm/TmIcon.vue'
 import { useAsync } from '@/composables/useAsync'
 import { timeAgo } from '@/lib/daily'
 import { partInfo } from '@/lib/places'
+import { SECTION_MINI_COUNT, SECTIONS } from '@/lib/testSources'
 import { I } from '@/lib/tmIcons'
 import { useAuthStore } from '@/stores/auth'
 
@@ -23,6 +24,10 @@ const tests = ref<Test[]>([])
 const attempts = ref<Attempt[]>([])
 const mode = ref<'exam' | 'practice'>('exam')
 
+/** ?section=lc|rc|mini: phòng chờ cho phần thi rút từ đề; không có thì là cả đề */
+const section = computed(() => (route.query.section === 'lc' || route.query.section === 'rc' || route.query.section === 'mini' ? route.query.section : null))
+const info = computed(() => (section.value ? SECTIONS[section.value] : null))
+
 const { error, run } = useAsync(async () => {
   tests.value = (await api.get('/tests')).data.data
   if (auth.isLoggedIn) attempts.value = (await api.get('/attempts')).data.data
@@ -32,25 +37,35 @@ onMounted(run)
 const test = computed(() => tests.value.find((t) => t.slug === route.params.slug) ?? null)
 watch(test, (t) => t && (document.title = `${t.title} | TOEIC Practice`))
 
-const parts = computed(() => Object.entries(test.value?.parts ?? {}).map(([p, n]) => ({ part: Number(p), name: partInfo(Number(p)).name, skill: partInfo(Number(p)).skill, count: n })))
+const parts = computed(() =>
+  Object.entries(test.value?.parts ?? {})
+    .filter(([p]) => !info.value || info.value.parts(Number(p)))
+    .map(([p, n]) => ({
+      part: Number(p), name: partInfo(Number(p)).name, skill: partInfo(Number(p)).skill,
+      count: section.value === 'mini' ? Math.min(n, SECTION_MINI_COUNT[Number(p)] ?? n) : n,
+    })),
+)
+const minutes = computed(() => info.value?.minutes ?? test.value?.duration_minutes ?? 0)
+const questionCount = computed(() => (section.value ? sum(parts.value) : test.value?.questions_count ?? 0))
 const listening = computed(() => parts.value.filter((p) => p.skill === 'listening'))
 const reading = computed(() => parts.value.filter((p) => p.skill === 'reading'))
 const sum = (list: { count: number }[]) => list.reduce((s, p) => s + p.count, 0)
 /** Giờ gợi ý cho Part đọc, giống phòng thi thật (tổng 75 phút cho 100 câu) */
 const PACE: Record<number, string> = { 5: '≤ 25s/câu', 6: '≤ 35s/câu', 7: '≤ 60s/câu' }
 const myAttempts = computed(() => attempts.value.filter((a) => a.test?.slug === route.params.slug && a.submitted_at).slice(0, 3))
-const state = computed(() => (test.value?.in_progress ? 'Đang làm' : test.value?.attempts_count ? 'Đã làm' : 'Chưa làm'))
+const state = computed(() => (!section.value && test.value?.in_progress ? 'Đang làm' : test.value?.attempts_count ? 'Đã làm' : 'Chưa làm'))
 
 function changeTest(e: Event) {
-  router.push(`/de-thi/${(e.target as HTMLSelectElement).value}`)
+  router.push({ path: `/de-thi/${(e.target as HTMLSelectElement).value}`, query: route.query })
 }
 function start() {
   if (!test.value) return
-  if (mode.value === 'practice') {
+  const to = { path: `/thi/${test.value.slug}`, query: section.value ? { section: section.value } : {} }
+  if (mode.value === 'practice' && !section.value) {
     router.push({ path: `/luyen-tap/part/${parts.value[0]?.part ?? 5}`, query: { test: test.value.slug } })
   } else if (!auth.isLoggedIn) {
-    router.push({ name: 'login', query: { redirect: `/thi/${test.value.slug}` } })
-  } else router.push(`/thi/${test.value.slug}`)
+    router.push({ name: 'login', query: { redirect: router.resolve(to).fullPath } })
+  } else router.push(to)
 }
 </script>
 
@@ -62,9 +77,9 @@ function start() {
     <div v-if="test" class="VtXzBa_pass">
       <header class="VtXzBa_head GoTIAa_poster">
         <span class="GoTIAa_tower GoTIAa_view" aria-hidden="true" />
-        <p class="VtXzBa_eyebrow">Phòng thi TOEIC</p>
+        <p class="VtXzBa_eyebrow">{{ info?.title ?? 'Phòng thi TOEIC' }}</p>
         <h1 class="VtXzBa_title">{{ test.title }}</h1>
-        <div class="VtXzBa_meta"><TmIcon :d="I.clock" /> {{ test.duration_minutes }} phút<span>·</span> {{ test.questions_count }} câu</div>
+        <div class="VtXzBa_meta"><TmIcon :d="I.clock" /> {{ minutes }} phút<span>·</span> {{ questionCount }} câu</div>
         <div v-if="listening.length && reading.length" class="VtXzBa_itinerary">
           <span>Nghe <b>{{ sum(listening) }} câu</b></span>
           <span>Đọc <b>{{ sum(reading) }} câu</b></span>
@@ -88,19 +103,19 @@ function start() {
         </div>
 
         <div class="VtXzBa_choice">
-          <div class="VtXzBa_modes" role="group" aria-label="Cách làm bài">
+          <div v-if="!section" class="VtXzBa_modes" role="group" aria-label="Cách làm bài">
             <button type="button" :aria-pressed="mode === 'exam'" @click="mode = 'exam'"><TmIcon :d="I.clock" /> Thi như thật</button>
             <button type="button" :aria-pressed="mode === 'practice'" @click="mode = 'practice'"><TmIcon :d="I.bookOpen" /> Luyện tập</button>
           </div>
           <p class="VtXzBa_pickerNote" aria-live="polite">
-            {{ mode === 'exam'
-              ? `Đồng hồ ${test.duration_minutes} phút, hết giờ tự nộp. Chấm điểm và xem lời giải sau khi nộp${auth.isLoggedIn ? '' : ' (cần đăng nhập)'}.`
+            {{ mode === 'exam' || section
+              ? `Đồng hồ ${minutes} phút, hết giờ tự nộp. Chấm điểm và xem lời giải sau khi nộp${auth.isLoggedIn ? '' : ' (cần đăng nhập)'}.`
               : 'Luyện lần lượt từng Part của đề, chấm và giải thích ngay từng câu, không tính giờ.' }}
           </p>
         </div>
         <div class="VtXzBa_start">
           <button type="button" class="VtXzBa_startBtn" @click="start">
-            <span>{{ test.in_progress && mode === 'exam' ? 'Làm tiếp' : mode === 'exam' && !auth.isLoggedIn ? 'Đăng nhập để thi' : 'Bắt đầu' }}</span>
+            <span>{{ !section && test.in_progress && mode === 'exam' ? 'Làm tiếp' : (mode === 'exam' || section) && !auth.isLoggedIn ? 'Đăng nhập để thi' : 'Bắt đầu' }}</span>
             <TmIcon :d="I.arrowRight" />
           </button>
         </div>

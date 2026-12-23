@@ -6,6 +6,7 @@ import LogoMark from '@/components/LogoMark.vue'
 import TmIcon from '@/components/tm/TmIcon.vue'
 import { useAsync } from '@/composables/useAsync'
 import { partInfo } from '@/lib/places'
+import { nextOf, sourceOf, SOURCES } from '@/lib/testSources'
 import { I } from '@/lib/tmIcons'
 
 /**
@@ -24,20 +25,11 @@ const { loading, error, run } = useAsync(async () => {
 })
 onMounted(run)
 
-/** Nguồn đề suy ra từ slug: tm-... (TOEICMaster), ets-... (ETS), còn lại là đề luyện tự soạn */
-const SOURCES = [
-  { key: 'tm', label: 'Đề full 200 câu', tagline: 'Đề đủ 200 câu, 7 Part, chấm thang 990 như thi thật', test: (s: string) => s.startsWith('tm-') },
-  { key: 'ets', label: 'ETS mẫu', tagline: 'Đề mẫu miễn phí của ETS, làm để quen cấu trúc đề', test: (s: string) => s.startsWith('ets') },
-  { key: 'own', label: 'Đề luyện theo Part', tagline: 'Đề ngắn 15–20 phút, luyện riêng một Part', test: (s: string) => !s.startsWith('tm-') && !s.startsWith('ets') },
-]
-const sourceOf = (t: Test) => SOURCES.find((s) => s.test(t.slug))!
 const state = (t: Test) => (t.in_progress ? 'doing' : t.attempts_count ? 'done' : 'new')
 const STATE_LABEL = { new: 'Chưa làm', doing: 'Đang làm', done: 'Đã làm' }
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase()
 
 const doneCount = computed(() => tests.value.filter((t) => t.attempts_count).length)
-/** Đề nên làm tiếp: đang làm dở, nếu không thì đề chưa làm đầu tiên */
-const nextOf = (list: Test[]) => list.find((t) => t.in_progress) ?? list.find((t) => !t.attempts_count) ?? list[0]
 const sets = computed(() =>
   SOURCES.map((s) => {
     const items = tests.value.filter((t) => s.test(t.slug))
@@ -67,7 +59,7 @@ const goLink = (t: Test) => (t.in_progress ? `/thi/${t.slug}` : `/de-thi/${t.slu
 
 <template>
   <div class="_4cx38G_container">
-    <RouterLink class="_4cx38G_back" to="/luyen-tap"><TmIcon :d="I.arrowLeft" /> Quay lại</RouterLink>
+    <RouterLink class="_4cx38G_back" to="/de-thi"><TmIcon :d="I.arrowLeft" /> Quay lại</RouterLink>
 
     <div class="zbRorW_postcard" data-scene="khue-van">
       <div class="zbRorW_cover">

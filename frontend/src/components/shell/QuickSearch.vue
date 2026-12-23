@@ -47,6 +47,7 @@ const COMMANDS: Command[] = [
   topicCmd(7, 'Inference', 'Luyện Part 7: Suy luận (Inference & Suggestion)', 'Chiến thuật tìm ý ẩn trong đoạn văn', 'Part 7'),
   topicCmd(7, 'Main Idea', 'Luyện Part 7: Ý chính & Mục đích bài đọc', 'Main Idea & Purpose questions', 'Part 7'),
   cmd('/de-thi', 'Thi thử', 'Full test 200 câu trong 120 phút, hoặc riêng từng Part', 'Thi thử', I.fileText, EXAM),
+  cmd('/de-thi/kho', 'Kho đề', 'Mọi bộ đề, luyện riêng từng Part của một đề', 'Kho đề', I.ticket, EXAM),
   cmd('/try', 'Làm thử 5 câu', '5 câu Part 5, chấm và giải thích ngay', '5 câu', I.zap, EXAM),
   cmd('/luyen-tap/viet', 'Luyện viết', 'Viết câu theo tranh, trả lời email, bài luận', 'Viết', I.pencil, EXAM),
   partCmd(1, 'Mô tả tranh', 'Luyện nghe tranh và chép chính tả Dictation'),

@@ -43,7 +43,7 @@ class StatsController extends Controller
             ->sortBy('accuracy')->values();
 
         // Điểm các lượt gần nhất để vẽ biểu đồ tiến bộ
-        $recent = (clone $submitted)->with('test:id,title')->latest('submitted_at')->limit(10)->get()
+        $recent = (clone $submitted)->where('section', '!=', 'mini')->with('test:id,title')->latest('submitted_at')->limit(10)->get()
             ->reverse()->values()
             ->map(fn ($a) => [
                 'id' => $a->id,
@@ -86,7 +86,7 @@ class StatsController extends Controller
                 'practice_answers' => $user->practiceAnswers()->where('created_at', '>=', today())->count(),
             ],
             'words_total' => Word::count(),
-            'best_score' => (clone $submitted)->max('total_score'),
+            'best_score' => (clone $submitted)->where('section', 'full')->max('total_score'),
             'latest_score' => $predictions->latestValidFullAttempt($user)?->total_score,
             'predicted' => $predictions->predict($user),
             'attempts' => $attemptCount,

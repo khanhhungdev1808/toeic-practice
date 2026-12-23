@@ -38,6 +38,7 @@ Hướng dẫn cho Claude (và người) khi làm việc với repo này.
 - Icon: `components/tm/TmIcon.vue` với path trong `lib/tmIcons.ts` (đối tượng `I`). Trình phát audio: `components/tm/TmAudio.vue`. Chế độ tập trung (ẩn sidebar): `composables/useFocusMode.ts`. Trạng thái chuyên đề luyện tập: `lib/practice.ts`.
 - Giao diện (tối/sáng, màu chủ đề, cỡ chữ): `composables/useAppearance.ts`, đặt `data-theme`, `data-accent`, `data-font-size` lên `<html>`; bảng màu ở `lib/accents.ts`.
 - Tìm nhanh (Ctrl+K): `components/shell/QuickSearch.vue` (markup gốc `_0KULLW_`), chỉ gắn một lần ở AppShell; nơi khác mở bằng `quickSearchOpen` (`composables/useQuickSearch.ts`). Thêm trang mới thì thêm vào danh sách `COMMANDS`.
+- Đề thi: `views/ExamHubView.vue` (`/de-thi`), "Kho đề" `views/TestsView.vue` (`/de-thi/kho`). Kiểu thi `lc`/`rc`/`mini` khai báo ở `lib/testSources.ts` và phải khớp `SectionService` (backend); bộ câu chọn cố định, không ngẫu nhiên, vì lúc nộp và xem lại chọn lại từ đề.
 - Ôn từ vựng: gọi `reviewWord(word, remembered)` (`lib/words.ts`), backend xếp hộp Leitner trong `LeitnerService`.
 - Thanh tab theo khu: `PracticeTabs.vue` (Luyện tập), `views/learn/LearnTabs.vue` (Học); markup `sm0v6q_*`.
 - Màn luyện Part: `views/practice/PartRun.vue`; Part 1, 2 tách ra `components/practice/Part1Card.vue`, `Part2Card.vue`. Chuyển động lấy từ CSS gốc (transition, keyframes), chỉ cần đổi class đúng lúc; giữ nguyên phần tử khi sang câu để màu chuyển mượt.

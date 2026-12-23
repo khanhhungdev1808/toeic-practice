@@ -13,6 +13,7 @@ import TmIcon from '@/components/tm/TmIcon.vue'
 import { useAsync } from '@/composables/useAsync'
 import { catLabel } from '@/lib/categories'
 import { PARTS, partInfo } from '@/lib/places'
+import { sectionLabel } from '@/lib/testSources'
 import { I } from '@/lib/tmIcons'
 
 const route = useRoute()
@@ -48,6 +49,8 @@ const duration = computed(() => `${Math.floor(seconds.value / 60)}p ${String(sec
 const pace = computed(() => answered.value ? Math.round(seconds.value / answered.value) : 0)
 const score = computed(() => attempt.value?.total_score ?? attempt.value?.reading_score ?? attempt.value?.listening_score ?? null)
 const scoreMax = computed(() => attempt.value?.total_score !== null ? 990 : 495)
+/** Làm lại đúng kiểu thi vừa làm (cả đề, riêng Nghe/Đọc hay mini) */
+const retryTo = computed(() => ({ path: `/de-thi/${attempt.value?.test?.slug}`, query: attempt.value?.section && attempt.value.section !== 'full' ? { section: attempt.value.section } : {} }))
 const dateText = computed(() => attempt.value?.submitted_at ? new Date(attempt.value.submitted_at).toLocaleDateString('vi-VN') : '')
 
 /** Nghe (Part 1–4) và Đọc (Part 5–7) */
@@ -149,7 +152,7 @@ function choiceClass(q: QuestionDetail, label: string) {
                 <span v-else class="ulbD1q_chip">Ước tính {{ score ?? '—' }} / {{ scoreMax }} điểm</span>
               </div>
               <p class="ulbD1q_conditions" data-strict="true"><strong>Thi như thật</strong>Tính giờ, không tạm dừng</p>
-              <p class="ulbD1q_testName">{{ attempt.test?.title }} · {{ dateText }}</p>
+              <p class="ulbD1q_testName">{{ attempt.test?.title }}{{ sectionLabel(attempt.section) ? ` · ${sectionLabel(attempt.section)}` : '' }} · {{ dateText }}</p>
             </div>
             <div class="ulbD1q_split" :data-incomplete="incomplete">
               <div v-for="s in split" :key="s.k" class="ulbD1q_splitRow">
@@ -178,7 +181,7 @@ function choiceClass(q: QuestionDetail, label: string) {
             <button v-if="wrong.length" type="button" class="ulbD1q_reviewBtn" @click="openReview('wrong')"><TmIcon :d="I.search" :size="16" /> Chữa {{ wrong.length }} câu sai</button>
             <button v-else type="button" class="ulbD1q_reviewBtn" @click="openReview('all')"><TmIcon :d="I.search" :size="16" /> Xem lại bài làm</button>
             <RouterLink v-if="wrong.length" to="/hoc/so-tay" class="ulbD1q_retryBtn"><TmIcon :d="I.rotate" :size="16" /> Làm lại {{ wrong.length }} câu sai</RouterLink>
-            <RouterLink v-else :to="`/de-thi/${attempt.test?.slug}`" class="ulbD1q_retryBtn"><TmIcon :d="I.rotate" :size="16" /> Làm lại đề này</RouterLink>
+            <RouterLink v-else :to="retryTo" class="ulbD1q_retryBtn"><TmIcon :d="I.rotate" :size="16" /> Làm lại đề này</RouterLink>
           </div>
           <p class="ulbD1q_notebook">
             <TmIcon :d="I.notebook" :size="16" />
@@ -347,7 +350,7 @@ function choiceClass(q: QuestionDetail, label: string) {
         </div>
 
         <nav class="ulbD1q_links" aria-label="Liên kết khác">
-          <RouterLink class="ulbD1q_link" :to="`/de-thi/${attempt.test?.slug}`"><TmIcon :d="I.rotate" :size="16" /> Làm lại đề này</RouterLink>
+          <RouterLink class="ulbD1q_link" :to="retryTo"><TmIcon :d="I.rotate" :size="16" /> Làm lại đề này</RouterLink>
           <RouterLink class="ulbD1q_link" to="/tien-do"><TmIcon :d="I.target" :size="16" /> Xem tiến độ</RouterLink>
           <RouterLink class="ulbD1q_link" to="/de-thi"><TmIcon :d="I.fileText" :size="16" /> Chọn đề tiếp theo</RouterLink>
           <RouterLink class="ulbD1q_link" to="/"><TmIcon :d="I.home" :size="16" /> Về trang chủ</RouterLink>

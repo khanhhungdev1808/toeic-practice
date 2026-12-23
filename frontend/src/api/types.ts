@@ -65,8 +65,11 @@ export interface Test {
   in_progress?: boolean
 }
 
+export type AttemptSection = 'full' | 'lc' | 'rc' | 'mini'
+
 export interface Attempt {
   id: number
+  section?: AttemptSection
   test?: Test
   started_at: string
   deadline_at: string

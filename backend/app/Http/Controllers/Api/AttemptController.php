@@ -11,6 +11,7 @@ use App\Models\Attempt;
 use App\Models\Test;
 use App\Services\MistakeService;
 use App\Services\ScoreService;
+use App\Services\SectionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -32,29 +33,33 @@ class AttemptController extends Controller
         return AttemptResource::collection($attempts);
     }
 
-    /** Bắt đầu làm đề. Nếu đang có lượt chưa nộp và còn giờ thì làm tiếp lượt đó. */
-    public function store(Request $request, Test $test): JsonResponse
+    /** Bắt đầu làm đề. Nếu đang có lượt chưa nộp (cùng kiểu thi) và còn giờ thì làm tiếp lượt đó. */
+    public function store(Request $request, Test $test, SectionService $sections): JsonResponse
     {
         abort_unless($test->is_published, 404);
         $user = $request->user();
+        $section = $request->validate(['section' => ['nullable', 'in:'.implode(',', SectionService::SECTIONS)]])['section'] ?? 'full';
 
         $attempt = $user->attempts()
             ->where('test_id', $test->id)
+            ->where('section', $section)
             ->whereNull('submitted_at')
             ->where('deadline_at', '>', now())
             ->latest()
             ->first();
 
+        $questions = $sections->questions($test, $section, ['choices', 'group']);
+        abort_if($questions->isEmpty(), 422, 'Đề này không có câu cho phần thi đã chọn.');
+
         if (! $attempt) {
             $attempt = $user->attempts()->create([
                 'test_id' => $test->id,
+                'section' => $section,
                 'started_at' => now(),
-                'deadline_at' => now()->addMinutes($test->duration_minutes),
-                'total_questions' => $test->questions()->count(),
+                'deadline_at' => now()->addMinutes($sections->minutes($test, $section)),
+                'total_questions' => $questions->count(),
             ]);
         }
-
-        $questions = $test->questions()->with(['choices', 'group'])->get();
 
         return response()->json([
             'attempt' => new AttemptResource($attempt->load('test')),
@@ -63,7 +68,7 @@ class AttemptController extends Controller
         ], $attempt->wasRecentlyCreated ? 201 : 200);
     }
 
-    public function submit(SubmitAttemptRequest $request, Attempt $attempt, ScoreService $score, MistakeService $mistakes): AttemptResource|JsonResponse
+    public function submit(SubmitAttemptRequest $request, Attempt $attempt, ScoreService $score, MistakeService $mistakes, SectionService $sections): AttemptResource|JsonResponse
     {
         $this->authorizeOwner($request, $attempt);
 
@@ -75,7 +80,7 @@ class AttemptController extends Controller
         $late = now()->greaterThan($attempt->deadline_at->copy()->addSeconds(self::GRACE_SECONDS));
 
         $answers = $request->validated('answers');
-        $questions = $attempt->test->questions()->get(['questions.id', 'part', 'answer']);
+        $questions = $sections->questions($attempt->test, $attempt->section);
 
         DB::transaction(function () use ($attempt, $answers, $questions, $score, $mistakes) {
             $listening = ['correct' => 0, 'total' => 0];
@@ -121,13 +126,13 @@ class AttemptController extends Controller
     }
 
     /** Xem lại bài đã nộp: có đáp án, lời giải và lựa chọn của người làm */
-    public function show(Request $request, Attempt $attempt): JsonResponse
+    public function show(Request $request, Attempt $attempt, SectionService $sections): JsonResponse
     {
         $this->authorizeOwner($request, $attempt);
         abort_unless($attempt->isSubmitted(), 403, 'Bài chưa nộp.');
 
         $selected = $attempt->answers()->pluck('selected', 'question_id');
-        $questions = $attempt->test->questions()->with(['choices', 'group'])->get();
+        $questions = $sections->questions($attempt->test, $attempt->section, ['choices', 'group']);
 
         return response()->json([
             'attempt' => new AttemptResource($attempt->load('test')),

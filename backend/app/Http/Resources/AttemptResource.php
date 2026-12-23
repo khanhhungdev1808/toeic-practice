@@ -11,6 +11,7 @@ class AttemptResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'section' => $this->section ?? 'full',
             'test' => new TestResource($this->whenLoaded('test')),
             'started_at' => $this->started_at,
             'deadline_at' => $this->deadline_at,

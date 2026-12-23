@@ -76,7 +76,7 @@ const unanswered = computed(() => questions.value.map((q, i) => ({ q, n: i + 1 }
 
 onMounted(async () => {
   try {
-    const { data } = await api.post(`/tests/${route.params.slug}/attempts`)
+    const { data } = await api.post(`/tests/${route.params.slug}/attempts`, { section: route.query.section || 'full' })
     attempt.value = data.attempt
     questions.value = data.questions
     clockOffset = new Date(data.server_time).getTime() - Date.now()

@@ -137,3 +137,9 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
 ## Ghi chú cho phiên làm việc sau
 - Đọc file này và `CLAUDE.md` trước khi làm.
 - Ưu tiên để chủ dự án **tự code** các bài tập ở mục 3; Claude giải thích, gợi ý và review.
+
+## Giai đoạn 20: Trang "Đề thi" đầy đủ như trang gốc
+- [x] `/de-thi`: thẻ thi thử full, bài vừa làm, thi riêng Nghe / Đọc / Mini test, kết quả của mình, danh sách đề có lọc theo bộ, tìm kiếm, trạng thái, phân trang 9 đề
+- [x] "Kho đề" chuyển thành trang con `/de-thi/kho`
+- [x] Backend: cột `attempts.section` (full, lc, rc, mini); `SectionService` chọn câu cố định; điểm cao nhất và trạng thái đề chỉ tính lượt thi cả đề
+- Không làm: hướng dẫn từng bước, thi hằng tháng, rủ bạn thi, nhận xét và bảng điểm người khác (cần cộng đồng)

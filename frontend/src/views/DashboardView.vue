@@ -4,6 +4,7 @@
  * Dữ liệu: /me/stats (tổng hợp) và /attempts (lịch sử thi).
  */
 import { quickSearchOpen } from '@/composables/useQuickSearch'
+import { sectionLabel } from '@/lib/testSources'
 import { computed, onMounted, ref } from 'vue'
 import { api } from '@/api/client'
 import type { Attempt, Stats, WritingSubmission } from '@/api/types'
@@ -45,7 +46,7 @@ const target = computed(() => auth.user?.target_score ?? null)
 
 /** Chênh lệch giữa 2 lượt thi full gần nhất (để hiện mũi tên lên/xuống) */
 const delta = computed(() => {
-  const full = history.value.filter((a) => a.total_score !== null)
+  const full = history.value.filter((a) => a.total_score !== null && (a.section ?? 'full') === 'full')
   if (full.length < 2) return null
   return (full[0].total_score ?? 0) - (full[1].total_score ?? 0)
 })
@@ -301,7 +302,7 @@ const fmt = (d: string) => new Date(d).toLocaleString('vi-VN', { dateStyle: 'sho
             <tbody>
               <tr v-for="a in history" :key="a.id">
                 <td>{{ fmt(a.submitted_at!) }}</td>
-                <td><RouterLink class="mjCUuq_historyTestLink" :to="`/de-thi/${a.test?.slug}`">{{ a.test?.title }}</RouterLink></td>
+                <td><RouterLink class="mjCUuq_historyTestLink" :to="`/de-thi/${a.test?.slug}`">{{ a.test?.title }}{{ sectionLabel(a.section) ? ` · ${sectionLabel(a.section)}` : '' }}</RouterLink></td>
                 <td data-label="Đúng">{{ a.correct_count }}/{{ a.total_questions }}</td>
                 <td data-label="Nghe">{{ a.listening_score ?? '—' }}</td>
                 <td data-label="Đọc">{{ a.reading_score ?? '—' }}</td>
