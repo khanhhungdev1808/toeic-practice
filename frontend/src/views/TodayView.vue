@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { computed, onMounted, ref, watch } from 'vue'
+import { quickSearchOpen } from '@/composables/useQuickSearch'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { api } from '@/api/client'
 import type { Stats } from '@/api/types'
 import { currentWeek, daysUntil, greeting, isDone, todayKey, weekdayShort } from '@/lib/daily'
@@ -55,6 +56,16 @@ const steps = computed(() => {
 const doneCount = computed(() => steps.value.filter((s) => s.done).length)
 const current = computed(() => steps.value.find((s) => !s.done))
 const currentIndex = computed(() => (current.value ? steps.value.indexOf(current.value) : -1))
+
+/** Phím tắt ghi cạnh nút "Học ngay": bấm số của bước đang làm để vào luôn */
+function onShortcut(e: KeyboardEvent) {
+  if (!current.value || quickSearchOpen.value || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+  // Đang gõ trong ô nhập thì số là chữ, không phải phím tắt
+  if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable]')) return
+  if (e.key === String(currentIndex.value + 1)) router.push(current.value.to)
+}
+onMounted(() => window.addEventListener('keydown', onShortcut))
+onUnmounted(() => window.removeEventListener('keydown', onShortcut))
 
 // Nhịp học tuần này
 const week = computed(() => currentWeek().map((d) => ({
