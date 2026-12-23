@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ReportButton from '@/components/ReportButton.vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '@/api/client'
@@ -657,6 +658,7 @@ const landing = computed(() => (testSlug.value ? '/de-thi' : `/luyen-tap/part/${
                 <div v-if="results[currentQ.id]!.detail.vocabulary"><b>Từ vựng ăn điểm:</b> {{ results[currentQ.id]!.detail.vocabulary }}</div>
               </div>
             </details>
+            <ReportButton :key="currentQ.id" :question-id="currentQ.id" />
           </div>
           <div class="njkbDa_reviewRow">
             <RouterLink class="njkbDa_stepLessonLink" to="/hoc/so-tay">Câu sai được lưu vào Sổ tay khi bạn làm đề thi →</RouterLink>
@@ -795,6 +797,7 @@ const landing = computed(() => (testSlug.value ? '/de-thi' : `/luyen-tap/part/${
                     <div v-if="results[q.id]!.detail.vocabulary"><b>Từ vựng ăn điểm:</b> {{ results[q.id]!.detail.vocabulary }}</div>
                   </div>
                 </details>
+                <ReportButton :question-id="q.id" />
               </div>
             </div>
           </article>

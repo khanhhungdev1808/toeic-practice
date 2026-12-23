@@ -12,7 +12,7 @@ interface Overview {
   activity: { attempts_this_week: number; practice_this_week: number }
   content: {
     questions_by_part: Record<string, number>; tests_published: number; tests_hidden: number
-    flawed_count: number; flawed: { id: number; code: string | null; part: number; issues: string[] }[]
+    open_reports: number; flawed_count: number; flawed: { id: number; code: string | null; part: number; issues: string[] }[]
   }
   recent_attempts: AttemptRow[]
 }
@@ -43,6 +43,7 @@ const sum = (counts: Record<string, number>) => Object.values(counts).reduce((a,
           <div class="panel space-y-3 p-5 text-sm">
             <p><b>{{ sum(data.content.questions_by_part) }}</b> câu hỏi · <b>{{ data.content.tests_published }}</b> đề công khai · {{ data.content.tests_hidden }} đề ẩn</p>
             <p class="text-fg2"><span v-for="(n, p) in data.content.questions_by_part" :key="p" class="mr-4 inline-block">Part {{ p }}: {{ n }}</span></p>
+            <p v-if="data.content.open_reports"><RouterLink to="/admin/chat-luong" class="font-semibold text-rose-600">{{ data.content.open_reports }} báo lỗi đang chờ xử lý →</RouterLink></p>
             <p v-if="!data.content.flawed_count" class="text-emerald-700">Không có câu nào thiếu audio, ảnh, đoạn văn hay lời giải.</p>
             <template v-else>
               <p class="font-semibold text-rose-600">{{ data.content.flawed_count }} câu còn thiếu dữ liệu</p>

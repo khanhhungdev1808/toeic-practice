@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ReportButton from '@/components/ReportButton.vue'
 import { onMounted, ref, watch } from 'vue'
 import { api } from '@/api/client'
 import type { Paginated, QuestionDetail } from '@/api/types'
@@ -91,6 +92,7 @@ watch(search, () => {
             <p v-if="q.explanation" style="white-space: pre-line"><b>Phân tích:</b> {{ q.explanation }}</p>
             <p v-if="q.tip" style="white-space: pre-line"><b>Mẹo:</b> {{ q.tip }}</p>
           </div>
+          <ReportButton v-if="picked[q.id]" :question-id="q.id" />
         </article>
 
         <div v-if="result.meta.last_page > 1" class="Qjk8aq_resultBar" style="justify-content: center; gap: 12px">

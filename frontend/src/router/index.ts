@@ -62,6 +62,8 @@ const router = createRouter({
     { path: '/admin', name: 'admin', component: v('admin/AdminOverviewView'), meta: { auth: true, admin: true, title: 'Tổng quan' } },
     { path: '/admin/nguoi-dung', name: 'admin-users', component: v('admin/AdminUsersView'), meta: { auth: true, admin: true, title: 'Người dùng' } },
     { path: '/admin/nguoi-dung/:id', name: 'admin-user', component: v('admin/AdminUserView'), meta: { auth: true, admin: true, title: 'Người dùng' } },
+    { path: '/admin/tu-vung', name: 'admin-vocabulary', component: v('admin/AdminVocabularyView'), meta: { auth: true, admin: true, title: 'Quản trị từ vựng' } },
+    { path: '/admin/chat-luong', name: 'admin-quality', component: v('admin/AdminQualityView'), meta: { auth: true, admin: true, title: 'Chất lượng nội dung' } },
     { path: '/admin/cau-hoi', name: 'admin-questions', component: v('admin/AdminQuestionsView'), meta: { auth: true, admin: true, title: 'Quản trị câu hỏi' } },
     { path: '/admin/cau-hoi/:id', name: 'admin-question', component: v('admin/AdminQuestionForm'), meta: { auth: true, admin: true, title: 'Sửa câu hỏi' } },
     { path: '/admin/nhom/:id', name: 'admin-group', component: v('admin/AdminGroupForm'), meta: { auth: true, admin: true, title: 'Sửa phần dùng chung' } },

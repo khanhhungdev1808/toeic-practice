@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ReportButton from '@/components/ReportButton.vue'
 /**
  * Trang kết quả thi thử. Markup theo trang kết quả gốc (lớp ulbD1q_* và i8pMJW_*),
  * dữ liệu lấy từ GET /attempts/{id} (attempt + các câu kèm đáp án và lựa chọn đã nộp).
@@ -343,6 +344,7 @@ function choiceClass(q: QuestionDetail, label: string) {
                   <p v-if="q.explanation" style="white-space: pre-line"><b>Phân tích:</b> {{ q.explanation }}</p>
                   <p v-if="q.tip" style="white-space: pre-line"><b>Mẹo:</b> {{ q.tip }}</p>
                 </div>
+                <ReportButton :question-id="q.id" />
               </article>
               <p v-if="!shown.length" class="Qjk8aq_mutedNote">Không có câu nào.</p>
             </div>

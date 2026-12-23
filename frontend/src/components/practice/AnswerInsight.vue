@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ReportButton from '@/components/ReportButton.vue'
 import type { QuestionDetail } from '@/api/types'
 import TmIcon from '@/components/tm/TmIcon.vue'
 import { I } from '@/lib/tmIcons'
@@ -23,5 +24,6 @@ defineProps<{ detail: QuestionDetail }>()
         <div v-if="detail.vocabulary"><b>Từ vựng ăn điểm:</b> {{ detail.vocabulary }}</div>
       </div>
     </details>
+    <ReportButton :key="detail.id" :question-id="detail.id" />
   </div>
 </template>

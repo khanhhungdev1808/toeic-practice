@@ -80,6 +80,8 @@ const ADMIN_COMMANDS: Command[] = [
   cmd('/admin/nguoi-dung', 'Người dùng', 'Tiến độ, khóa tài khoản, đặt lại mật khẩu', 'Quản trị', I.user, NAVI),
   cmd('/admin/cau-hoi', 'Câu hỏi', 'Thêm, sửa, xóa câu hỏi', 'Quản trị', I.help, NAVI),
   cmd('/admin/cau-hoi/new', 'Thêm câu hỏi', 'Tạo câu mới, kèm audio và ảnh', 'Quản trị', I.plus, NAVI),
+  cmd('/admin/tu-vung', 'Từ vựng', 'Chủ đề, từ và nhập CSV', 'Quản trị', I.vocab, NAVI),
+  cmd('/admin/chat-luong', 'Chất lượng', 'Báo lỗi và câu đáng ngờ', 'Quản trị', I.flag, NAVI),
   cmd('/admin/de-thi', 'Đề thi', 'Thêm, sửa, ẩn đề', 'Quản trị', I.fileText, NAVI),
   cmd('/tai-khoan', 'Tài khoản', 'Giao diện, tên hiển thị, đăng xuất', 'Tài khoản', I.user, NAVI),
 ]

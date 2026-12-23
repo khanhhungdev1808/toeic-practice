@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Attempt;
 use App\Models\PracticeAnswer;
 use App\Models\Question;
+use App\Models\QuestionReport;
 use App\Models\Test;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -50,6 +51,7 @@ class AdminReportService
                 'questions_by_part' => Question::selectRaw('part, count(*) as total')->groupBy('part')->orderBy('part')->pluck('total', 'part'),
                 'tests_published' => Test::where('is_published', true)->count(),
                 'tests_hidden' => Test::where('is_published', false)->count(),
+                'open_reports' => QuestionReport::whereNull('resolved_at')->count(),
                 'flawed_count' => $flawedCount,
                 'flawed' => $flawed,
             ],

@@ -77,11 +77,19 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/dictionary/save', [Api\DictionaryController::class, 'save']);
     Route::delete('/words/{word}/progress', [Api\WordProgressController::class, 'destroy']);
 
+    // Người học báo câu hỏi có lỗi
+    Route::post('/questions/{question}/report', [Api\QuestionReportController::class, 'store'])->middleware('throttle:30,1');
+
     // --- Quản trị ---
     Route::prefix('admin')->name('admin.')->middleware(EnsureUserIsAdmin::class)->group(function () {
         Route::apiResource('questions', Admin\QuestionController::class);
         Route::apiResource('tests', Admin\TestController::class);
         Route::get('overview', Admin\OverviewController::class);
+        Route::get('quality', [Admin\QualityController::class, 'index']);
+        Route::put('reports/{report}/resolve', [Admin\QualityController::class, 'resolve']);
+        Route::apiResource('topics', Admin\TopicController::class)->only(['store', 'update', 'destroy']);
+        Route::post('topics/{topic}/import', [Admin\TopicController::class, 'import']);
+        Route::apiResource('words', Admin\WordController::class)->except('show');
         Route::get('users', [Admin\UserController::class, 'index']);
         Route::get('users/{user}', [Admin\UserController::class, 'show']);
         Route::put('users/{user}/lock', [Admin\UserController::class, 'lock']);

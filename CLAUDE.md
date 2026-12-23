@@ -30,7 +30,7 @@ Hướng dẫn cho Claude (và người) khi làm việc với repo này.
 ## Quy ước frontend
 - Gọi API qua instance `api` trong `src/api/client.ts` (tự gắn token, xử lý 401). Kiểu dữ liệu ở `src/api/types.ts`, khớp với Resource ở backend.
 - Trạng thái đăng nhập ở `src/stores/auth.ts`. Route cần đăng nhập đánh dấu `meta: { auth: true }`.
-- Admin chỉ quản trị: menu `ADMIN_NAV` (Tổng quan, Câu hỏi, Đề thi, Người dùng, Tài khoản), router đưa admin khỏi mọi trang học. Trang học mới không cần xử lý riêng cho admin.
+- Admin chỉ quản trị: menu `ADMIN_NAV` (Tổng quan, Câu hỏi, Đề thi, Từ vựng, Chất lượng, Người dùng, Tài khoản), router đưa admin khỏi mọi trang học. Trang học mới không cần xử lý riêng cho admin.
 - Dùng `useAsync` (`src/composables`) và `LoadingState` cho trang có tải dữ liệu.
 - Giao diện dựng theo **markup và CSS gốc của toeicmaster.com.vn** (chụp bằng trình duyệt tự động), không tự vẽ:
   - CSS gốc đã lọc nằm ở `src/styles/tm.css` (bọc trong `@layer tm`). Template dùng đúng tên class gốc có hash (vd. `ulbD1q_score`, `mjCUuq_ticket`); class có dấu `-` phải để trong ngoặc kép khi dùng `:class`.

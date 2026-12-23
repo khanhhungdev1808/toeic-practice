@@ -51,6 +51,8 @@ function startResize(e: PointerEvent) {
 }
 
 const items = computed(() => (auth.isAdmin ? ADMIN_NAV : NAV))
+// Thanh đáy điện thoại chỉ đủ 6 ô: admin mở Tài khoản bằng nút avatar ở thanh trên
+const mobileItems = computed(() => (auth.isAdmin ? ADMIN_NAV.filter((i) => i.to !== '/tai-khoan') : NAV))
 const home = computed(() => (auth.isAdmin ? '/admin' : '/hom-nay'))
 const isActive = (item: NavItem) => route.path === item.to || item.match.some((m) => route.path === m || route.path.startsWith(m + '/'))
 const initial = computed(() => (auth.user?.name ?? 'K').trim().charAt(0).toUpperCase())
@@ -115,7 +117,7 @@ onUnmounted(() => document.documentElement.style.removeProperty('--sidebar-width
 
     <!-- Thanh tab dưới đáy cho điện thoại -->
     <ul class="cJzEcG_mobileNavList">
-      <li v-for="item in items" :key="item.to" class="cJzEcG_mobileNavItem">
+      <li v-for="item in mobileItems" :key="item.to" class="cJzEcG_mobileNavItem">
         <RouterLink :to="item.to" class="cJzEcG_mobileNavLink" :class="{ cJzEcG_mobileActive: isActive(item) }">
           <div class="cJzEcG_mobileIconWrapper">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="item.icon" />

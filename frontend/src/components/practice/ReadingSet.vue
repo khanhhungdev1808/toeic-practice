@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ReportButton from '@/components/ReportButton.vue'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import type { Question, QuestionGroup } from '@/api/types'
 import BookmarkButton from '@/components/practice/BookmarkButton.vue'
@@ -507,6 +508,7 @@ const perQuestion = computed(() => (props.done && props.seconds ? Math.max(1, Ma
                     </div>
                   </div>
                 </details>
+                <ReportButton :question-id="q.id" />
               </div>
 
               <p v-if="part === 7 && pickHit(q) !== null" class="bUxhVG_pickVerdict" :class="pickHit(q) ? 'bUxhVG_pickVerdictHit' : 'bUxhVG_pickVerdictMiss'">

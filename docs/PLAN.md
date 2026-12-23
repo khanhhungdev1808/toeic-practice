@@ -169,4 +169,4 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
 - [x] Chọn câu cho đề bằng tìm kiếm, sắp theo khối nhóm, cảnh báo thiếu dữ liệu và đề đã có người làm
 - [x] Sửa lỗi xóa trắng một ô trong form câu hỏi nhưng không lưu
 - [x] Đợt 2: Tổng quan (`/admin`), Người dùng (tiến độ, khóa, đặt lại mật khẩu tạm); câu hỏi chuyển sang `/admin/cau-hoi`
-- [ ] Đợt 3: báo lỗi câu hỏi, câu nhiều người sai, quản lý từ vựng
+- [x] Đợt 3: nút "Báo lỗi câu này" (`question_reports`), trang Chất lượng (báo lỗi, câu từ 5 lượt có ≥70% sai), trang Từ vựng (chủ đề, từ, nhập CSV)
