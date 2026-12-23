@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { BookOpen, CornerDownLeft, FileText, Search } from 'lucide-vue-next'
+import { CornerDownLeft, Search } from 'lucide-vue-next'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '@/api/client'
 import type { Test, Topic } from '@/api/types'
 import { ADMIN_NAV, NAV } from '@/components/shell/navItems'
+import TmIcon from '@/components/tm/TmIcon.vue'
+import { I } from '@/lib/tmIcons'
 import { useAuthStore } from '@/stores/auth'
 
 /**
@@ -42,9 +44,9 @@ const results = computed(() => {
   const nav = auth.isAdmin ? [...NAV, ADMIN_NAV] : NAV
   const all = [
     ...nav.map((n) => ({ to: n.to, label: n.label, group: 'Trang', icon: n.icon })),
-    ...extraPages.map((p) => ({ ...p, group: 'Trang', icon: BookOpen })),
-    ...tests.value.map((t) => ({ to: `/de-thi/${t.slug}`, label: t.title, group: 'Đề thi', icon: FileText })),
-    ...topics.value.map((t) => ({ to: `/tu-vung/${t.slug}`, label: `${t.name} · ${t.words_count} từ`, group: 'Chủ đề từ vựng', icon: BookOpen })),
+    ...extraPages.map((p) => ({ ...p, group: 'Trang', icon: I.book })),
+    ...tests.value.map((t) => ({ to: `/de-thi/${t.slug}`, label: t.title, group: 'Đề thi', icon: I.fileText })),
+    ...topics.value.map((t) => ({ to: `/tu-vung/${t.slug}`, label: `${t.name} · ${t.words_count} từ`, group: 'Chủ đề từ vựng', icon: I.book })),
   ]
   return (q ? all.filter((r) => plain(r.label).includes(q)) : all.slice(0, 16)).slice(0, 40)
 })
@@ -102,7 +104,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
                 <button class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left"
                   :class="i === active ? 'bg-brand-50 text-brand-700' : 'hover:bg-hover'"
                   @mouseenter="active = i" @click="go(i)">
-                  <component :is="r.icon" class="size-[18px] shrink-0 opacity-70" />
+                  <!-- icon là chuỗi path SVG (giống sidebar), không phải component Vue -->
+                  <TmIcon :d="r.icon" :size="18" class="shrink-0 opacity-70" />
                   <span class="flex-1 truncate">{{ r.label }}</span>
                   <CornerDownLeft v-if="i === active" class="size-4 opacity-60" />
                 </button>
