@@ -109,7 +109,7 @@ Tài khoản mẫu (cả hai cách):
 - [docs/IMPORT_FORMAT.md](docs/IMPORT_FORMAT.md): định dạng file đề và cách nhập đề
 
 ## Nguồn dữ liệu
-Câu hỏi Part 5 và từ vựng được trích từ bản sao giao diện toeicmaster.com.vn, với sự cho phép của chủ trang (xem `scripts/extract_data.py`). Đề mẫu 7 Part do Claude tự soạn, audio tạo bằng giọng đọc máy (`scripts/generate_audio.py`). Đề lấy từ sách có bản quyền để trong `backend/database/private-data/` (không đưa lên GitHub). Điểm quy đổi chỉ là ước tính, không phải bảng chính thức của ETS.
+Dự án học tập, phi thương mại, không liên quan đến toeicmaster.com.vn. Giao diện (CSS, hình ảnh), câu hỏi Part 5 và từ vựng được lấy từ trang đó (xem `scripts/extract_data.py`); bản quyền các nội dung này thuộc về chủ trang. Đề mẫu 7 Part do Claude tự soạn, audio tạo bằng giọng đọc máy (`scripts/generate_audio.py`). Đề lấy từ sách có bản quyền để trong `backend/database/private-data/` (không đưa lên GitHub). Điểm quy đổi chỉ là ước tính, không phải bảng chính thức của ETS.
 
 ## Deploy
 Xem [docs/DEPLOY.md](docs/DEPLOY.md).

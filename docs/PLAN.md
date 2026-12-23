@@ -12,7 +12,7 @@ Làm web luyện TOEIC (giao diện tham khảo toeicmaster.com.vn) để học 
 | SEO | Chưa cần | Không deploy |
 | Đăng nhập | Sanctum, token Bearer lưu ở localStorage | Đơn giản, đúng kiểu API tách riêng |
 | Database | MySQL (Docker), SQLite khi test | MySQL phổ biến ở các công ty PHP tại Việt Nam |
-| Dữ liệu | 285 câu Part 5 + 2.150 từ vựng trích từ bản clone (chủ trang cho phép) | Đề Full 200 câu và audio không có trong bản clone |
+| Dữ liệu | 285 câu Part 5 + 2.150 từ vựng trích từ toeicmaster.com.vn (bản quyền thuộc chủ trang) | Đề Full 200 câu và audio không có trong bản clone |
 | Điểm | Bảng quy đổi ước tính, nội suy tuyến tính | ETS không công bố bảng chính thức |
 
 ## Tiến độ
