@@ -62,4 +62,14 @@ class ProductionSafetyTest extends TestCase
         $learner = User::factory()->create();
         $this->artisan("app:create-admin {$learner->email}")->expectsQuestion('Mật khẩu (ít nhất 12 ký tự)', 'a-long-password')->assertFailed();
     }
+
+    public function test_demo_accounts_command_creates_one_admin_and_two_learners(): void
+    {
+        $this->artisan('app:demo-accounts')->assertSuccessful();
+        $this->artisan('app:demo-accounts')->assertSuccessful();
+
+        $this->assertDatabaseCount('users', 3);
+        $this->assertSame(1, User::where('role', 'admin')->count());
+        $this->postJson('/api/login', ['email' => 'admin@demo.test', 'password' => 'password'])->assertUnprocessable();
+    }
 }

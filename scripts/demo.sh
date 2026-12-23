@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Bật/tắt bản demo công khai tạm thời. Hướng dẫn: docs/DEPLOY.md
 #   ./scripts/demo.sh          bật, in ra link
-#   ./scripts/demo.sh admin    tạo tài khoản quản trị cho bản demo
+#   ./scripts/demo.sh accounts tạo 1 admin và 2 học viên, mật khẩu ngẫu nhiên
+#   ./scripts/demo.sh admin    tạo thêm tài khoản quản trị với email của bạn
 #   ./scripts/demo.sh stop     tắt (dữ liệu demo vẫn giữ)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -24,12 +25,13 @@ dc() { docker compose -p toeic-demo -f docker-compose.prod.yml -f docker-compose
 
 case "${1:-start}" in
   stop) dc down; echo "Đã tắt demo."; exit 0 ;;
+  accounts) dc exec app php artisan app:demo-accounts; exit 0 ;;
   admin)
     read -rp "Email quản trị: " email
     dc exec app php artisan app:create-admin "$email"
     exit 0 ;;
   start) ;;
-  *) echo "Dùng: $0 [start|admin|stop]" >&2; exit 1 ;;
+  *) echo "Dùng: $0 [start|accounts|admin|stop]" >&2; exit 1 ;;
 esac
 
 echo "Đang build (lần đầu mất vài phút)..."

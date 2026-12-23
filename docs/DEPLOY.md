@@ -7,7 +7,7 @@
 App chạy trên máy bạn (cần Docker), Cloudflare cấp một link tạm `https://....trycloudflare.com`.
 ```bash
 ./scripts/demo.sh          # bật, in ra link
-./scripts/demo.sh admin    # tạo tài khoản quản trị (lần đầu)
+./scripts/demo.sh accounts # tạo 1 admin và 2 học viên, in mật khẩu ra màn hình
 ./scripts/demo.sh stop     # tắt ngay khi demo xong
 ```
 - Máy tắt hoặc ngủ là link chết. Mỗi lần bật lại được link khác.
