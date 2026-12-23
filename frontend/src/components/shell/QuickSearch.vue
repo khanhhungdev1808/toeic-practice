@@ -75,18 +75,26 @@ const COMMANDS: Command[] = [
   cmd({ path: '/tai-khoan', hash: '#giao-dien' }, 'Cài đặt giao diện & chủ đề', 'Chế độ sáng/tối, màu chủ đạo, cỡ chữ', 'Giao diện', I.palette, 'Cài đặt cá nhân'),
 ]
 
+const ADMIN_COMMANDS: Command[] = [
+  cmd('/admin', 'Câu hỏi', 'Thêm, sửa, xóa câu hỏi', 'Quản trị', I.help, NAVI),
+  cmd('/admin/cau-hoi/new', 'Thêm câu hỏi', 'Tạo câu mới, kèm audio và ảnh', 'Quản trị', I.plus, NAVI),
+  cmd('/admin/de-thi', 'Đề thi', 'Thêm, sửa, ẩn đề', 'Quản trị', I.fileText, NAVI),
+  cmd('/tai-khoan', 'Tài khoản', 'Giao diện, tên hiển thị, đăng xuất', 'Tài khoản', I.user, NAVI),
+]
+
 /** Bỏ dấu tiếng Việt để gõ "de thi" vẫn ra "Đề thi" */
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase()
 
 const results = computed(() => {
-  const admin = auth.isAdmin ? [cmd('/admin', 'Quản trị', 'Thêm, sửa câu hỏi và đề thi', 'Admin', I.shield, NAVI)] : []
   const q = plain(query.value.trim())
-  if (!q) return [...COMMANDS, ...admin]
+  const match = (c: Command) => plain(`${c.title} ${c.desc} ${c.group} ${c.tag}`).includes(q)
+  if (auth.isAdmin) return ADMIN_COMMANDS.filter(match)
+  if (!q) return COMMANDS
   const extra = [
     ...tests.value.map((t) => cmd(`/de-thi/${t.slug}`, t.title, `${t.questions_count ?? 0} câu · ${t.duration_minutes} phút`, 'Đề thi', I.fileText, EXAM)),
     ...topics.value.map((t) => cmd({ path: '/hoc/tra-tu', query: { topic: t.slug } }, t.name, `${t.words_count} từ vựng`, 'Chủ đề', I.vocab, TOOL)),
   ]
-  return [...COMMANDS, ...admin, ...extra].filter((c) => plain(`${c.title} ${c.desc} ${c.group} ${c.tag}`).includes(q))
+  return [...COMMANDS, ...extra].filter(match)
 })
 watch(query, () => (active.value = 0))
 watch(active, async () => {
@@ -100,7 +108,7 @@ watch(open, async (v) => {
   active.value = 0
   await nextTick()
   input.value?.focus()
-  if (!loaded) {
+  if (!loaded && !auth.isAdmin) {
     loaded = true
     try {
       const [t, tp] = await Promise.all([api.get('/tests'), api.get('/topics')])

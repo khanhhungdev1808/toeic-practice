@@ -4,7 +4,6 @@ import { api } from '@/api/client'
 import type { Paginated, QuestionDetail } from '@/api/types'
 import LoadingState from '@/components/LoadingState.vue'
 import { useAsync } from '@/composables/useAsync'
-import AdminNav from './AdminNav.vue'
 
 const result = ref<Paginated<QuestionDetail> | null>(null)
 const search = ref('')
@@ -28,8 +27,8 @@ async function remove(q: QuestionDetail) {
 
 <template>
   <div class="">
-    <h1 class="mb-4 text-4xl font-extrabold tracking-tight">Quản trị</h1>
-    <AdminNav />
+    <h1 class="text-4xl font-extrabold tracking-tight">Câu hỏi</h1>
+    <p class="mt-1 mb-6 text-sm text-fg2">Ngân hàng câu hỏi của hệ thống</p>
     <div class="mb-4 flex flex-wrap gap-3">
       <input v-model="search" class="field max-w-xs" placeholder="Tìm nội dung hoặc mã câu…" @keyup.enter="page = 1; run()" />
       <select v-model="part" class="field max-w-40">

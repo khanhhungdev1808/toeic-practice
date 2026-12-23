@@ -19,15 +19,17 @@ const router = useRouter()
 type Section = 'goal' | 'achievements' | 'appearance' | 'account'
 const route = useRoute()
 // Menu bánh răng mở thẳng nhóm Giao diện qua /tai-khoan#giao-dien
-const section = ref<Section>(route.hash === '#giao-dien' ? 'appearance' : 'goal')
+const section = ref<Section>(route.hash === '#giao-dien' || auth.isAdmin ? 'appearance' : 'goal')
 // Đang ở trang Tài khoản mà mở từ thanh lệnh thì chỉ hash đổi, component không tạo lại
 watch(() => route.hash, (h) => h === '#giao-dien' && (section.value = 'appearance'))
-const sections: { k: Section; label: string; icon: string }[] = [
+const allSections: { k: Section; label: string; icon: string }[] = [
   { k: 'goal', label: 'Mục tiêu', icon: I.target },
   { k: 'achievements', label: 'Thành tích', icon: I.award },
   { k: 'appearance', label: 'Giao diện', icon: I.palette },
   { k: 'account', label: 'Tài khoản', icon: I.shield },
 ]
+// Admin không học nên không có mục tiêu điểm và thành tích
+const sections = auth.isAdmin ? allSections.filter((s) => s.k === 'appearance' || s.k === 'account') : allSections
 
 /* ---------- Giao diện (bQA-9G_* của trang gốc) ---------- */
 const { state: look, accents } = useAppearance()
@@ -49,6 +51,7 @@ const accentName = computed(() => accents.find((a) => a.key === look.accent)?.na
 const stats = ref<Stats | null>(null)
 const mistakes = ref<number | null>(null)
 onMounted(async () => {
+  if (auth.isAdmin) return
   const [s, m] = await Promise.all([api.get('/me/stats'), api.get('/me/mistakes').catch(() => null)])
   stats.value = s.data
   mistakes.value = m ? (m.data.data ?? m.data).length : null
@@ -108,21 +111,20 @@ const today = new Date().toISOString().slice(0, 10)
             <h1>{{ auth.user?.name }}</h1>
             <span class="VBdWPW_place" aria-hidden="true">Khuê Văn Các · Hà Nội</span>
             <div class="VBdWPW_actions">
-              <TourButton tour="account" class="VBdWPW_edit" />
-              <RouterLink v-if="auth.isAdmin" class="VBdWPW_edit" to="/admin">Trang quản trị <TmIcon :d="I.arrowRight" :size="16" /></RouterLink>
+              <TourButton v-if="!auth.isAdmin" tour="account" class="VBdWPW_edit" />
               <button type="button" class="VBdWPW_edit" @click="section = 'account'">Sửa hồ sơ <TmIcon :d="I.arrowRight" :size="16" /></button>
             </div>
           </div>
         </div>
       </div>
       <div class="VBdWPW_footer">
-        <span class="VBdWPW_fieldHint">Tiến độ lưu trên máy chủ, đăng nhập máy khác vẫn còn.</span>
+        <span v-if="!auth.isAdmin" class="VBdWPW_fieldHint">Tiến độ lưu trên máy chủ, đăng nhập máy khác vẫn còn.</span>
         <span class="VBdWPW_fieldHint">{{ auth.user?.email }}</span>
       </div>
     </header>
 
     <nav class="VBdWPW_sectionNav" aria-label="Nhóm trên trang">
-      <div class="VBdWPW_sectionNavInner" style="grid-template-columns: repeat(4, minmax(0, 1fr))">
+      <div class="VBdWPW_sectionNavInner" :style="{ gridTemplateColumns: `repeat(${sections.length}, minmax(0, 1fr))` }">
         <a v-for="s in sections" :key="s.k" :href="`#profile-${s.k}`" class="VBdWPW_sectionNavChip" :aria-current="section === s.k" @click.prevent="section = s.k">
           <TmIcon :d="s.icon" :size="18" />{{ s.label }}
         </a>

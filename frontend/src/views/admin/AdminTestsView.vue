@@ -2,7 +2,6 @@
 import { onMounted, reactive, ref } from 'vue'
 import { api, errorMessage } from '@/api/client'
 import type { Test } from '@/api/types'
-import AdminNav from './AdminNav.vue'
 
 /** Danh sách đề + form tạo/sửa đề (nhập ID câu hỏi theo thứ tự) */
 const tests = ref<Test[]>([])
@@ -48,8 +47,8 @@ async function remove(t: Test) {
 
 <template>
   <div class="">
-    <h1 class="mb-4 text-4xl font-extrabold tracking-tight">Quản trị</h1>
-    <AdminNav />
+    <h1 class="text-4xl font-extrabold tracking-tight">Đề thi</h1>
+    <p class="mt-1 mb-6 text-sm text-fg2">Tạo đề, sắp câu và ẩn/hiện đề</p>
     <div class="mb-4 flex justify-end"><button class="btn-teal" @click="edit()">+ Thêm đề</button></div>
 
     <form v-if="editing" class="panel mb-6 space-y-4 p-6" @submit.prevent="save">

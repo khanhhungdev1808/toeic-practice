@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 import LogoMark from '@/components/LogoMark.vue'
 import PersonalPopover from '@/components/shell/PersonalPopover.vue'
 import QuickSearch from '@/components/shell/QuickSearch.vue'
-import { ADMIN_NAV, GEAR, NAV } from '@/components/shell/navItems'
+import { ADMIN_NAV, GEAR, NAV, type NavItem } from '@/components/shell/navItems'
 import { quickSearchOpen } from '@/composables/useQuickSearch'
 import { useAuthStore } from '@/stores/auth'
 
@@ -50,8 +50,10 @@ function startResize(e: PointerEvent) {
   e.preventDefault()
 }
 
-const items = computed(() => (auth.isAdmin ? [...NAV, ADMIN_NAV] : NAV))
-const isActive = (match: string[]) => match.some((m) => route.path === m || route.path.startsWith(m + '/'))
+const items = computed(() => (auth.isAdmin ? ADMIN_NAV : NAV))
+const home = computed(() => (auth.isAdmin ? '/admin' : '/hom-nay'))
+// '/admin' chỉ khớp đúng chính nó, nếu không sẽ sáng cả khi đang ở /admin/de-thi
+const isActive = (item: NavItem) => route.path === item.to || item.match.some((m) => (m !== '/admin' && route.path === m) || route.path.startsWith(m + '/'))
 const initial = computed(() => (auth.user?.name ?? 'K').trim().charAt(0).toUpperCase())
 const isMac = navigator.platform.toLowerCase().includes('mac')
 
@@ -62,7 +64,7 @@ onUnmounted(() => document.documentElement.style.removeProperty('--sidebar-width
 <template>
   <!-- Thanh tiện ích trên cùng (chỉ hiện ở màn hình nhỏ) -->
   <nav aria-label="Tiện ích cá nhân" class="_7aUMNa_bar">
-    <RouterLink class="_7aUMNa_brand" to="/hom-nay"><LogoMark :size="32" /><span class="_7aUMNa_brandName">TOEIC Practice</span></RouterLink>
+    <RouterLink class="_7aUMNa_brand" :to="home"><LogoMark :size="32" /><span class="_7aUMNa_brandName">TOEIC Practice</span></RouterLink>
     <div class="_7aUMNa_actions">
       <button type="button" class="_7aUMNa_iconBtn" aria-label="Tìm nhanh" @click="quickSearchOpen = true">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
@@ -83,10 +85,10 @@ onUnmounted(() => document.documentElement.style.removeProperty('--sidebar-width
   <nav aria-label="Menu chính" class="cJzEcG_navbar" :class="{ cJzEcG_collapsed: collapsed, cJzEcG_resizing: resizing }">
     <div class="cJzEcG_resizer" title="Kéo để thay đổi kích thước" @pointerdown="startResize" />
     <div class="cJzEcG_logoArea">
-      <RouterLink to="/hom-nay" class="cJzEcG_logoIcon"><LogoMark /></RouterLink>
+      <RouterLink :to="home" class="cJzEcG_logoIcon"><LogoMark /></RouterLink>
       <div class="cJzEcG_logoText">
         <span class="cJzEcG_brandName">TOEIC Practice</span>
-        <span class="cJzEcG_brandSub">Luyện thi TOEIC Nghe – Đọc</span>
+        <span class="cJzEcG_brandSub">{{ auth.isAdmin ? 'Quản trị hệ thống' : 'Luyện thi TOEIC Nghe – Đọc' }}</span>
       </div>
     </div>
 
@@ -101,12 +103,12 @@ onUnmounted(() => document.documentElement.style.removeProperty('--sidebar-width
     <div class="cJzEcG_navGroups">
       <ul class="cJzEcG_navList">
         <li v-for="item in items" :key="item.to" class="cJzEcG_navItem">
-          <RouterLink :to="item.to" class="cJzEcG_navLink" :class="{ cJzEcG_active: isActive(item.match) }" :title="item.label">
+          <RouterLink :to="item.to" class="cJzEcG_navLink" :class="{ cJzEcG_active: isActive(item) }" :title="item.label">
             <div class="cJzEcG_iconWrapper">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="item.icon" />
             </div>
             <span class="cJzEcG_label">{{ item.label }}</span>
-            <div v-if="isActive(item.match)" class="cJzEcG_indicator" />
+            <div v-if="isActive(item)" class="cJzEcG_indicator" />
           </RouterLink>
         </li>
       </ul>
@@ -114,8 +116,8 @@ onUnmounted(() => document.documentElement.style.removeProperty('--sidebar-width
 
     <!-- Thanh tab dưới đáy cho điện thoại -->
     <ul class="cJzEcG_mobileNavList">
-      <li v-for="item in NAV" :key="item.to" class="cJzEcG_mobileNavItem">
-        <RouterLink :to="item.to" class="cJzEcG_mobileNavLink" :class="{ cJzEcG_mobileActive: isActive(item.match) }">
+      <li v-for="item in items" :key="item.to" class="cJzEcG_mobileNavItem">
+        <RouterLink :to="item.to" class="cJzEcG_mobileNavLink" :class="{ cJzEcG_mobileActive: isActive(item) }">
           <div class="cJzEcG_mobileIconWrapper">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="item.icon" />
           </div>

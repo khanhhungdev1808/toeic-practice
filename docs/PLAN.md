@@ -162,3 +162,7 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
 ## Giai đoạn 24: Hướng dẫn từng trang
 - [x] Nút "Hướng dẫn" ở Hôm nay, Luyện tập, Tiến độ, Lộ trình, Học (từ vựng, bài học, ngữ pháp, mẹo, sổ tay), Đề thi, Tài khoản (markup gốc _4qwFvq_*)
 - Không làm: linh vật và nút đổi tiếng Anh của trang gốc
+
+## Giai đoạn 25: Tách khu quản trị
+- [x] Admin chỉ có Câu hỏi, Đề thi, Tài khoản (giao diện, tài khoản); bỏ các trang học, tra từ, hướng dẫn
+- [ ] Sửa được đoạn văn / audio dùng chung của Part 3, 4, 6, 7 (bảng `question_groups`)

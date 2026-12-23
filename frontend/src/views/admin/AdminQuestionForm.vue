@@ -2,7 +2,6 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api, errorMessage } from '@/api/client'
-import AdminNav from './AdminNav.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -63,7 +62,7 @@ async function save() {
 <template>
   <div class="mx-auto max-w-3xl">
     <h1 class="mb-4 text-4xl font-extrabold tracking-tight">{{ isNew ? 'Thêm câu hỏi' : 'Sửa câu hỏi' }}</h1>
-    <AdminNav />
+    
     <form class="panel space-y-4 p-6" @submit.prevent="save">
       <p v-if="error" class="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{{ error }}</p>
       <div class="grid gap-4 sm:grid-cols-4">

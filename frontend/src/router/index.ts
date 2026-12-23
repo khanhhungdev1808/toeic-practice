@@ -74,6 +74,8 @@ router.beforeEach(async (to) => {
   if (to.meta.auth && !auth.isLoggedIn) return { name: 'login', query: { redirect: to.fullPath } }
   if (to.meta.guest && auth.isLoggedIn) return { name: 'today' }
   if (to.meta.admin && !auth.isAdmin) return { name: 'today' }
+  // Admin chỉ dùng khu quản trị và trang tài khoản; mọi trang học đều đưa về quản trị
+  if (auth.isAdmin && !to.meta.admin && to.name !== 'account' && to.name !== 'not-found') return { name: 'admin' }
   // đã đăng nhập thì trang chủ là trang "Hôm nay"
   if (to.name === 'home' && auth.isLoggedIn) return { name: 'today' }
 })
