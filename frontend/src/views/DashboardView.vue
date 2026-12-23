@@ -11,6 +11,7 @@ import { api } from '@/api/client'
 import type { Attempt, Stats, WritingSubmission } from '@/api/types'
 import LoadingState from '@/components/LoadingState.vue'
 import ActualScoreCard from '@/components/stats/ActualScoreCard.vue'
+import TourButton from '@/components/tour/TourButton.vue'
 import TmIcon from '@/components/tm/TmIcon.vue'
 import { useAsync } from '@/composables/useAsync'
 import { catHint, catLabel } from '@/lib/categories'
@@ -124,6 +125,7 @@ const fmt = (d: string) => new Date(d).toLocaleString('vi-VN', { dateStyle: 'sho
       <!-- Vé dự đoán điểm -->
       <header class="mjCUuq_ticket">
         <div class="mjCUuq_scene">
+          <TourButton tour="stats" class="_8aEwW_tourButton" style="top: auto; bottom: 12px" />
           <span class="mjCUuq_stamp" aria-hidden="true">Ga Đà Lạt</span>
           <div class="mjCUuq_forecast">
             <p class="mjCUuq_route">Hành trình TOEIC</p>

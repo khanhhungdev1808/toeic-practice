@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TourButton from '@/components/tour/TourButton.vue'
 import { useRouter } from 'vue-router'
 import { quickSearchOpen } from '@/composables/useQuickSearch'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -122,6 +123,7 @@ const accuracyText = computed(() => (stats.value?.accuracy == null ? '—' : `${
 
     <!-- Bưu thiếp Hội An: bước đang cần làm -->
     <section class="_8aEwW_postcard" aria-labelledby="home-title">
+      <TourButton tour="today" class="_8aEwW_tourButton" />
       <div class="_8aEwW_landscape" style="background-image: url('/journey/hoi-an.svg')" />
       <div class="_8aEwW_focusCopy">
         <template v-if="current">

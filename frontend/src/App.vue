@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import AppShell from '@/components/shell/AppShell.vue'
+import PageTour from '@/components/tour/PageTour.vue'
 import WordLookup from '@/components/WordLookup.vue'
 
 const route = useRoute()
@@ -14,5 +15,6 @@ const layout = computed(() => route.meta.layout ?? 'app')
   <RouterView v-if="layout === 'bare'" />
   <AppShell v-else><RouterView /></AppShell>
   <!-- Phòng thi thật không cho tra từ: tra được thì điểm thi không còn đúng sức -->
+  <PageTour />
   <WordLookup v-if="route.name !== 'exam'" />
 </template>

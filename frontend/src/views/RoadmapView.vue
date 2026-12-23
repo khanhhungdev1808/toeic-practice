@@ -5,6 +5,7 @@ import type { Stats } from '@/api/types'
 import LoadingState from '@/components/LoadingState.vue'
 import PlanForm from '@/components/roadmap/PlanForm.vue'
 import TopicMap from '@/components/roadmap/TopicMap.vue'
+import TourButton from '@/components/tour/TourButton.vue'
 import TmIcon from '@/components/tm/TmIcon.vue'
 import { useAsync } from '@/composables/useAsync'
 import { quickSearchOpen } from '@/composables/useQuickSearch'
@@ -136,6 +137,7 @@ function saved(p: StudyPlan) {
               <span class="ZYEe4a_hideOnPhone">{{ start.source === 'guess' ? ' (tạm đoán ~450)' : start.source === 'predicted' ? ' (điểm dự đoán)' : ' (bạn nhập)' }}</span>
               · <button type="button" class="ZYEe4a_inlineLinkBtn" @click="editing = true">Nhập điểm</button>
             </p>
+            <TourButton tour="roadmap" class="s2VTia_launch" />
             <div class="ZYEe4a_routeCount">
               <progress class="ZYEe4a_routeProgress" :value="doneTasks" :max="allTasks.length || 1" />
               <span>{{ doneTasks }}/{{ allTasks.length }} nhiệm vụ</span>
@@ -251,7 +253,7 @@ function saved(p: StudyPlan) {
           <TopicMap :cats="cats" :stats="stats" />
         </details>
 
-        <details class="ZYEe4a_topicMap" :open="sections.weeks" @toggle="sections.weeks = ($event.target as HTMLDetailsElement).open">
+        <details class="ZYEe4a_topicMap" data-tour="weeks" :open="sections.weeks" @toggle="sections.weeks = ($event.target as HTMLDetailsElement).open">
           <summary class="ZYEe4a_topicMapHeader"><h2 class="ZYEe4a_timelineTitle"><TmIcon :d="I.map" :size="18" /> Lịch học từng tuần</h2><TmIcon :d="I.chevronDown" :size="18" /></summary>
           <div class="ZYEe4a_roadmapToolbar">
             <button type="button" class="ZYEe4a_syncBtn" @click="jumpToToday">Về hôm nay</button>

@@ -41,6 +41,7 @@ Hướng dẫn cho Claude (và người) khi làm việc với repo này.
 - Đề thi: `views/ExamHubView.vue` (`/de-thi`), "Kho đề" `views/TestsView.vue` (`/de-thi/kho`). Kiểu thi `lc`/`rc`/`mini` khai báo ở `lib/testSources.ts` và phải khớp `SectionService` (backend); bộ câu chọn cố định, không ngẫu nhiên, vì lúc nộp và xem lại chọn lại từ đề.
 - Lộ trình học: `views/RoadmapView.vue` (`/lo-trinh`), form và bản đồ chủ đề ở `components/roadmap/`. Lịch xếp ở backend (`StudyPlanService`); nhiệm vụ của một ngày được chốt khi ngày đó tới. Gộp dạng câu trùng nghĩa bằng `lib/topics.ts`.
 - Tra từ khi nhấp đúp: `components/WordLookup.vue` (gắn ở App, tắt ở phòng thi), `DictionaryService`. Từ điển GPL của Hồ Ngọc Đức nạp bằng `php artisan dictionary:import`, không commit file từ điển.
+- Nút "Hướng dẫn": nội dung từng bước ở `lib/tours.ts` (chỉ vào phần tử bằng CSS selector, đổi class thì sửa ở đó), hiển thị bằng `components/tour/PageTour.vue`.
 - Mốc đạt của chuyên đề: `passMark(part)` trong `lib/practice.ts`, tính theo điểm mục tiêu (cách của trang gốc); cần đủ 10 câu mới xét đạt hay chưa. Số câu cần đúng cho mục tiêu lấy từ `GET /score/target`, không viết bảng riêng ở frontend.
 - Ôn từ vựng: gọi `reviewWord(word, remembered)` (`lib/words.ts`), backend xếp hộp Leitner trong `LeitnerService`.
 - Thanh tab theo khu: `PracticeTabs.vue` (Luyện tập), `views/learn/LearnTabs.vue` (Học); markup `sm0v6q_*`.

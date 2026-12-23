@@ -158,3 +158,7 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
 - [x] Popup tra từ Anh–Việt (markup gốc u3j9Mq_*), phát âm US/UK, lưu vào Flashcards
 - [x] Từ điển offline ~108.000 mục: `php artisan dictionary:import`
 - [x] Tắt trong phòng thi
+
+## Giai đoạn 24: Hướng dẫn từng trang
+- [x] Nút "Hướng dẫn" ở Hôm nay, Luyện tập, Tiến độ, Lộ trình (markup gốc _4qwFvq_*)
+- Không làm: linh vật và nút đổi tiếng Anh của trang gốc

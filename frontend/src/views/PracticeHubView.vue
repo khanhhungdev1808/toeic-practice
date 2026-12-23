@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { api } from '@/api/client'
 import type { Stats } from '@/api/types'
 import PracticeTabs from '@/components/PracticeTabs.vue'
+import TourButton from '@/components/tour/TourButton.vue'
 import TmIcon from '@/components/tm/TmIcon.vue'
 import { catLabel } from '@/lib/categories'
 import { JOURNEY, PARTS, partInfo } from '@/lib/places'
@@ -83,6 +84,7 @@ const extras = [
       <p class="iO-g2q_progressNote">
         {{ auth.user?.target_score ? `Mục tiêu ${auth.user.target_score}` : 'Luyện theo Part' }}<span>{{ passedTotal }}/{{ topicTotal }} chuyên đề đạt mốc</span>
       </p>
+      <TourButton tour="practice" class="s2VTia_launch" />
     </header>
 
     <section class="iO-g2q_picks" aria-label="Gợi ý luyện hôm nay">

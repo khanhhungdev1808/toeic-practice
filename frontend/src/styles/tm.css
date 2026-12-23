@@ -880,6 +880,29 @@ a.VBdWPW_badgeCard:hover {border-color:rgba(var(--primary-rgb), .45);transform:t
 ._HPoxa_compact[data-source=try] {justify-content:center}
 ._HPoxa_compact[data-source=try] ._HPoxa_facebook {background:color-mix(in srgb, var(--accent) 6%, var(--surface));padding-inline:16px}
 @media (max-width:640px) { ._HPoxa_groups {grid-template-columns:minmax(0,1fr);gap:10px} ._HPoxa_channel {padding:12px} ._HPoxa_compact ._HPoxa_channel {gap:6px;padding-inline:9px} }
+.PvW-1W_card {overflow-wrap:anywhere;border:1px solid var(--border);background:var(--surface-card);min-width:0;height:100%;box-shadow:none;border-radius:20px;flex-direction:column;gap:14px;padding:18px 20px;display:flex}
+.PvW-1W_head {flex-wrap:wrap;align-items:center;gap:8px;display:flex}
+.PvW-1W_headIcon {width:30px;height:30px;color:var(--primary);background:rgba(var(--primary-rgb), .1);border-radius:10px;place-items:center;display:grid}
+.PvW-1W_headLabel {letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary);font-size:.75rem;font-weight:800}
+.PvW-1W_sourceBadge {color:var(--text-tertiary);background:var(--surface-sunken);border-radius:999px;padding:2px 8px;font-size:.68rem;font-weight:600}
+.PvW-1W_scoreBlock {flex-direction:column;align-items:flex-start;gap:8px;display:flex}
+.PvW-1W_predictedScore {letter-spacing:-.03em;color:var(--foreground);font-variant-numeric:tabular-nums;margin:0;font-size:2.5rem;font-weight:900;line-height:1}
+.PvW-1W_predictedEmpty {color:var(--text-tertiary);font-size:1.6rem}
+.PvW-1W_outOf {letter-spacing:0;color:var(--text-tertiary);margin-left:6px;font-size:.95rem;font-weight:700}
+.PvW-1W_targetDelta {color:var(--primary);background:rgba(var(--primary-rgb), .09);border-radius:999px;align-items:center;gap:5px;padding:4px 10px;font-size:.78rem;font-weight:700;display:inline-flex}
+.PvW-1W_targetDelta.PvW-1W_onTrack {color:var(--success-text);background:rgba(var(--success-rgb), .12)}
+.PvW-1W_progressLine {color:var(--text-secondary);font-size:.8rem;font-weight:600}
+.PvW-1W_progressUp {color:var(--success-text)}
+.PvW-1W_focus {--tone:var(--warning);background:var(--surface-sunken);border-radius:16px;flex-direction:column;gap:3px;margin-top:auto;padding:14px 14px 14px 18px;display:flex;position:relative;overflow:hidden}
+.PvW-1W_focus:before {content:"";background:var(--tone);border-radius:0 4px 4px 0;width:4px;position:absolute;top:12px;bottom:12px;left:0}
+.PvW-1W_focusEyebrow {letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);font-size:.68rem;font-weight:800}
+.PvW-1W_focusTitle {color:var(--foreground);font-size:.95rem;font-weight:800;line-height:1.35}
+.PvW-1W_focusSub {color:var(--text-secondary);font-size:.8rem;line-height:1.45}
+.PvW-1W_remedyBtn {width:fit-content;max-width:100%;min-height:44px;color:var(--primary);background:var(--surface-card);border:1px solid color-mix(in srgb, var(--primary) 30%, var(--border));border-radius:12px;align-items:center;gap:6px;margin-top:8px;padding:7px 14px;font-size:.84rem;font-weight:700;text-decoration:none;transition:background-color .15s,border-color .15s;display:inline-flex}
+.PvW-1W_remedyBtn:hover {background:rgba(var(--primary-rgb), .07);border-color:var(--primary)}
+@media (max-width:639px) { .PvW-1W_card {border-radius:22px;padding:18px 16px} .PvW-1W_predictedScore {font-size:2.1rem} }
+@media (prefers-reduced-motion:reduce) { .PvW-1W_remedyBtn, .PvW-1W_remedyBtn:hover {transition:none;transform:none} }
+.PvW-1W_scoreNote {color:var(--text-secondary);margin:0;font-size:.78rem;line-height:1.4}
 @keyframes eKwchW_fadeIn {0%{opacity:0}to{opacity:1}}
 @keyframes eKwchW_scaleUp {0%{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
 .JzzBgq_readyCard, .JzzBgq_playWrap, .JzzBgq_finishWrap {flex-direction:column;gap:16px;width:100%;max-width:560px;margin:0 auto;display:flex}
@@ -2985,6 +3008,8 @@ p.hFmjpW_checkHint:empty {display:none}
 .CwmjMq_emptyTitle {color:var(--foreground);margin:0 0 .5rem;font-size:1.1rem;font-weight:700}
 .CwmjMq_emptyDesc {color:var(--text-secondary);max-width:480px;margin:0 auto 1.5rem;font-size:.88rem;line-height:1.5}
 .CwmjMq_emptyActions {flex-wrap:wrap;justify-content:center;gap:1rem;display:flex}
+@keyframes Y5GJ6q_press {0%{opacity:0;transform:scale(1.7)rotate(-12deg)}}
+@keyframes Y5GJ6q_appear {0%{opacity:0;transform:translateY(6px)}}
 @keyframes ZhFHEq_pulseDot {0%,to{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.85)}}
 @keyframes ZhFHEq_pulseGlow {0%,to{opacity:1;transform:scale(1)}50%{opacity:.88;transform:scale(.98)}}
 @keyframes ZhFHEq_fadeIn {0%{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
@@ -3747,6 +3772,12 @@ details.njkbDa_fluencyStrip[open] {padding-bottom:14px}
 @container (max-width:400px) { .QUf3mq_labelShort {display:none} .QUf3mq_trigger {gap:4px;padding:0 8px} }
 .JP3jZW_note {border:1px solid rgba(var(--warning-rgb), .4);background:rgba(var(--warning-rgb), .12);color:var(--warning-text);border-radius:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;padding:10px 14px;font-size:.88rem;font-weight:600;line-height:1.45;display:flex}
 .JP3jZW_backBtn {min-height:44px;color:inherit;font:inherit;cursor:pointer;background:0 0;border:1px solid;border-radius:999px;padding:0 16px;font-weight:700}
+.zMTV9q_link {border:1px solid var(--border);background:var(--surface-hover);color:var(--foreground);border-radius:14px;align-items:center;gap:10px;padding:10px 14px;font-size:.95rem;text-decoration:none;display:flex}
+.zMTV9q_link:hover {border-color:var(--primary)}
+.zMTV9q_icon {color:var(--primary);display:inline-flex}
+.zMTV9q_text {flex:1;min-width:0}
+.zMTV9q_text strong {font-weight:700}
+.zMTV9q_cta {color:var(--primary);white-space:nowrap;align-items:center;gap:4px;font-weight:600;display:inline-flex}
 .ILpuCq_browser {width:100%}
 .ILpuCq_summary {color:#fff;background:var(--primary-fill);cursor:pointer;border-radius:12px;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:0 16px;font-size:.88rem;font-weight:700;list-style:none;transition:background-color .15s,border-color .15s;display:inline-flex}
 .ILpuCq_summary::-webkit-details-marker {display:none}
