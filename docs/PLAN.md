@@ -153,3 +153,8 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
 - [x] `/lo-trinh`: nhiệm vụ hôm nay, lịch tuần, buổi kế tiếp, điểm số và tiến độ, bản đồ chủ đề, lịch từng tuần, form chỉnh sửa
 - [x] Backend: `study_plans`, `study_plan_days`, `StudyPlanService`; nhiệm vụ tự tính hoàn thành từ hoạt động thật
 - Không làm: gói Pro, xếp hạng, bộ 33 dấu sưu tầm, nút hướng dẫn, chọn luyện thêm Speaking/Writing
+
+## Giai đoạn 23: Nhấp đúp tra từ
+- [x] Popup tra từ Anh–Việt (markup gốc u3j9Mq_*), phát âm US/UK, lưu vào Flashcards
+- [x] Từ điển offline ~108.000 mục: `php artisan dictionary:import`
+- [x] Tắt trong phòng thi

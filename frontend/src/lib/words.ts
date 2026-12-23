@@ -3,10 +3,10 @@ import type { Word } from '@/api/types'
 import { useAuthStore } from '@/stores/auth'
 
 /** Đọc từ bằng giọng đọc có sẵn của trình duyệt (Web Speech API, không cần mạng) */
-export function speak(text: string) {
+export function speak(text: string, lang: 'en-US' | 'en-GB' = 'en-US') {
   if (!('speechSynthesis' in window)) return
   const u = new SpeechSynthesisUtterance(text)
-  u.lang = 'en-US'
+  u.lang = lang
   u.rate = 0.9
   speechSynthesis.cancel()
   speechSynthesis.speak(u)

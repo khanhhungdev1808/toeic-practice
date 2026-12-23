@@ -36,6 +36,7 @@ Route::get('/words', [Api\WordController::class, 'index']);
 Route::get('/words/random', [Api\WordController::class, 'random']);
 Route::get('/words/session', [Api\WordController::class, 'session']);
 Route::post('/words/lookup', [Api\WordController::class, 'lookup']);
+Route::get('/dictionary', [Api\DictionaryController::class, 'show']);
 Route::get('/tests', [Api\TestController::class, 'index']);
 Route::get('/tests/{test:slug}', [Api\TestController::class, 'show']);
 Route::get('/topics', [Api\TopicController::class, 'index']);
@@ -73,6 +74,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/writing/submissions/{submission}/grade', [Api\WritingController::class, 'grade'])->middleware('throttle:10,1');
     Route::put('/words/{word}/progress', [Api\WordProgressController::class, 'update']);
     Route::post('/words/{word}/review', [Api\WordProgressController::class, 'review']);
+    Route::post('/dictionary/save', [Api\DictionaryController::class, 'save']);
     Route::delete('/words/{word}/progress', [Api\WordProgressController::class, 'destroy']);
 
     // --- Quản trị ---
