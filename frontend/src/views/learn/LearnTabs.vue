@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { quickSearchOpen } from '@/composables/useQuickSearch'
+import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import QuickSearch from '@/components/shell/QuickSearch.vue'
 import TmIcon from '@/components/tm/TmIcon.vue'
 import { I } from '@/lib/tmIcons'
 
@@ -15,7 +15,6 @@ const tabs = [
   { to: '/hoc/so-tay', label: 'Sổ tay', icon: I.notebook, match: ['/hoc/so-tay'] },
 ]
 const current = computed(() => tabs.find((t) => t.match.some((m) => route.path === m || (m !== '/hoc' && route.path.startsWith(m + '/'))))?.to)
-const searchOpen = ref(false)
 </script>
 
 <template>
@@ -25,9 +24,8 @@ const searchOpen = ref(false)
         <TmIcon :d="t.icon" />{{ t.label }}
       </RouterLink>
     </nav>
-    <button type="button" class="y11HfG_button" aria-label="Tìm nhanh trang hoặc chuyên đề" @click="searchOpen = true">
+    <button type="button" class="y11HfG_button" aria-label="Tìm nhanh trang hoặc chuyên đề" @click="quickSearchOpen = true">
       <TmIcon :d="I.search" :size="18" />
     </button>
   </div>
-  <QuickSearch v-model:open="searchOpen" />
 </template>

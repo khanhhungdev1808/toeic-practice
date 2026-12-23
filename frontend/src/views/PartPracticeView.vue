@@ -8,7 +8,7 @@ import PartRun from './practice/PartRun.vue'
  * /luyen-tap/part/:part
  * - Không có tham số: trang Part (chọn chuyên đề).
  * - ?category=... | ?mode=mix | ?size=... | ?test=slug: màn làm bài.
- * Tách hai component để mỗi file làm một việc; `:key` buộc tạo lại khi đổi Part.
+ * Tách hai component để mỗi file làm một việc; `:key` buộc tạo lại khi đổi Part hoặc chuyên đề (vd. chọn chuyên đề khác từ thanh lệnh).
  */
 const route = useRoute()
 const part = computed(() => Number(route.params.part))
@@ -16,6 +16,6 @@ const running = computed(() => !!(route.query.category || route.query.mode || ro
 </script>
 
 <template>
-  <PartRun v-if="running" :key="`run-${part}`" :part="part" />
+  <PartRun v-if="running" :key="`run-${part}-${route.query.category ?? ''}`" :part="part" />
   <PartLanding v-else :key="`land-${part}`" :part="part" />
 </template>

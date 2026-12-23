@@ -4,7 +4,7 @@
  * thanh chọn nhóm, mỗi nhóm một section (chỉ hiện nhóm đang chọn, giống bản gốc).
  * Bỏ các phần cần dịch vụ ngoài (Google, cộng đồng, gói Pro); avatar dùng chữ cái đầu thay linh vật.
  */
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api, errorMessage } from '@/api/client'
 import type { Stats } from '@/api/types'
@@ -19,6 +19,8 @@ type Section = 'goal' | 'achievements' | 'appearance' | 'account'
 const route = useRoute()
 // Menu bánh răng mở thẳng nhóm Giao diện qua /tai-khoan#giao-dien
 const section = ref<Section>(route.hash === '#giao-dien' ? 'appearance' : 'goal')
+// Đang ở trang Tài khoản mà mở từ thanh lệnh thì chỉ hash đổi, component không tạo lại
+watch(() => route.hash, (h) => h === '#giao-dien' && (section.value = 'appearance'))
 const sections: { k: Section; label: string; icon: string }[] = [
   { k: 'goal', label: 'Mục tiêu', icon: I.target },
   { k: 'achievements', label: 'Thành tích', icon: I.award },

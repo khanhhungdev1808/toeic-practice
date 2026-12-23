@@ -3,11 +3,11 @@
  * Trang Tiến độ. Markup theo trang thống kê gốc (mjCUuq_*, fy7ncG_* lịch học, CwmjMq_* chủ điểm yếu).
  * Dữ liệu: /me/stats (tổng hợp) và /attempts (lịch sử thi).
  */
+import { quickSearchOpen } from '@/composables/useQuickSearch'
 import { computed, onMounted, ref } from 'vue'
 import { api } from '@/api/client'
 import type { Attempt, Stats, WritingSubmission } from '@/api/types'
 import LoadingState from '@/components/LoadingState.vue'
-import QuickSearch from '@/components/shell/QuickSearch.vue'
 import ActualScoreCard from '@/components/stats/ActualScoreCard.vue'
 import TmIcon from '@/components/tm/TmIcon.vue'
 import { useAsync } from '@/composables/useAsync'
@@ -23,7 +23,6 @@ const history = ref<Attempt[]>([])
 const writings = ref<WritingSubmission[]>([])
 const tab = ref<'stats' | 'history'>('stats')
 const showDetail = ref(false)
-const searchOpen = ref(false)
 
 const { loading, error, run } = useAsync(async () => {
   const [s, h, w] = await Promise.all([api.get('/me/stats'), api.get('/attempts'), api.get('/writing/submissions')])
@@ -114,9 +113,8 @@ const fmt = (d: string) => new Date(d).toLocaleString('vi-VN', { dateStyle: 'sho
       <button type="button" class="sm0v6q_tab" :class="{ sm0v6q_current: tab === 'history' }" @click="tab = 'history'"><TmIcon :d="I.calendar" />Lịch sử thi</button>
       <RouterLink to="/hom-nay" class="sm0v6q_tab"><TmIcon :d="I.map" />Lộ trình học</RouterLink>
     </nav>
-    <button type="button" class="y11HfG_button" aria-label="Tìm nhanh trang hoặc chuyên đề" @click="searchOpen = true"><TmIcon :d="I.search" :size="18" /></button>
+    <button type="button" class="y11HfG_button" aria-label="Tìm nhanh trang hoặc chuyên đề" @click="quickSearchOpen = true"><TmIcon :d="I.search" :size="18" /></button>
   </div>
-  <QuickSearch v-model:open="searchOpen" />
 
   <LoadingState :loading="loading" :error="error">
     <div v-if="stats && tab === 'stats'" class="mjCUuq_container">

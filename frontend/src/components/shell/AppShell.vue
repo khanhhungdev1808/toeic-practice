@@ -5,6 +5,7 @@ import LogoMark from '@/components/LogoMark.vue'
 import PersonalPopover from '@/components/shell/PersonalPopover.vue'
 import QuickSearch from '@/components/shell/QuickSearch.vue'
 import { ADMIN_NAV, GEAR, NAV } from '@/components/shell/navItems'
+import { quickSearchOpen } from '@/composables/useQuickSearch'
 import { useAuthStore } from '@/stores/auth'
 
 /**
@@ -20,7 +21,6 @@ const route = useRoute()
 const COLLAPSED_W = 84
 const width = ref(Number(localStorage.getItem('sidebar_width')) || 260)
 const collapsed = ref(localStorage.getItem('sidebar_collapsed') === '1')
-const searchOpen = ref(false)
 /** Menu bánh răng (cài đặt cá nhân, chế độ tối, màu chủ đề) */
 const personalOpen = ref(false)
 watch(() => route.fullPath, () => (personalOpen.value = false))
@@ -64,7 +64,7 @@ onUnmounted(() => document.documentElement.style.removeProperty('--sidebar-width
   <nav aria-label="Tiện ích cá nhân" class="_7aUMNa_bar">
     <RouterLink class="_7aUMNa_brand" to="/hom-nay"><LogoMark :size="32" /><span class="_7aUMNa_brandName">TOEIC Practice</span></RouterLink>
     <div class="_7aUMNa_actions">
-      <button type="button" class="_7aUMNa_iconBtn" aria-label="Tìm nhanh" @click="searchOpen = true">
+      <button type="button" class="_7aUMNa_iconBtn" aria-label="Tìm nhanh" @click="quickSearchOpen = true">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
       </button>
       <button type="button" class="_7aUMNa_avatarBtn" data-personal-trigger aria-label="Mở cài đặt cá nhân và tài khoản" title="Cài đặt cá nhân" @click="personalOpen = !personalOpen">{{ initial }}</button>
@@ -90,7 +90,7 @@ onUnmounted(() => document.documentElement.style.removeProperty('--sidebar-width
       </div>
     </div>
 
-    <button type="button" class="cJzEcG_searchTrigger" :title="`Tìm kiếm hoặc mở nhanh (${isMac ? '⌘' : 'Ctrl+'}K)`" @click="searchOpen = true">
+    <button type="button" class="cJzEcG_searchTrigger" :title="`Tìm kiếm hoặc mở nhanh (${isMac ? '⌘' : 'Ctrl+'}K)`" @click="quickSearchOpen = true">
       <div class="cJzEcG_searchTriggerLeft">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
         <span class="cJzEcG_searchTriggerText">Tìm nhanh...</span>
@@ -145,6 +145,6 @@ onUnmounted(() => document.documentElement.style.removeProperty('--sidebar-width
     </div>
   </nav>
 
-  <QuickSearch v-model:open="searchOpen" />
+  <QuickSearch />
   <PersonalPopover v-if="personalOpen" :left="(collapsed ? COLLAPSED_W : width) + 12" @close="personalOpen = false" />
 </template>

@@ -5934,8 +5934,35 @@ html[data-focus-mode=on] .sm0v6q_row {display:none}
 @keyframes u3j9Mq_popIn {0%{opacity:0;transform:translate(-50%)scale(.94)}to{opacity:1;transform:translate(-50%)scale(1)}}
 @keyframes u3j9Mq_speakingPulse {0%{transform:scale(1);box-shadow:0 0 #3b82f666}to{transform:scale(1.1);box-shadow:0 0 0 6px #3b82f600}}
 @keyframes u3j9Mq_shimmer {0%{opacity:.4}50%{opacity:.8}to{opacity:.4}}
+._0KULLW_backdrop {-webkit-backdrop-filter:blur(12px);z-index:9999;background:#000000a6;justify-content:center;align-items:flex-start;padding:12vh 20px 20px;animation:.2s cubic-bezier(.16,1,.3,1) _0KULLW_fadeIn;display:flex;position:fixed;inset:0}
 @keyframes _0KULLW_fadeIn {0%{opacity:0}to{opacity:1}}
+._0KULLW_modal {background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);flex-direction:column;width:100%;max-width:640px;animation:.22s cubic-bezier(.16,1,.3,1) _0KULLW_slideDown;display:flex;overflow:hidden;box-shadow:0 24px 64px #00000080,0 0 0 1px #ffffff14}
 @keyframes _0KULLW_slideDown {0%{opacity:0;transform:scale(.96)translateY(-12px)}to{opacity:1;transform:scale(1)translateY(0)}}
+._0KULLW_searchHeader {border-bottom:1px solid var(--border);background:#ffffff05;align-items:center;gap:14px;padding:16px 20px;display:flex}
+._0KULLW_searchIcon {color:var(--text-secondary);flex-shrink:0;align-items:center;display:flex}
+._0KULLW_searchInput {color:var(--foreground);background:0 0;border:none;outline:none;flex:1;font-family:inherit;font-size:1.05rem;font-weight:500}
+._0KULLW_searchInput::placeholder {color:var(--text-tertiary,#71717a)}
+._0KULLW_escBadge {background:var(--surface-sunken);color:var(--text-secondary);border:1px solid var(--border);letter-spacing:.04em;border-radius:6px;padding:3px 7px;font-size:.72rem;font-weight:700}
+._0KULLW_resultsList {flex-direction:column;gap:2px;max-height:380px;padding:10px;display:flex;overflow-y:auto}
+._0KULLW_categoryGroup {margin-bottom:8px}
+._0KULLW_categoryTitle {text-transform:uppercase;letter-spacing:.06em;color:var(--text-secondary);padding:8px 12px 4px;font-size:.72rem;font-weight:800}
+._0KULLW_item {border-radius:var(--radius-md);cursor:pointer;color:inherit;background:0 0;justify-content:space-between;align-items:center;padding:10px 12px;text-decoration:none;transition:all .15s;display:flex}
+._0KULLW_itemLeft {align-items:center;gap:12px;min-width:0;display:flex}
+._0KULLW_itemIcon {background:var(--surface-sunken);width:32px;height:32px;color:var(--foreground);border-radius:8px;flex-shrink:0;justify-content:center;align-items:center;transition:all .15s;display:flex}
+._0KULLW_itemText {flex-direction:column;gap:2px;min-width:0;display:flex}
+._0KULLW_itemTitle {color:var(--foreground);white-space:nowrap;text-overflow:ellipsis;font-size:.92rem;font-weight:600;overflow:hidden}
+._0KULLW_itemDesc {color:var(--text-secondary);white-space:nowrap;text-overflow:ellipsis;font-size:.75rem;overflow:hidden}
+._0KULLW_itemTag {background:rgba(var(--primary-rgb), .12);color:var(--primary);border-radius:4px;flex-shrink:0;padding:2px 6px;font-size:.7rem;font-weight:700}
+._0KULLW_itemActive {background:rgba(var(--primary-rgb), .15)}
+._0KULLW_itemActive ._0KULLW_itemIcon {background:var(--primary-fill);color:#fff;transform:scale(1.05)}
+._0KULLW_itemActive ._0KULLW_itemTitle {color:var(--foreground)}
+._0KULLW_emptyState {text-align:center;color:var(--text-secondary);padding:40px 20px;font-size:.9rem}
+._0KULLW_footer {border-top:1px solid var(--border);background:var(--surface-sunken);color:var(--text-secondary);justify-content:space-between;align-items:center;padding:10px 18px;font-size:.75rem;display:flex}
+._0KULLW_footerHints {align-items:center;gap:14px;display:flex}
+._0KULLW_hintItem {align-items:center;gap:4px;display:flex}
+._0KULLW_hintKey {background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-family:inherit;font-size:.68rem;font-weight:700}
+@media (max-width:640px) { ._0KULLW_footer, ._0KULLW_escBadge {display:none} }
+._0KULLW_searchInput:focus-visible {outline:2px solid var(--primary);outline-offset:4px;border-radius:6px}
 @keyframes wOhEfW_fadeIn {0%{opacity:0}to{opacity:1}}
 @keyframes wOhEfW_modalSlideUp {0%{opacity:0;transform:translateY(16px)scale(.98)}to{opacity:1;transform:translateY(0)scale(1)}}
 @keyframes wOhEfW_spin {0%{transform:rotate(0)}to{transform:rotate(360deg)}}
