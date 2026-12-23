@@ -3,6 +3,19 @@
 > **Trước khi đưa lên mạng:** repo đang chứa CSS, hình và một phần câu hỏi, từ vựng lấy từ toeicmaster.com.vn.
 > Đưa các nội dung đó lên mạng công khai cần được chủ trang cho phép.
 
+## Demo miễn phí bằng Cloudflare Tunnel (không cần VPS, tên miền, thẻ)
+App chạy trên máy bạn (cần Docker), Cloudflare cấp một link tạm `https://....trycloudflare.com`.
+```bash
+./scripts/demo.sh          # bật, in ra link
+./scripts/demo.sh admin    # tạo tài khoản quản trị (lần đầu)
+./scripts/demo.sh stop     # tắt ngay khi demo xong
+```
+- Máy tắt hoặc ngủ là link chết. Mỗi lần bật lại được link khác.
+- Database demo **tách riêng** với database ở máy dev, chỉ có dữ liệu mẫu.
+- Đăng ký tắt sẵn; muốn mở thì sửa `ALLOW_REGISTRATION=true` trong `deploy/.env.demo` rồi bật lại.
+- Cloudflare chỉ dành Quick Tunnel cho việc thử, không phải chạy thật.
+
+## Deploy lên VPS
 Cần: một VPS Linux (2GB RAM trở lên) đã cài Docker, và một tên miền trỏ (bản ghi A) về IP của server. Mở cổng 80, 443.
 
 ## Lần đầu

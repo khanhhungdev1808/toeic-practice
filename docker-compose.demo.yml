@@ -1,0 +1,14 @@
+# Demo tạm qua Cloudflare Quick Tunnel, chạy chồng lên docker-compose.prod.yml. Dùng: ./scripts/demo.sh
+services:
+  web:
+    environment:
+      # HTTPS do Cloudflare lo, Caddy chỉ cần phục vụ HTTP bên trong
+      SITE_ADDRESS: ":80"
+    # Không mở cổng nào ra mạng nhà: khách chỉ vào qua tunnel
+    ports: !override
+      - "127.0.0.1:8080:80"
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --url http://web:80
