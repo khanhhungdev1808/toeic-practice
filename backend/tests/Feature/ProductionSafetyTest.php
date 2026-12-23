@@ -72,4 +72,15 @@ class ProductionSafetyTest extends TestCase
         $this->assertSame(1, User::where('role', 'admin')->count());
         $this->postJson('/api/login', ['email' => 'admin@demo.test', 'password' => 'password'])->assertUnprocessable();
     }
+
+    public function test_set_password_command_changes_a_learner_password(): void
+    {
+        $user = User::factory()->create();
+        $ask = 'Mật khẩu mới (ít nhất 8 ký tự)';
+
+        $this->artisan("app:set-password {$user->email}")->expectsQuestion($ask, 'mot-mat-khau')->expectsQuestion('Nhập lại mật khẩu', 'khac-hoan-toan')->assertFailed();
+        $this->artisan("app:set-password {$user->email}")->expectsQuestion($ask, 'mot-mat-khau')->expectsQuestion('Nhập lại mật khẩu', 'mot-mat-khau')->assertSuccessful();
+
+        $this->postJson('/api/login', ['email' => $user->email, 'password' => 'mot-mat-khau'])->assertOk();
+    }
 }
