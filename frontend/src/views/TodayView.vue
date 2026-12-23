@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { api } from '@/api/client'
 import type { Stats } from '@/api/types'
 import { currentWeek, daysUntil, greeting, isDone, todayKey, weekdayShort } from '@/lib/daily'
@@ -73,11 +73,14 @@ const dateShort = computed(() => {
 })
 const totalMinutes = computed(() => steps.value.reduce((t, s) => t + (s.done ? 0 : s.minutes), 0))
 
-/** Bản đồ điểm: số câu đúng cần có cho mỗi mức điểm (ước tính theo bảng quy đổi phổ biến) */
-const NEEDED: Record<number, number> = { 450: 100, 550: 118, 650: 136, 750: 152, 850: 170, 990: 196 }
 const target = computed(() => auth.user?.target_score ?? 650)
-const needed = computed(() => NEEDED[target.value] ?? Math.round((target.value / 990) * 200))
-const neededListen = computed(() => Math.round(needed.value * 0.47))
+/** Bản đồ điểm: số câu đúng cần có lấy từ API, dùng chung bảng quy đổi với phần chấm bài */
+const goalCorrect = ref<{ total_correct: number; correct_per_skill: number } | null>(null)
+watch(target, async (score) => {
+  goalCorrect.value = (await api.get('/score/target', { params: { score } })).data.data
+}, { immediate: true })
+const needed = computed(() => goalCorrect.value?.total_correct ?? 0)
+const neededListen = computed(() => goalCorrect.value?.correct_per_skill ?? 0)
 /** Ước lượng số câu đúng hiện tại từ điểm đề gần nhất (nếu có) */
 const nowCorrect = computed(() => (stats.value?.latest_score ? Math.round((stats.value.latest_score / 990) * 200) : null))
 
@@ -232,7 +235,7 @@ const accuracyText = computed(() => (stats.value?.accuracy == null ? '—' : `${
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="WhYrzq_icon"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" /><line x1="9" x2="9" y1="3" y2="18" /><line x1="15" x2="15" y1="6" y2="21" /></svg>
           <h2 id="score-map-title" class="WhYrzq_title">Bản đồ điểm</h2>
         </div>
-        <p class="WhYrzq_headline">Để đạt <strong>{{ target }}</strong> bạn cần đúng khoảng <strong>{{ needed }}/200</strong> câu</p>
+        <p v-if="needed" class="WhYrzq_headline">Để đạt <strong>{{ target }}</strong> bạn cần đúng khoảng <strong>{{ needed }}/200</strong> câu</p>
         <p class="WhYrzq_split">Nghe {{ neededListen }}/100 · Đọc {{ needed - neededListen }}/100 (mục tiêu của bạn)</p>
         <div class="WhYrzq_track">
           <div v-if="nowCorrect != null" class="WhYrzq_fill" :style="{ width: `${nowCorrect / 2}%` }" />

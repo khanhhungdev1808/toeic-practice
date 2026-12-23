@@ -15,6 +15,7 @@ import { useAsync } from '@/composables/useAsync'
 import { catHint, catLabel } from '@/lib/categories'
 import { todayKey } from '@/lib/daily'
 import { PARTS } from '@/lib/places'
+import { passMark } from '@/lib/practice'
 import { I } from '@/lib/tmIcons'
 import { useAuthStore } from '@/stores/auth'
 
@@ -99,7 +100,7 @@ const partAction = (p: { pct: number | null; status: string }) =>
 
 /** Chủ điểm sai nhiều nhất (cần ít nhất 3 câu để đỡ nhiễu) */
 const weakest = computed(() => (stats.value?.by_category ?? [])
-  .filter((c) => c.total >= 3 && c.accuracy < 80)
+  .filter((c) => c.total >= 3 && c.accuracy < passMark(c.part))
   .map((c) => ({ ...c, wrong: c.total - c.correct }))
   .sort((a, b) => b.wrong - a.wrong || a.accuracy - b.accuracy)
   .slice(0, 3))

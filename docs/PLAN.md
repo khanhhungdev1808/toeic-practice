@@ -143,3 +143,8 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
 - [x] "Kho đề" chuyển thành trang con `/de-thi/kho`
 - [x] Backend: cột `attempts.section` (full, lc, rc, mini); `SectionService` chọn câu cố định; điểm cao nhất và trạng thái đề chỉ tính lượt thi cả đề
 - Không làm: hướng dẫn từng bước, thi hằng tháng, rủ bạn thi, nhận xét và bảng điểm người khác (cần cộng đồng)
+
+## Giai đoạn 21: Mốc đạt theo điểm mục tiêu
+- [x] Mốc đạt của chuyên đề tính theo mục tiêu và độ khó từng Part (trước đây cố định 80%), cần đủ 10 câu
+- [x] Trang Hôm nay lấy số câu cần đúng từ `/score/target`
+- [ ] Trang "Lộ trình học" (`/study-plan` của trang gốc): chưa làm, tab hiện đang mở trang Hôm nay
