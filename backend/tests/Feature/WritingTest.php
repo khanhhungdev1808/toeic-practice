@@ -9,6 +9,7 @@ use App\Models\WritingSubmission;
 use App\Models\WritingTask;
 use App\Models\WritingTranslation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -158,7 +159,7 @@ class WritingTest extends TestCase
         $this->assertSame(['A man.'], $s->sample['items'][0]['models']);
         $this->assertSame(['tr-a2-1'], WritingTranslation::pluck('slug')->all());
         $this->assertNull($s->content['items'][0]['image_path']); // thiếu tranh thì bỏ qua, không lỗi
-        \Illuminate\Support\Facades\File::deleteDirectory(base_path($dir));
+        File::deleteDirectory(base_path($dir));
     }
 
     public function test_translation_list_hides_model_and_check_scores(): void

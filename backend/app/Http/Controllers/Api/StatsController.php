@@ -76,7 +76,6 @@ class StatsController extends Controller
             $day = $day->subDay();
         }
 
-
         return response()->json([
             'activity_days' => $days,
             'streak' => $streak,

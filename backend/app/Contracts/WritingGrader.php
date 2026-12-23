@@ -2,6 +2,7 @@
 
 namespace App\Contracts;
 
+use App\Exceptions\WritingGraderException;
 use App\Models\WritingTask;
 
 /**
@@ -15,7 +16,7 @@ interface WritingGrader
      * @param  string[]  $answers
      * @return array{score:int, max:int, level:string, summary:string, items:array, fixes:array, tip:string}
      *
-     * @throws \App\Exceptions\WritingGraderException
+     * @throws WritingGraderException
      */
     public function grade(WritingTask $task, array $answers): array;
 }

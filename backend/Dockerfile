@@ -7,6 +7,9 @@ RUN apt-get update \
     && docker-php-ext-install pdo_mysql zip intl bcmath \
     && rm -rf /var/lib/apt/lists/*
 
+# PHP mặc định chỉ nhận file 2MB, trong khi admin được upload audio tới 20MB (QuestionRequest)
+RUN printf 'upload_max_filesize=25M\npost_max_size=32M\n' > /usr/local/etc/php/conf.d/uploads.ini
+
 # Lấy composer từ image chính thức thay vì tải script cài đặt
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint

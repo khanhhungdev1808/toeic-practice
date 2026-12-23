@@ -45,11 +45,9 @@ class ImportDictionary extends Command
 
         $rows = [];
         $entry = null;
-        $count = 0;
-        $flush = function () use (&$entry, &$rows, &$count) {
+        $flush = function () use (&$entry, &$rows) {
             if ($entry && ($senses = array_values(array_filter($entry['senses'], fn ($s) => $s['meanings'])))) {
                 $rows[] = ['word' => $entry['word'], 'ipa' => $entry['ipa'], 'senses' => json_encode($senses, JSON_UNESCAPED_UNICODE)];
-                $count++;
             }
             if (count($rows) >= 1000) {
                 DB::table('dictionary_entries')->insertOrIgnore($rows);
@@ -105,7 +103,8 @@ class ImportDictionary extends Command
             }
         });
 
-        $this->info("Đã nạp {$count} mục từ.");
+        // đếm trong database: MySQL coi các từ chỉ khác dấu (d'hote, d'hôte) là trùng và bỏ bớt
+        $this->info('Đã nạp '.DB::table('dictionary_entries')->count().' mục từ.');
 
         return self::SUCCESS;
     }

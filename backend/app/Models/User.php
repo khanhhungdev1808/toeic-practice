@@ -53,7 +53,7 @@ class User extends Authenticatable
             ->withTimestamps();
     }
 
-    public function writingSubmissions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function writingSubmissions(): HasMany
     {
         return $this->hasMany(WritingSubmission::class);
     }

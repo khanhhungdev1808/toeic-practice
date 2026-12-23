@@ -6,6 +6,7 @@ use App\Models\MistakeReview;
 use App\Models\Question;
 use App\Models\Test;
 use App\Models\User;
+use App\Services\MistakeService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -63,7 +64,7 @@ class MistakeReviewTest extends TestCase
         $this->postJson("/api/me/mistakes/{$q->id}/review", ['selected' => $q->answer])->assertJsonPath('mastered', true);
 
         // Làm sai lại trong một đề mới → quay về hộp 1, bỏ nắm vững
-        app(\App\Services\MistakeService::class)->recordWrong(auth()->user(), [$q->id]);
+        app(MistakeService::class)->recordWrong(auth()->user(), [$q->id]);
         $this->assertNull(MistakeReview::first()->mastered_at);
         $this->assertSame(1, MistakeReview::first()->box);
     }

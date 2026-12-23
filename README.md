@@ -2,14 +2,15 @@
 
 Web luyện thi TOEIC: **Laravel REST API** + **Vue 3 SPA**. Dự án học tập, chạy ở máy local.
 
-- Làm thử 5 câu không cần đăng nhập, chấm và giải thích ngay từng câu.
-- Đề luyện có đồng hồ, tự nộp khi hết giờ, lưu tạm đáp án khi tải lại trang.
-- Kết quả: điểm ước tính, tỉ lệ đúng theo dạng câu, xem lại từng câu kèm lời giải.
-- Ngân hàng 285 câu Part 5, lọc theo dạng câu, tìm kiếm.
-- 2.150 từ vựng theo 25 chủ đề: bảng từ, flashcard, phát âm, lưu từ đã thuộc.
-- Trang tiến độ: lịch sử làm bài, biểu đồ, dạng câu yếu nhất.
-- Trang quản trị: thêm, sửa, xóa câu hỏi (có upload audio, ảnh) và đề thi.
-- Nhập cả đề (đến 200 câu, đủ 7 Part) từ file JSON + audio bằng lệnh `php artisan toeic:import`. Có đề mẫu 17 câu đủ 7 Part.
+**Người học**
+- Học: từ vựng theo hộp Leitner, flashcard, quiz, ngữ pháp, mẹo thi, sổ tay câu sai, nhấp đúp tra từ.
+- Luyện tập 7 Part (nghe, chép chính tả, đọc nhại, đọc hiểu) và luyện viết (chấm AI nếu có API key).
+- Đề thi có đồng hồ, tự nộp, xem lại kèm lời giải; điểm dự đoán, tiến độ, lộ trình học; báo lỗi câu hỏi.
+
+**Quản trị**
+- Tổng quan, câu hỏi và đề thi, từ vựng (nhập CSV), chất lượng nội dung, người dùng.
+
+Nhập cả đề (đến 200 câu) từ file JSON + audio bằng `php artisan toeic:import`.
 
 | Trang chủ | Phòng thi |
 |---|---|
@@ -48,6 +49,7 @@ Cổng chọn khác các dự án Docker khác (3306, 8000, 8080...) để chạ
 - Code được mount vào container (`./backend:/app`, `./frontend:/app`), sửa file trên máy là container thấy ngay.
 - `backend/docker/entrypoint.sh` tự chạy khi container khởi động: `composer install` (lần đầu), tạo `.env` và `APP_KEY`, `migrate`, tạo link `public/storage`.
 - Lệnh artisan chạy trong container: `docker compose exec api php artisan <lệnh>`.
+- Sửa `Dockerfile` thì phải build lại: `docker compose up -d --build`.
 - Tắt: `docker compose down` (dữ liệu MySQL vẫn giữ trong volume). Xóa sạch cả dữ liệu: `docker compose down -v`.
 - uid trên máy không phải 1000 (xem bằng `id -u`): chạy `HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose up -d`.
 
@@ -91,6 +93,7 @@ Tài khoản mẫu (cả hai cách):
 
 | Lệnh | Tác dụng |
 |---|---|
+| `php artisan dictionary:import` | Nạp từ điển cho tính năng nhấp đúp (chạy một lần) |
 | `php artisan test` | Chạy test backend (Docker: `docker compose exec api php artisan test`) |
 | `php artisan migrate:fresh --seed` | Xóa sạch database và nạp lại dữ liệu mẫu |
 | `php artisan route:list --path=api` | Xem danh sách API |

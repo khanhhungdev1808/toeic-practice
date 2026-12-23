@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Question;
 use App\Models\QuestionGroup;
+use App\Models\Test;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -51,5 +52,13 @@ class AdminContentTest extends TestCase
 
         $res = $this->getJson('/api/admin/question-bank?search=doing')->assertOk()->assertJsonCount(1, 'data')->assertJsonCount(2, 'data.0');
         $this->assertContains('Thiếu audio', $res->json('data.0.0.issues'));
+    }
+
+    public function test_practising_a_hidden_test_returns_nothing(): void
+    {
+        $test = Test::factory()->create(['is_published' => false]);
+        $test->questions()->attach(Question::factory()->create(['part' => 5]), ['position' => 1]);
+
+        $this->getJson("/api/practice/part/5?test={$test->slug}")->assertOk()->assertJsonCount(0, 'data');
     }
 }

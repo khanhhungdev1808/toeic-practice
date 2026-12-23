@@ -6,6 +6,7 @@ use App\Models\Topic;
 use App\Models\User;
 use App\Models\Word;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class LeitnerReviewTest extends TestCase
@@ -31,7 +32,7 @@ class LeitnerReviewTest extends TestCase
 
         // hộp 2 chờ 2 ngày. API trả giờ UTC nên đổi về múi giờ của app trước khi so ngày,
         // nếu không test sẽ lệch 1 ngày khi chạy lúc 0h–7h sáng giờ Việt Nam.
-        $next = \Illuminate\Support\Carbon::parse($res->json('next_review_at'))->setTimezone(config('app.timezone'));
+        $next = Carbon::parse($res->json('next_review_at'))->setTimezone(config('app.timezone'));
         $this->assertSame(now()->addDays(2)->toDateString(), $next->toDateString());
     }
 

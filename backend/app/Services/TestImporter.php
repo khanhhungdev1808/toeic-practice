@@ -83,6 +83,7 @@ class TestImporter
                 }
                 if (empty($item['questions']) || ! is_array($item['questions'])) {
                     $this->errors[] = "$label: thiếu danh sách questions.";
+
                     continue;
                 }
                 foreach ($item['questions'] as $q) {

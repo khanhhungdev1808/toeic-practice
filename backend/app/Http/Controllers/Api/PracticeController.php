@@ -51,7 +51,8 @@ class PracticeController extends Controller
         $category = $request->category;
         $test = $request->test;
         // Lọc câu thuộc đề (quan hệ nhiều-nhiều questions <-> tests)
-        $inTest = fn ($q) => $q->whereHas('tests', fn ($t) => $t->where('slug', $test));
+        // đề đang ẩn thì coi như không có, giống trang chi tiết đề
+        $inTest = fn ($q) => $q->whereHas('tests', fn ($t) => $t->where('slug', $test)->where('is_published', true));
 
         if (in_array($part, self::SINGLE_PARTS)) {
             $questions = Question::query()

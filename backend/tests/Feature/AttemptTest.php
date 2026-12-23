@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Attempt;
+use App\Models\Question;
 use App\Models\Test;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -70,7 +71,7 @@ class AttemptTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
         $test = Test::factory()->withQuestions(2)->create();
-        $listening = \App\Models\Question::factory()->listening()->create();
+        $listening = Question::factory()->listening()->create();
         $test->questions()->attach($listening->id, ['position' => 3]);
 
         $attemptId = $this->postJson("/api/tests/{$test->slug}/attempts")->json('attempt.id');

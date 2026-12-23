@@ -170,3 +170,8 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
 - [x] Sửa lỗi xóa trắng một ô trong form câu hỏi nhưng không lưu
 - [x] Đợt 2: Tổng quan (`/admin`), Người dùng (tiến độ, khóa, đặt lại mật khẩu tạm); câu hỏi chuyển sang `/admin/cau-hoi`
 - [x] Đợt 3: nút "Báo lỗi câu này" (`question_reports`), trang Chất lượng (báo lỗi, câu từ 5 lượt có ≥70% sai), trang Từ vựng (chủ đề, từ, nhập CSV)
+
+## Giai đoạn 26: Rà soát trước khi học
+- [x] Chạy migrate, seed, test và mở mọi trang trên MySQL
+- [x] Docker cho upload tới 25MB (PHP mặc định 2MB); đề ẩn không luyện được; vá `league/commonmark`
+- [x] Viết lại `API.md`, `DATABASE.md`, phần giới thiệu trong README; định dạng code bằng Pint
