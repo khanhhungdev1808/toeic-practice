@@ -39,6 +39,7 @@ Hướng dẫn cho Claude (và người) khi làm việc với repo này.
 - Giao diện (tối/sáng, màu chủ đề, cỡ chữ): `composables/useAppearance.ts`, đặt `data-theme`, `data-accent`, `data-font-size` lên `<html>`; bảng màu ở `lib/accents.ts`.
 - Tìm nhanh (Ctrl+K): `components/shell/QuickSearch.vue` (markup gốc `_0KULLW_`), chỉ gắn một lần ở AppShell; nơi khác mở bằng `quickSearchOpen` (`composables/useQuickSearch.ts`). Thêm trang mới thì thêm vào danh sách `COMMANDS`.
 - Đề thi: `views/ExamHubView.vue` (`/de-thi`), "Kho đề" `views/TestsView.vue` (`/de-thi/kho`). Kiểu thi `lc`/`rc`/`mini` khai báo ở `lib/testSources.ts` và phải khớp `SectionService` (backend); bộ câu chọn cố định, không ngẫu nhiên, vì lúc nộp và xem lại chọn lại từ đề.
+- Lộ trình học: `views/RoadmapView.vue` (`/lo-trinh`), form và bản đồ chủ đề ở `components/roadmap/`. Lịch xếp ở backend (`StudyPlanService`); nhiệm vụ của một ngày được chốt khi ngày đó tới. Gộp dạng câu trùng nghĩa bằng `lib/topics.ts`.
 - Mốc đạt của chuyên đề: `passMark(part)` trong `lib/practice.ts`, tính theo điểm mục tiêu (cách của trang gốc); cần đủ 10 câu mới xét đạt hay chưa. Số câu cần đúng cho mục tiêu lấy từ `GET /score/target`, không viết bảng riêng ở frontend.
 - Ôn từ vựng: gọi `reviewWord(word, remembered)` (`lib/words.ts`), backend xếp hộp Leitner trong `LeitnerService`.
 - Thanh tab theo khu: `PracticeTabs.vue` (Luyện tập), `views/learn/LearnTabs.vue` (Học); markup `sm0v6q_*`.

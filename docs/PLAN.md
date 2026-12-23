@@ -147,4 +147,9 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
 ## Giai đoạn 21: Mốc đạt theo điểm mục tiêu
 - [x] Mốc đạt của chuyên đề tính theo mục tiêu và độ khó từng Part (trước đây cố định 80%), cần đủ 10 câu
 - [x] Trang Hôm nay lấy số câu cần đúng từ `/score/target`
-- [ ] Trang "Lộ trình học" (`/study-plan` của trang gốc): chưa làm, tab hiện đang mở trang Hôm nay
+- [x] Trang "Lộ trình học": làm ở giai đoạn 22
+
+## Giai đoạn 22: Lộ trình học
+- [x] `/lo-trinh`: nhiệm vụ hôm nay, lịch tuần, buổi kế tiếp, điểm số và tiến độ, bản đồ chủ đề, lịch từng tuần, form chỉnh sửa
+- [x] Backend: `study_plans`, `study_plan_days`, `StudyPlanService`; nhiệm vụ tự tính hoàn thành từ hoạt động thật
+- Không làm: gói Pro, xếp hạng, bộ 33 dấu sưu tầm, nút hướng dẫn, chọn luyện thêm Speaking/Writing

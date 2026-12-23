@@ -26,9 +26,13 @@ export function topicStat(stats: Stats | null, part: number, category: string | 
 
 export function topicStatus(stats: Stats | null, part: number, category: string | null): TopicStatus {
   const s = topicStat(stats, part, category)
-  if (!s || !s.total) return 'new'
-  if (s.total < MIN_ANSWERS) return 'learning'
-  return s.accuracy >= passMark(part) ? 'passed' : 'weak'
+  return statusFor(part, s?.total ?? 0, s?.accuracy ?? 0)
+}
+
+export function statusFor(part: number, total: number, accuracy: number): TopicStatus {
+  if (!total) return 'new'
+  if (total < MIN_ANSWERS) return 'learning'
+  return accuracy >= passMark(part) ? 'passed' : 'weak'
 }
 
 /** Số câu mỗi lượt: Part lẻ câu tính theo câu, Part theo nhóm tính theo số đoạn */

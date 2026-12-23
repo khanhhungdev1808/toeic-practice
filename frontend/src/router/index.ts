@@ -55,6 +55,7 @@ const router = createRouter({
     { path: '/thi/:slug', name: 'exam', component: v('ExamView'), meta: { auth: true, layout: 'bare', title: 'Phòng thi' } },
     { path: '/ket-qua/:id', name: 'result', component: v('ResultView'), meta: { auth: true, title: 'Kết quả' } },
 
+    { path: '/lo-trinh', name: 'roadmap', component: v('RoadmapView'), meta: { auth: true, title: 'Lộ trình học' } },
     { path: '/tien-do', name: 'dashboard', component: v('DashboardView'), meta: { auth: true, title: 'Tiến độ' } },
     { path: '/tai-khoan', name: 'account', component: v('AccountView'), meta: { auth: true, title: 'Tài khoản' } },
 

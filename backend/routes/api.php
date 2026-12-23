@@ -47,6 +47,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [Api\AuthController::class, 'logout']);
     Route::put('/me', [Api\ProfileController::class, 'update']);
     Route::get('/me/stats', [Api\StatsController::class, 'show']);
+    Route::get('/me/study-plan', [Api\StudyPlanController::class, 'show']);
+    Route::put('/me/study-plan', [Api\StudyPlanController::class, 'update']);
+    Route::post('/me/study-plan/reset', [Api\StudyPlanController::class, 'reset']);
     Route::get('/me/mistakes', [Api\MistakeController::class, 'index']);
     Route::post('/me/mistakes/{question}/review', [Api\MistakeController::class, 'review']);
     Route::put('/me/mistakes/{question}', [Api\MistakeController::class, 'update']);

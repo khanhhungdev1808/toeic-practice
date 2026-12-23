@@ -6,6 +6,7 @@
 import { quickSearchOpen } from '@/composables/useQuickSearch'
 import { sectionLabel } from '@/lib/testSources'
 import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { api } from '@/api/client'
 import type { Attempt, Stats, WritingSubmission } from '@/api/types'
 import LoadingState from '@/components/LoadingState.vue'
@@ -23,7 +24,7 @@ const auth = useAuthStore()
 const stats = ref<Stats | null>(null)
 const history = ref<Attempt[]>([])
 const writings = ref<WritingSubmission[]>([])
-const tab = ref<'stats' | 'history'>('stats')
+const tab = ref<'stats' | 'history'>(useRoute().query.tab === 'history' ? 'history' : 'stats')
 const showDetail = ref(false)
 
 const { loading, error, run } = useAsync(async () => {
@@ -113,7 +114,7 @@ const fmt = (d: string) => new Date(d).toLocaleString('vi-VN', { dateStyle: 'sho
     <nav class="sm0v6q_strip" aria-label="Tiến độ">
       <button type="button" class="sm0v6q_tab" :class="{ sm0v6q_current: tab === 'stats' }" @click="tab = 'stats'"><TmIcon :d="I.target" />Thống kê</button>
       <button type="button" class="sm0v6q_tab" :class="{ sm0v6q_current: tab === 'history' }" @click="tab = 'history'"><TmIcon :d="I.calendar" />Lịch sử thi</button>
-      <RouterLink to="/hom-nay" class="sm0v6q_tab"><TmIcon :d="I.map" />Lộ trình học</RouterLink>
+      <RouterLink to="/lo-trinh" class="sm0v6q_tab"><TmIcon :d="I.map" />Lộ trình học</RouterLink>
     </nav>
     <button type="button" class="y11HfG_button" aria-label="Tìm nhanh trang hoặc chuyên đề" @click="quickSearchOpen = true"><TmIcon :d="I.search" :size="18" /></button>
   </div>

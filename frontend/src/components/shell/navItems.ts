@@ -13,7 +13,7 @@ export const NAV: NavItem[] = [
     icon: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 12.65-8.58 3.9a2 2 0 0 1-1.66 0L2.6 12.65"/><path d="m22 17.65-8.58 3.9a2 2 0 0 1-1.66 0L2.6 17.65"/>' },
   { to: '/de-thi', label: 'Đề thi', match: ['/de-thi', '/ket-qua'],
     icon: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>' },
-  { to: '/tien-do', label: 'Tiến độ', match: ['/tien-do'],
+  { to: '/tien-do', label: 'Tiến độ', match: ['/tien-do', '/lo-trinh'],
     icon: '<line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/>' },
   { to: '/tai-khoan', label: 'Tài khoản', match: ['/tai-khoan'],
     icon: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' },
