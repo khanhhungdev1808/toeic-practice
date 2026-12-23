@@ -25,6 +25,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'exam_date' => 'date',
+            'locked_at' => 'datetime',
         ];
     }
 

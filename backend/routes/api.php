@@ -81,6 +81,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('admin')->name('admin.')->middleware(EnsureUserIsAdmin::class)->group(function () {
         Route::apiResource('questions', Admin\QuestionController::class);
         Route::apiResource('tests', Admin\TestController::class);
+        Route::get('overview', Admin\OverviewController::class);
+        Route::get('users', [Admin\UserController::class, 'index']);
+        Route::get('users/{user}', [Admin\UserController::class, 'show']);
+        Route::put('users/{user}/lock', [Admin\UserController::class, 'lock']);
+        Route::post('users/{user}/reset-password', [Admin\UserController::class, 'resetPassword']);
         Route::get('question-bank', Admin\QuestionBankController::class);
         Route::get('groups/{group}', [Admin\QuestionGroupController::class, 'show']);
         // POST (kèm _method=PUT) để upload được file

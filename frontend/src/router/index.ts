@@ -59,7 +59,10 @@ const router = createRouter({
     { path: '/tien-do', name: 'dashboard', component: v('DashboardView'), meta: { auth: true, title: 'Tiến độ' } },
     { path: '/tai-khoan', name: 'account', component: v('AccountView'), meta: { auth: true, title: 'Tài khoản' } },
 
-    { path: '/admin', name: 'admin', component: v('admin/AdminQuestionsView'), meta: { auth: true, admin: true, title: 'Quản trị câu hỏi' } },
+    { path: '/admin', name: 'admin', component: v('admin/AdminOverviewView'), meta: { auth: true, admin: true, title: 'Tổng quan' } },
+    { path: '/admin/nguoi-dung', name: 'admin-users', component: v('admin/AdminUsersView'), meta: { auth: true, admin: true, title: 'Người dùng' } },
+    { path: '/admin/nguoi-dung/:id', name: 'admin-user', component: v('admin/AdminUserView'), meta: { auth: true, admin: true, title: 'Người dùng' } },
+    { path: '/admin/cau-hoi', name: 'admin-questions', component: v('admin/AdminQuestionsView'), meta: { auth: true, admin: true, title: 'Quản trị câu hỏi' } },
     { path: '/admin/cau-hoi/:id', name: 'admin-question', component: v('admin/AdminQuestionForm'), meta: { auth: true, admin: true, title: 'Sửa câu hỏi' } },
     { path: '/admin/nhom/:id', name: 'admin-group', component: v('admin/AdminGroupForm'), meta: { auth: true, admin: true, title: 'Sửa phần dùng chung' } },
     { path: '/admin/de-thi', name: 'admin-tests', component: v('admin/AdminTestsView'), meta: { auth: true, admin: true, title: 'Quản trị đề thi' } },

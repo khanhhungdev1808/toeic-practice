@@ -52,8 +52,7 @@ function startResize(e: PointerEvent) {
 
 const items = computed(() => (auth.isAdmin ? ADMIN_NAV : NAV))
 const home = computed(() => (auth.isAdmin ? '/admin' : '/hom-nay'))
-// '/admin' chỉ khớp đúng chính nó, nếu không sẽ sáng cả khi đang ở /admin/de-thi
-const isActive = (item: NavItem) => route.path === item.to || item.match.some((m) => (m !== '/admin' && route.path === m) || route.path.startsWith(m + '/'))
+const isActive = (item: NavItem) => route.path === item.to || item.match.some((m) => route.path === m || route.path.startsWith(m + '/'))
 const initial = computed(() => (auth.user?.name ?? 'K').trim().charAt(0).toUpperCase())
 const isMac = navigator.platform.toLowerCase().includes('mac')
 

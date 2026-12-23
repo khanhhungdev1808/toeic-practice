@@ -168,5 +168,5 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
 - [x] Sửa đoạn văn / audio dùng chung của nhóm câu (`/admin/nhom/:id`), xem trước câu hỏi
 - [x] Chọn câu cho đề bằng tìm kiếm, sắp theo khối nhóm, cảnh báo thiếu dữ liệu và đề đã có người làm
 - [x] Sửa lỗi xóa trắng một ô trong form câu hỏi nhưng không lưu
-- [ ] Đợt 2: quản lý người dùng, trang Tổng quan
+- [x] Đợt 2: Tổng quan (`/admin`), Người dùng (tiến độ, khóa, đặt lại mật khẩu tạm); câu hỏi chuyển sang `/admin/cau-hoi`
 - [ ] Đợt 3: báo lỗi câu hỏi, câu nhiều người sai, quản lý từ vựng

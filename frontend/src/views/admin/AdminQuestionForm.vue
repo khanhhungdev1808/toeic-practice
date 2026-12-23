@@ -71,7 +71,7 @@ async function save() {
       data.append('_method', 'PUT') // PHP chỉ đọc file từ request POST
       await api.post(`/admin/questions/${route.params.id}`, data)
     }
-    router.push('/admin')
+    router.push('/admin/cau-hoi')
   } catch (e) {
     error.value = errorMessage(e)
   } finally {
@@ -116,7 +116,7 @@ async function save() {
       <div><label class="label">Từ vựng</label><textarea v-model="form.vocabulary" class="field" rows="2" /></div>
       <div class="flex justify-end gap-3">
         <button type="button" class="btn-ghost mr-auto" :aria-expanded="showPreview" @click="showPreview = !showPreview">{{ showPreview ? 'Ẩn xem trước' : 'Xem trước' }}</button>
-        <RouterLink to="/admin" class="btn-ghost">Hủy</RouterLink>
+        <RouterLink to="/admin/cau-hoi" class="btn-ghost">Hủy</RouterLink>
         <button class="btn-teal" :disabled="saving">{{ saving ? 'Đang lưu…' : 'Lưu' }}</button>
       </div>
     </form>

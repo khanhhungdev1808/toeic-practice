@@ -76,7 +76,9 @@ const COMMANDS: Command[] = [
 ]
 
 const ADMIN_COMMANDS: Command[] = [
-  cmd('/admin', 'Câu hỏi', 'Thêm, sửa, xóa câu hỏi', 'Quản trị', I.help, NAVI),
+  cmd('/admin', 'Tổng quan', 'Người học, hoạt động và nội dung còn thiếu', 'Quản trị', I.home, NAVI),
+  cmd('/admin/nguoi-dung', 'Người dùng', 'Tiến độ, khóa tài khoản, đặt lại mật khẩu', 'Quản trị', I.user, NAVI),
+  cmd('/admin/cau-hoi', 'Câu hỏi', 'Thêm, sửa, xóa câu hỏi', 'Quản trị', I.help, NAVI),
   cmd('/admin/cau-hoi/new', 'Thêm câu hỏi', 'Tạo câu mới, kèm audio và ảnh', 'Quản trị', I.plus, NAVI),
   cmd('/admin/de-thi', 'Đề thi', 'Thêm, sửa, ẩn đề', 'Quản trị', I.fileText, NAVI),
   cmd('/tai-khoan', 'Tài khoản', 'Giao diện, tên hiển thị, đăng xuất', 'Tài khoản', I.user, NAVI),

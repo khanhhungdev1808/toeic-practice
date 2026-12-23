@@ -38,6 +38,12 @@ class AuthController extends Controller
             ]);
         }
 
+        if ($user->locked_at) {
+            throw ValidationException::withMessages([
+                'email' => ['Tài khoản đã bị khóa. Hãy liên hệ quản trị viên.'],
+            ]);
+        }
+
         return response()->json([
             'user' => new UserResource($user),
             'token' => $user->createToken('web')->plainTextToken,
