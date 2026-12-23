@@ -50,7 +50,8 @@ return [
     |
     */
 
-    'expiration' => null,
+    // phút; để trống là không hết hạn (máy dev)
+    'expiration' => env('SANCTUM_EXPIRATION') ? (int) env('SANCTUM_EXPIRATION') : null,
 
     /*
     |--------------------------------------------------------------------------

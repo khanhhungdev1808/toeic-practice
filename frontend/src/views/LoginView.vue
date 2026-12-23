@@ -15,10 +15,13 @@ const error = ref('')
 const loading = ref(false)
 
 // Nút điền nhanh tài khoản do `php artisan db:seed` tạo, chỉ dùng khi chạy trên máy
-const demoAccounts = [
-  { label: 'Học viên mẫu', email: 'student@example.com' },
-  { label: 'Quản trị mẫu', email: 'admin@example.com' },
-]
+// Bản build production không có các tài khoản này nên ẩn nút
+const demoAccounts = import.meta.env.DEV
+  ? [
+      { label: 'Học viên mẫu', email: 'student@example.com' },
+      { label: 'Quản trị mẫu', email: 'admin@example.com' },
+    ]
+  : []
 function useDemo(email: string) {
   form.email = email
   form.password = 'password'
@@ -54,7 +57,7 @@ async function submit() {
     <div class="aydn6q_orDivider"><span>hoặc</span></div>
     <RouterLink to="/hom-nay" class="aydn6q_guestBtn" style="text-decoration: none"><TmIcon :d="I.user" :size="18" />Vào học ngay, không cần tài khoản</RouterLink>
     <p class="aydn6q_guestHint">Không đăng nhập vẫn xem bài học và luyện tập được, nhưng kết quả không được lưu.</p>
-    <div class="auth-demo" style="margin-top: 12px">
+    <div v-if="demoAccounts.length" class="auth-demo" style="margin-top: 12px">
       <button v-for="a in demoAccounts" :key="a.email" type="button" class="aydn6q_inAppSecondary" @click="useDemo(a.email)">{{ a.label }}</button>
     </div>
 

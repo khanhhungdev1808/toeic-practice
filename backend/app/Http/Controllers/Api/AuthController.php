@@ -20,6 +20,8 @@ class AuthController extends Controller
 {
     public function register(RegisterRequest $request): JsonResponse
     {
+        abort_unless(config('toeic.allow_registration'), 403, 'Trang này đang tắt đăng ký tài khoản mới.');
+
         $user = User::create($request->validated());
 
         return response()->json([

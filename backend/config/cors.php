@@ -19,7 +19,8 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['*'],
+    // Máy dev cho mọi nguồn; production chỉ cho đúng tên miền của app
+    'allowed_origins' => explode(',', (string) env('CORS_ALLOWED_ORIGINS', env('APP_ENV') === 'production' ? env('APP_URL') : '*')),
 
     'allowed_origins_patterns' => [],
 

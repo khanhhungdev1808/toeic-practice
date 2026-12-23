@@ -175,3 +175,8 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
 - [x] Chạy migrate, seed, test và mở mọi trang trên MySQL
 - [x] Docker cho upload tới 25MB (PHP mặc định 2MB); đề ẩn không luyện được; vá `league/commonmark`
 - [x] Viết lại `API.md`, `DATABASE.md`, phần giới thiệu trong README; định dạng code bằng Pint
+
+## Giai đoạn 27: Chuẩn bị deploy
+- [x] `docker-compose.prod.yml` (PHP-FPM, Caddy tự cấp HTTPS, MySQL không mở cổng), hướng dẫn `docs/DEPLOY.md`
+- [x] Không tạo tài khoản mẫu ở production, lệnh `app:create-admin`, tắt đăng ký được, giới hạn tần suất API và lượt AI chấm
+- [ ] Chưa deploy lên server thật; còn chờ giải quyết quyền sử dụng nội dung lấy từ trang gốc

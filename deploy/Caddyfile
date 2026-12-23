@@ -1,0 +1,32 @@
+# SITE_ADDRESS là tên miền (toeic.example.com): Caddy tự xin và gia hạn chứng chỉ HTTPS
+{$SITE_ADDRESS} {
+	encode gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# API Laravel
+	@api path /api/* /up
+	handle @api {
+		root * /app/public
+		php_fastcgi app:9000
+	}
+
+	# Audio, ảnh admin upload
+	handle_path /storage/* {
+		root * /storage
+		file_server
+	}
+
+	# Vue SPA: đường dẫn không phải file thì trả index.html để Vue Router xử lý
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

@@ -1,0 +1,16 @@
+# Dùng cho deploy/Dockerfile (context là thư mục gốc): không đưa bí mật và dữ liệu riêng vào image
+**/.git
+**/node_modules
+**/vendor
+**/.env
+**/.env.*
+!**/.env.example
+**/*.sqlite
+frontend/dist
+backend/database/private-data
+backend/storage/app
+backend/storage/logs
+backend/storage/framework/cache/data
+backend/storage/framework/sessions
+backend/storage/framework/views
+backend/bootstrap/cache/*.php

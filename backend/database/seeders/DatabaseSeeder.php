@@ -10,13 +10,16 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Tài khoản mẫu để đăng nhập thử (chỉ dùng ở máy local)
-        User::updateOrCreate(['email' => 'admin@example.com'], [
-            'name' => 'Admin', 'password' => 'password', 'role' => 'admin',
-        ]);
-        User::updateOrCreate(['email' => 'student@example.com'], [
-            'name' => 'Học viên', 'password' => 'password', 'role' => 'user',
-        ]);
+        // Tài khoản mẫu mật khẩu ai cũng biết: chỉ tạo ở máy dev.
+        // Trên server thật dùng: php artisan app:create-admin <email>
+        if (! app()->isProduction()) {
+            User::updateOrCreate(['email' => 'admin@example.com'], [
+                'name' => 'Admin', 'password' => 'password', 'role' => 'admin',
+            ]);
+            User::updateOrCreate(['email' => 'student@example.com'], [
+                'name' => 'Học viên', 'password' => 'password', 'role' => 'user',
+            ]);
+        }
 
         $this->call([
             VocabularySeeder::class,

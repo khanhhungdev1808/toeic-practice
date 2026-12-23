@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use App\Contracts\WritingGrader;
 use App\Services\ClaudeWritingGrader;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -25,6 +28,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Giới hạn chung cho cả API, chống gọi dồn dập hoặc tải trộm cả ngân hàng câu
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(config('toeic.api_rate_limit'))
+            ->by($request->user('sanctum')?->id ?: $request->ip()));
     }
 }

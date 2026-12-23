@@ -14,6 +14,7 @@ use App\Models\WritingTranslation;
 use App\Services\WritingCheckService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 
 /** Luyện Viết: danh sách đề, kiểm tra nhanh (khách), nộp bài và chấm bằng AI (cần đăng nhập) */
 class WritingController extends Controller
@@ -88,6 +89,11 @@ class WritingController extends Controller
     public function grade(Request $request, WritingSubmission $submission, WritingGrader $grader): JsonResponse
     {
         abort_unless($submission->user_id === $request->user()->id, 404);
+
+        // Đếm bằng cache chứ không đếm bài đã chấm, vì chấm lại cùng một bài vẫn tốn tiền
+        $key = "ai-grade:{$request->user()->id}";
+        abort_if(RateLimiter::tooManyAttempts($key, config('toeic.ai_daily_limit')), 429, 'Bạn đã hết lượt AI chấm trong 24 giờ. Hãy thử lại sau.');
+        RateLimiter::hit($key, 86400);
 
         try {
             $result = $grader->grade($submission->task, $submission->answers);
