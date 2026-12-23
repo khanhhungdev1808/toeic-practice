@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '@/api/client'
 import type { Word } from '@/api/types'
@@ -68,14 +68,20 @@ function onDoubleClick(e: MouseEvent) {
 
   const rect = selection.getRangeAt(0).getBoundingClientRect()
   const above = rect.bottom + 300 > window.innerHeight && rect.top > window.innerHeight - rect.bottom
-  const half = Math.min(320, window.innerWidth - 32) / 2 + 8
+  const center = rect.left + rect.width / 2
   position.value = {
     top: window.scrollY + (above ? rect.top - 10 : rect.bottom + 10),
-    left: window.scrollX + Math.min(Math.max(rect.left + rect.width / 2, half), window.innerWidth - half),
+    left: window.scrollX + center,
     above,
     // không cho popup tràn khỏi màn hình: dài hơn thì cuộn bên trong
     maxHeight: Math.max(160, (above ? rect.top : window.innerHeight - rect.bottom) - 20),
   }
+  // Đặt theo MÉP TRÁI (không dùng transform: hiệu ứng mở của CSS gốc kết thúc ở transform none, popup sẽ nhảy).
+  // Bề rộng do CSS quyết định nên đợi vẽ xong mới đo, trước khi trình duyệt kịp hiển thị.
+  nextTick(() => {
+    const width = card.value?.offsetWidth ?? 320
+    position.value.left = window.scrollX + Math.min(Math.max(center - width / 2, 8), document.documentElement.clientWidth - width - 8)
+  })
   query.value = word.replace('’', "'")
   lookup()
 }
@@ -110,7 +116,9 @@ watch(() => route.fullPath, close)
 
 <template>
   <Teleport to="body">
-    <div v-if="query" ref="card" role="dialog" :aria-label="`Tra từ: ${query}`" data-measured="1" class="u3j9Mq_popoverCard" :class="position.above ? 'u3j9Mq_placementTop' : 'u3j9Mq_placementBottom'" :style="{ top: `${position.top}px`, left: `${position.left}px`, maxHeight: `${position.maxHeight}px` }">
+    <!-- Khung 0×0 đặt tại điểm neo; thẻ bám mép trên hoặc mép dưới của khung nên mở lên trên cũng không cần biết chiều cao -->
+    <div v-if="query" style="position: absolute; width: 0; height: 0" :style="{ top: `${position.top}px`, left: `${position.left}px` }">
+    <div ref="card" role="dialog" :aria-label="`Tra từ: ${query}`" data-measured="1" class="u3j9Mq_popoverCard" :style="{ left: 0, transform: 'none', top: position.above ? 'auto' : 0, bottom: position.above ? 0 : 'auto', maxHeight: `${position.maxHeight}px` }">
       <div class="u3j9Mq_header">
         <div class="u3j9Mq_wordInfo">
           <span class="u3j9Mq_wordText">{{ result?.word ?? query }}</span>
@@ -134,7 +142,7 @@ watch(() => route.fullPath, close)
             </div>
             <div class="u3j9Mq_meaningMain">{{ view.main }}</div>
             <ul v-if="view.others.length" class="u3j9Mq_meaningList">
-              <li v-for="m in view.others" :key="m" class="u3j9Mq_meaningAlt">• {{ m }}</li>
+              <li v-for="m in view.others" :key="m" class="u3j9Mq_meaningAlt">{{ m }}</li>
             </ul>
             <p v-if="view.example" class="u3j9Mq_exampleText">“{{ view.example }}”</p>
           </template>
@@ -152,6 +160,7 @@ watch(() => route.fullPath, close)
         </template>
         <RouterLink v-else class="u3j9Mq_savedLink" :to="{ path: '/login', query: { redirect: route.fullPath } }">Đăng nhập để lưu vào Flashcards</RouterLink>
       </div>
+    </div>
     </div>
   </Teleport>
 </template>
