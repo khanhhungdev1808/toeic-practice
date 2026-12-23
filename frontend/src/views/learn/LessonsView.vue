@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TourButton from '@/components/tour/TourButton.vue'
 import { computed, onMounted, ref } from 'vue'
 import { api } from '@/api/client'
 import type { Stats } from '@/api/types'
@@ -74,6 +75,7 @@ function tone(part: number, category: string | null) {
       <header class="NFXbNW_hubHeader">
         <h1 class="NFXbNW_hubPageTitle">Bài học theo Part</h1>
         <span class="NFXbNW_hubCount">Đã học {{ doneAll }}/{{ total }} bài</span>
+        <TourButton tour="lessons" class="s2VTia_launch" />
       </header>
 
       <div v-if="next" class="zbRorW_postcard" data-scene="delta">

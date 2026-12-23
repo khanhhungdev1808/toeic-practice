@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TourButton from '@/components/tour/TourButton.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '@/api/client'
@@ -77,6 +78,7 @@ const tools = [
         <div class="wiCtla_learningColumn">
           <section class="wiCtla_hero" aria-labelledby="study-hero-title">
             <span class="T0HsBW_art" style="background-image: url('/journey/hoi-an.svg')" />
+            <TourButton tour="vocab" class="_8aEwW_tourButton" />
             <div class="wiCtla_heroMain">
               <span class="T0HsBW_place"><TmIcon :d="I.map" :size="14" /> Phố cổ Hội An</span>
               <h2 id="study-hero-title" class="wiCtla_heroTitle">

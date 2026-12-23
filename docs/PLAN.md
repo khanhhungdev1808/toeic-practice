@@ -160,5 +160,5 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
 - [x] Tắt trong phòng thi
 
 ## Giai đoạn 24: Hướng dẫn từng trang
-- [x] Nút "Hướng dẫn" ở Hôm nay, Luyện tập, Tiến độ, Lộ trình (markup gốc _4qwFvq_*)
+- [x] Nút "Hướng dẫn" ở Hôm nay, Luyện tập, Tiến độ, Lộ trình, Học (từ vựng, bài học, ngữ pháp, mẹo, sổ tay), Đề thi, Tài khoản (markup gốc _4qwFvq_*)
 - Không làm: linh vật và nút đổi tiếng Anh của trang gốc

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TourButton from '@/components/tour/TourButton.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { api } from '@/api/client'
 import type { Attempt, Test } from '@/api/types'
@@ -92,7 +93,7 @@ const GO_LABEL = { new: 'Làm đề', doing: 'Làm tiếp', done: 'Làm lại' }
 
 <template>
   <div class="iO-g2q_container">
-    <header class="iO-g2q_head"><h1 class="iO-g2q_title">Đề thi</h1></header>
+    <header class="iO-g2q_head"><h1 class="iO-g2q_title">Đề thi</h1><TourButton tour="exam" class="s2VTia_launch" /></header>
     <p v-if="error" class="_4cx38G_empty">Không tải được danh sách đề: {{ error }}</p>
     <p v-else-if="loading && !tests.length" class="_4cx38G_empty">Đang tải đề...</p>
 

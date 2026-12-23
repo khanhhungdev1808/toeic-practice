@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TourButton from '@/components/tour/TourButton.vue'
 import { computed, onMounted, ref } from 'vue'
 import { api } from '@/api/client'
 import type { Stats } from '@/api/types'
@@ -90,6 +91,7 @@ onMounted(async () => { testCount.value = (await api.get('/tests')).data.data.le
       <div class="zbRorW_cover">
         <div class="zbRorW_copy">
           <header class="hcFylG_headRow">
+            <TourButton tour="grammar" class="s2VTia_launch" />
             <div class="hcFylG_head">
               <h1 class="hcFylG_title">Ngữ pháp TOEIC</h1>
               <p class="hcFylG_subtitle">{{ topics.length }} chủ điểm Part 5–6 trong 3 chặng · luyện bằng câu thật trong đề.</p>

@@ -47,4 +47,37 @@ export const TOURS = {
     { target: '[data-tour="weeks"]', ...SA_PA, word: ['rice terraces', 'ruộng bậc thang'], title: 'Lịch học từng tuần', text: 'Xem trước các ngày khác mà lịch hôm nay vẫn giữ nguyên.' },
     { target: '.ZYEe4a_editPlanBtn', ...HOI_AN, word: ['silk lantern', 'đèn lồng lụa'], title: 'Điều chỉnh lộ trình', text: 'Ngày thi hay quỹ thời gian thay đổi thì chỉnh ở đây. Ngày đã hoàn thành vẫn được giữ.' },
   ],
+  vocab: [
+    { target: '.wiCtla_hero', image: 'khue-van', place: 'Khuê Văn Các', word: ['pavilion', 'lầu gác'], title: 'Phiên từ vựng', text: 'Số từ cần ôn và từ mới của phiên này. Khi lật thẻ, thử nhớ nghĩa trước rồi mới xem đáp án.' },
+    { target: '.wiCtla_tabs', ...DONG_HO, word: ['woodblock print', 'tranh khắc gỗ'], title: 'Thử trí nhớ', text: 'Đổi sang Quiz để tự kiểm tra, hoặc Tra từ để xem nghĩa và ví dụ.', visit: { label: 'Mở Quiz', to: '/hoc/quiz' } },
+    { target: '.sm0v6q_strip', ...HOI_AN, word: ['silk lantern', 'đèn lồng lụa'], title: 'Bài học, ngữ pháp, mẹo', text: 'Các thẻ này đưa bạn tới bài học theo Part, ngữ pháp và mẹo làm bài.', visit: { label: 'Mở bài học', to: '/hoc/bai-hoc' } },
+    { target: '.sm0v6q_strip a[href="/hoc/so-tay"]', image: 'lai-thieu', place: 'Gốm Lái Thiêu', word: ['pottery', 'đồ gốm'], title: 'Ôn câu từng sai', text: 'Sau khi luyện, mở Sổ tay để tìm lại câu sai và làm lại trước khi đọc lời giải.', visit: { label: 'Mở Sổ tay', to: '/hoc/so-tay' } },
+  ],
+  lessons: [
+    { target: '.zbRorW_postcard', ...HOI_AN, word: ['silk lantern', 'đèn lồng lụa'], title: 'Bài học gợi ý', text: 'Bưu thiếp này đưa bạn tới bài nên học tiếp theo.' },
+    { target: '.NFXbNW_filterBar', ...HAI_PHONG, word: ['cargo ship', 'tàu chở hàng'], title: 'Tìm và lọc bài', text: 'Gõ từ khóa hoặc lọc để thu gọn danh sách bài.' },
+    { target: '.NFXbNW_partStack', ...SA_PA, word: ['rice terraces', 'ruộng bậc thang'], title: 'Học theo từng Part', text: 'Mở một Part để thấy các dạng câu. Bấm một dạng để luyện đúng dạng đó.' },
+  ],
+  grammar: [
+    { target: '.zbRorW_postcard', ...DONG_HO, word: ['woodblock print', 'tranh khắc gỗ'], title: 'Chủ điểm tiếp theo', text: 'Mở bài gợi ý để học quy tắc qua ví dụ rồi luyện ngay.' },
+    { target: '.hcFylG_filterBar', ...HOI_AN, word: ['silk lantern', 'đèn lồng lụa'], title: 'Tra quy tắc', text: 'Tìm theo tên bài, hoặc lọc những chủ điểm cần củng cố.' },
+    { target: '.hcFylG_progressRail', ...SA_PA, word: ['rice terraces', 'ruộng bậc thang'], title: 'Tiến độ từng chặng', text: 'Xem đã học bao nhiêu chủ điểm ở mỗi chặng.' },
+  ],
+  tips: [
+    { target: '.NxOAia_head', image: 'khue-van', place: 'Khuê Văn Các', word: ['pavilion', 'lầu gác'], title: 'Thử sức với mẹo thi', text: 'Đọc một mẹo rồi áp dụng ngay vào câu hỏi. Mẹo đã đánh dấu được giữ lại để ôn.' },
+    { target: '.NxOAia_toolbar', ...DONG_HO, word: ['woodblock print', 'tranh khắc gỗ'], title: 'Tìm mẹo cần ôn', text: 'Lọc theo Part, mốc điểm, hoặc chỉ xem các bẫy đề hay gặp.' },
+  ],
+  notebook: [
+    { target: '.Qjk8aq_hero', ...DA_LAT, word: ['train ticket', 'vé tàu'], title: 'Sổ tay đang giữ', text: 'Từ bạn trả lời sai và câu làm sai đều về đây, kèm số mục ở mỗi khu.' },
+    { target: '.Qjk8aq_tabs', ...HOI_AN, word: ['silk lantern', 'đèn lồng lụa'], title: 'Chọn thứ cần ôn', text: 'Đổi thẻ để xem từ, câu sai hoặc các mục đã lưu. Thử làm lại trước khi đọc lời giải.' },
+  ],
+  exam: [
+    { target: '.wy9WBa_hero', ...HA_NOI, word: ['walking tour', 'chuyến đi bộ tham quan'], title: 'Thi thử 200 câu', text: '45 phút cho Nghe và 75 phút cho Đọc. Trong phòng thi không tra từ được, giống thi thật.' },
+    { target: '.wy9WBa_formats', ...SA_PA, word: ['rice terraces', 'ruộng bậc thang'], title: 'Khi có ít thời gian', text: 'Thi riêng Nghe, Đọc, hoặc làm mini test.' },
+    { target: '.wy9WBa_filterPanel', image: 'delta', place: 'Chợ nổi Cái Răng', word: ['floating market', 'chợ nổi'], title: 'Tìm lại một đề', text: 'Gõ tên đề hoặc lọc theo bộ đề và trạng thái. Kết quả đã nộp xem lại trong Tiến độ.' },
+  ],
+  account: [
+    { target: '.VBdWPW_identity', image: 'khue-van', place: 'Khuê Văn Các', word: ['pavilion', 'lầu gác'], title: 'Thẻ học viên', text: 'Thông tin của bạn. Bấm "Sửa hồ sơ" để đổi tên hiển thị.' },
+    { target: '.VBdWPW_sectionNav', ...DA_LAT, word: ['train ticket', 'vé tàu'], title: 'Các nhóm cài đặt', text: 'Mục tiêu (điểm, phút mỗi ngày, ngày thi), thành tích, giao diện và tài khoản nằm ở đây.' },
+  ],
 } satisfies Record<string, TourStep[]>

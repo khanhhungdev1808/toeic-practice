@@ -4,6 +4,7 @@
  * thanh chọn nhóm, mỗi nhóm một section (chỉ hiện nhóm đang chọn, giống bản gốc).
  * Bỏ các phần cần dịch vụ ngoài (Google, cộng đồng, gói Pro); avatar dùng chữ cái đầu thay linh vật.
  */
+import TourButton from '@/components/tour/TourButton.vue'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api, errorMessage } from '@/api/client'
@@ -107,6 +108,7 @@ const today = new Date().toISOString().slice(0, 10)
             <h1>{{ auth.user?.name }}</h1>
             <span class="VBdWPW_place" aria-hidden="true">Khuê Văn Các · Hà Nội</span>
             <div class="VBdWPW_actions">
+              <TourButton tour="account" class="VBdWPW_edit" />
               <RouterLink v-if="auth.isAdmin" class="VBdWPW_edit" to="/admin">Trang quản trị <TmIcon :d="I.arrowRight" :size="16" /></RouterLink>
               <button type="button" class="VBdWPW_edit" @click="section = 'account'">Sửa hồ sơ <TmIcon :d="I.arrowRight" :size="16" /></button>
             </div>

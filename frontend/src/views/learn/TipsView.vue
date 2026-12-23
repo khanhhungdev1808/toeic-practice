@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TourButton from '@/components/tour/TourButton.vue'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { api } from '@/api/client'
 import type { Paginated, QuestionDetail } from '@/api/types'
@@ -133,6 +134,7 @@ onBeforeUnmount(() => player?.pause())
         <p class="NxOAia_subtitle">{{ total.toLocaleString('vi-VN') }} mẹo cho 7 Part · rút từ câu thật trong kho đề</p>
       </div>
       <div class="NxOAia_headActions">
+        <TourButton tour="tips" class="s2VTia_launch" />
         <RouterLink class="NxOAia_drillBtn" to="/try"><TmIcon :d="I.bookOpen" /> Kiểm tra 5 câu</RouterLink>
         <button type="button" class="NxOAia_pdfBtn" @click="part = 'saved'"><TmIcon :d="I.bookmark" /> Mẹo đã lưu ({{ saved.length }})</button>
       </div>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TourButton from '@/components/tour/TourButton.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { api } from '@/api/client'
 import type { Mistake, QuestionGroup, Word } from '@/api/types'
@@ -169,6 +170,7 @@ async function markKnown(w: Word) {
               <h1 class="Qjk8aq_heroTitle">{{ auth.isLoggedIn ? heroTitle : 'Sổ tay của bạn' }}</h1>
               <p class="Qjk8aq_heroSub">{{ auth.isLoggedIn ? heroSub : 'Đăng nhập để Sổ tay ghi lại câu bạn làm sai và từ bạn đang học.' }}</p>
               <div class="Qjk8aq_heroActions">
+              <TourButton tour="notebook" class="s2VTia_launch" />
                 <RouterLink class="Qjk8aq_secondaryBtn" to="/hoc/flashcard"><span>Ôn từ bằng Flashcard</span><TmIcon :d="I.arrowRight" :size="16" /></RouterLink>
                 <RouterLink class="Qjk8aq_secondaryBtn" to="/hoc/meo-thi"><TmIcon :d="I.bookmark" :size="16" /><span>Mẹo đã lưu</span></RouterLink>
               </div>
