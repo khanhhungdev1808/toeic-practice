@@ -165,4 +165,8 @@ CRUD câu hỏi (upload audio, ảnh) và đề thi (nhập ID câu theo thứ t
 
 ## Giai đoạn 25: Tách khu quản trị
 - [x] Admin chỉ có Câu hỏi, Đề thi, Tài khoản (giao diện, tài khoản); bỏ các trang học, tra từ, hướng dẫn
-- [ ] Sửa được đoạn văn / audio dùng chung của Part 3, 4, 6, 7 (bảng `question_groups`)
+- [x] Sửa đoạn văn / audio dùng chung của nhóm câu (`/admin/nhom/:id`), xem trước câu hỏi
+- [x] Chọn câu cho đề bằng tìm kiếm, sắp theo khối nhóm, cảnh báo thiếu dữ liệu và đề đã có người làm
+- [x] Sửa lỗi xóa trắng một ô trong form câu hỏi nhưng không lưu
+- [ ] Đợt 2: quản lý người dùng, trang Tổng quan
+- [ ] Đợt 3: báo lỗi câu hỏi, câu nhiều người sai, quản lý từ vựng

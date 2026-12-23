@@ -21,7 +21,7 @@ export const NAV: NavItem[] = [
 
 /** Admin chỉ quản trị hệ thống: menu riêng, không có các mục học */
 export const ADMIN_NAV: NavItem[] = [
-  { to: '/admin', label: 'Câu hỏi', match: ['/admin/cau-hoi'],
+  { to: '/admin', label: 'Câu hỏi', match: ['/admin/cau-hoi', '/admin/nhom'],
     icon: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>' },
   { to: '/admin/de-thi', label: 'Đề thi', match: ['/admin/de-thi'], icon: NAV.find((n) => n.to === '/de-thi')!.icon },
   NAV.find((n) => n.to === '/tai-khoan')!,

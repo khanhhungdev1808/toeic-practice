@@ -2,6 +2,12 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api, errorMessage } from '@/api/client'
+import type { QuestionDetail, QuestionGroup } from '@/api/types'
+import ChoiceList from '@/components/ChoiceList.vue'
+import ExplanationBox from '@/components/ExplanationBox.vue'
+import GroupBlock from '@/components/GroupBlock.vue'
+import StemText from '@/components/StemText.vue'
+import { useFilePreview } from '@/composables/useFilePreview'
 
 const route = useRoute()
 const router = useRouter()
@@ -12,14 +18,30 @@ const form = reactive({
   translation: '', explanation: '', tip: '', vocabulary: '',
   choices: ['A', 'B', 'C', 'D'].map((label) => ({ label, text: '' })),
 })
-const audio = ref<File | null>(null)
-const image = ref<File | null>(null)
+const audio = useFilePreview()
+const image = useFilePreview()
+/** File đang lưu trên máy chủ và nhóm dùng chung (nếu có) */
+const saved = ref<{ audio_url: string | null; image_url: string | null }>({ audio_url: null, image_url: null })
+const group = ref<QuestionGroup | null>(null)
+const groupId = ref<number | null>(null)
+const showPreview = ref(false)
+
+const choices = computed(() => (form.part === 2 ? form.choices.slice(0, 3) : form.choices)) // Part 2 chỉ có A-C
+/** Câu hỏi đúng như học viên thấy sau khi nộp, dựng từ nội dung đang gõ (chưa cần lưu) */
+const preview = computed(() => ({
+  ...form,
+  audio_url: audio.url.value ?? saved.value.audio_url,
+  image_url: image.url.value ?? saved.value.image_url,
+}) as unknown as QuestionDetail)
 const error = ref('')
 const saving = ref(false)
 
 onMounted(async () => {
   if (isNew.value) return
   const q = (await api.get(`/admin/questions/${route.params.id}`)).data.data
+  saved.value = { audio_url: q.audio_url, image_url: q.image_url }
+  group.value = q.group
+  groupId.value = q.group_id
   // chỉ lấy các trường có trong form (bỏ id, group, audio_url...)
   Object.assign(form, {
     ...Object.fromEntries(Object.keys(form).map((k) => [k, q[k] ?? ''])),
@@ -34,15 +56,14 @@ async function save() {
   const data = new FormData()
   for (const [k, v] of Object.entries(form)) {
     if (k === 'choices') continue
-    if (v !== '' && v !== null) data.append(k, String(v))
+    data.append(k, String(v ?? '')) // gửi cả ô rỗng để xóa được nội dung cũ
   }
-  const choices = form.part === 2 ? form.choices.slice(0, 3) : form.choices // Part 2 chỉ có A-C
-  choices.forEach((c, i) => {
+  choices.value.forEach((c, i) => {
     data.append(`choices[${i}][label]`, c.label)
     if (c.text) data.append(`choices[${i}][text]`, c.text)
   })
-  if (audio.value) data.append('audio', audio.value)
-  if (image.value) data.append('image', image.value)
+  if (audio.file.value) data.append('audio', audio.file.value)
+  if (image.file.value) data.append('image', image.file.value)
 
   try {
     if (isNew.value) await api.post('/admin/questions', data)
@@ -71,28 +92,44 @@ async function save() {
         <div><label class="label">Dạng câu</label><input v-model="form.category" class="field" /></div>
         <div><label class="label">Mục tiêu điểm</label><input v-model.number="form.level" class="field" type="number" /></div>
       </div>
-      <div><label class="label">Đoạn văn / transcript (Part 3, 4, 6, 7)</label><textarea v-model="form.passage" class="field" rows="3" /></div>
+      <div v-if="groupId" class="rounded-2xl border border-border bg-app p-4 text-sm">
+        Câu này dùng chung đoạn văn / audio với các câu cùng nhóm.
+        <RouterLink :to="`/admin/nhom/${groupId}`" class="font-semibold text-brand-700">Sửa phần dùng chung →</RouterLink>
+      </div>
+      <div v-else><label class="label">Đoạn văn / transcript (Part 3, 4, 6, 7)</label><textarea v-model="form.passage" class="field" rows="3" /></div>
       <div v-if="form.part <= 2"><label class="label">Lời thoại / transcript (chỉ hiện khi xem lại bài)</label><textarea v-model="form.transcript" class="field" rows="3" /></div>
       <div><label class="label">Câu hỏi (dùng ____ cho chỗ trống)</label><textarea v-model="form.stem" class="field" rows="2" /></div>
       <div class="grid gap-3 sm:grid-cols-2">
-        <div v-for="c in (form.part === 2 ? form.choices.slice(0, 3) : form.choices)" :key="c.label" class="flex items-center gap-2">
+        <div v-for="c in choices" :key="c.label" class="flex items-center gap-2">
           <label class="flex items-center gap-1 font-bold"><input v-model="form.answer" type="radio" :value="c.label" /> {{ c.label }}</label>
           <input v-model="c.text" class="field" :placeholder="`Lựa chọn ${c.label}`" />
         </div>
       </div>
       <p class="text-xs text-fg2">Chọn nút tròn để đánh dấu đáp án đúng.</p>
       <div class="grid gap-4 sm:grid-cols-2">
-        <div><label class="label">File nghe (mp3)</label><input type="file" accept="audio/*" @change="audio = ($event.target as HTMLInputElement).files?.[0] ?? null" /></div>
-        <div><label class="label">Ảnh</label><input type="file" accept="image/*" @change="image = ($event.target as HTMLInputElement).files?.[0] ?? null" /></div>
+        <div><label class="label">File nghe (mp3)</label><input type="file" accept="audio/*" @change="audio.pick" /></div>
+        <div><label class="label">Ảnh</label><input type="file" accept="image/*" @change="image.pick" /></div>
       </div>
       <div><label class="label">Dịch nghĩa</label><textarea v-model="form.translation" class="field" rows="2" /></div>
       <div><label class="label">Phân tích</label><textarea v-model="form.explanation" class="field" rows="3" /></div>
       <div><label class="label">Mẹo</label><textarea v-model="form.tip" class="field" rows="2" /></div>
       <div><label class="label">Từ vựng</label><textarea v-model="form.vocabulary" class="field" rows="2" /></div>
       <div class="flex justify-end gap-3">
+        <button type="button" class="btn-ghost mr-auto" :aria-expanded="showPreview" @click="showPreview = !showPreview">{{ showPreview ? 'Ẩn xem trước' : 'Xem trước' }}</button>
         <RouterLink to="/admin" class="btn-ghost">Hủy</RouterLink>
         <button class="btn-teal" :disabled="saving">{{ saving ? 'Đang lưu…' : 'Lưu' }}</button>
       </div>
     </form>
+
+    <div v-if="showPreview" class="mt-6 space-y-4">
+      <p class="eyebrow">Học viên thấy sau khi nộp bài</p>
+      <GroupBlock v-if="group" :group="group" />
+      <p v-if="preview.passage" class="panel p-5 whitespace-pre-line">{{ preview.passage }}</p>
+      <audio v-if="preview.audio_url" :key="preview.audio_url" :src="preview.audio_url" controls class="w-full" />
+      <img v-if="preview.image_url" :src="preview.image_url" alt="" class="max-h-96 rounded-2xl border border-border" />
+      <StemText :text="preview.stem" />
+      <ChoiceList :choices="choices.map((c) => ({ label: c.label, text: c.text || null })) as QuestionDetail['choices']" :answer="preview.answer" />
+      <ExplanationBox :question="{ ...preview, choices: choices as QuestionDetail['choices'] }" />
+    </div>
   </div>
 </template>

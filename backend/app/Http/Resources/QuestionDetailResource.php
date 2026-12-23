@@ -12,6 +12,7 @@ class QuestionDetailResource extends QuestionResource
     public function toArray(Request $request): array
     {
         return parent::toArray($request) + [
+            'group_id' => $this->question_group_id,
             'answer' => $this->answer,
             'transcript' => $this->transcript,
             'translation' => $this->translation,

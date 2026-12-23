@@ -36,6 +36,24 @@ class Question extends Model
         return $this->belongsToMany(Test::class)->withPivot('position');
     }
 
+    /**
+     * Những chỗ còn thiếu khiến câu hỏi hiển thị hỏng hoặc khó học, cho admin rà soát.
+     * Audio, ảnh, đoạn văn có thể nằm ở câu hoặc ở nhóm dùng chung nên phải xét cả hai.
+     *
+     * @return list<string>
+     */
+    public function issues(): array
+    {
+        $has = fn (string $field) => filled($this->$field) || filled($this->group?->$field);
+
+        return array_values(array_filter([
+            $this->isListening() && ! $has('audio_path') ? 'Thiếu audio' : null,
+            $this->part === 1 && ! $has('image_path') ? 'Thiếu ảnh' : null,
+            in_array($this->part, [6, 7], true) && ! $has('passage') && ! $has('image_path') ? 'Thiếu đoạn văn' : null,
+            blank($this->explanation) && blank($this->translation) ? 'Thiếu lời giải' : null,
+        ]));
+    }
+
     public function isListening(): bool
     {
         return in_array($this->part, self::LISTENING_PARTS, true);

@@ -2,11 +2,16 @@
 import { onMounted, reactive, ref } from 'vue'
 import { api, errorMessage } from '@/api/client'
 import type { Test } from '@/api/types'
+import QuestionPicker, { type QuestionSummary } from './QuestionPicker.vue'
 
-/** Danh sách đề + form tạo/sửa đề (nhập ID câu hỏi theo thứ tự) */
+/** Danh sách đề + form tạo/sửa đề */
 const tests = ref<Test[]>([])
 const editing = ref<number | 'new' | null>(null)
-const form = reactive({ slug: '', title: '', description: '', duration_minutes: 15, is_published: true, question_ids: '' })
+const form = reactive({ slug: '', title: '', description: '', duration_minutes: 15, is_published: true })
+const questions = ref<QuestionSummary[]>([])
+/** Danh sách câu lúc mở đề và số lượt đã làm, để cảnh báo khi đổi câu của đề đã có người thi */
+const original = ref('')
+const attempts = ref(0)
 const error = ref('')
 
 async function load() {
@@ -17,17 +22,24 @@ onMounted(load)
 async function edit(t?: Test) {
   error.value = ''
   if (!t) {
-    Object.assign(form, { slug: '', title: '', description: '', duration_minutes: 15, is_published: true, question_ids: '' })
+    Object.assign(form, { slug: '', title: '', description: '', duration_minutes: 15, is_published: true })
+    questions.value = []
+    attempts.value = 0
     editing.value = 'new'
     return
   }
   const { data } = (await api.get(`/admin/tests/${t.id}`)).data
-  Object.assign(form, { ...data, description: data.description ?? '', question_ids: data.question_ids.join(', ') })
+  Object.assign(form, { slug: data.slug, title: data.title, description: data.description ?? '', duration_minutes: data.duration_minutes, is_published: data.is_published })
+  questions.value = data.questions
+  original.value = data.question_ids.join()
+  attempts.value = data.attempts_count
   editing.value = t.id
 }
 
 async function save() {
-  const payload = { ...form, question_ids: form.question_ids.split(/[\s,]+/).filter(Boolean).map(Number) }
+  const ids = questions.value.map((q) => q.id)
+  if (attempts.value && ids.join() !== original.value && !confirm(`Đề này đã có ${attempts.value} lượt làm. Đổi câu sẽ ảnh hưởng việc xem lại các bài đó. Vẫn lưu?`)) return
+  const payload = { ...form, question_ids: ids }
   try {
     if (editing.value === 'new') await api.post('/admin/tests', payload)
     else await api.put(`/admin/tests/${editing.value}`, payload)
@@ -63,7 +75,8 @@ async function remove(t: Test) {
         <div><label class="label">Thời gian (phút)</label><input v-model.number="form.duration_minutes" class="field" type="number" min="1" /></div>
         <label class="flex items-center gap-2 pt-6"><input v-model="form.is_published" type="checkbox" /> Công khai</label>
       </div>
-      <div><label class="label">ID câu hỏi theo thứ tự (cách nhau bởi dấu phẩy)</label><textarea v-model="form.question_ids" class="field font-mono text-sm" rows="3" /></div>
+      <QuestionPicker v-model="questions" />
+      <p v-if="error" class="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{{ error }}</p>
       <div class="flex justify-end gap-3"><button type="button" class="btn-ghost" @click="editing = null">Hủy</button><button class="btn-teal">Lưu</button></div>
     </form>
 

@@ -61,6 +61,7 @@ const router = createRouter({
 
     { path: '/admin', name: 'admin', component: v('admin/AdminQuestionsView'), meta: { auth: true, admin: true, title: 'Quản trị câu hỏi' } },
     { path: '/admin/cau-hoi/:id', name: 'admin-question', component: v('admin/AdminQuestionForm'), meta: { auth: true, admin: true, title: 'Sửa câu hỏi' } },
+    { path: '/admin/nhom/:id', name: 'admin-group', component: v('admin/AdminGroupForm'), meta: { auth: true, admin: true, title: 'Sửa phần dùng chung' } },
     { path: '/admin/de-thi', name: 'admin-tests', component: v('admin/AdminTestsView'), meta: { auth: true, admin: true, title: 'Quản trị đề thi' } },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: v('NotFoundView') },
   ],

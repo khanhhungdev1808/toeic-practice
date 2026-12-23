@@ -81,5 +81,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('admin')->name('admin.')->middleware(EnsureUserIsAdmin::class)->group(function () {
         Route::apiResource('questions', Admin\QuestionController::class);
         Route::apiResource('tests', Admin\TestController::class);
+        Route::get('question-bank', Admin\QuestionBankController::class);
+        Route::get('groups/{group}', [Admin\QuestionGroupController::class, 'show']);
+        // POST (kèm _method=PUT) để upload được file
+        Route::put('groups/{group}', [Admin\QuestionGroupController::class, 'update']);
     });
 });

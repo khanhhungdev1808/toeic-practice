@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\TestRequest;
+use App\Http\Resources\QuestionSummaryResource;
 use App\Http\Resources\TestResource;
 use App\Models\Test;
 use Illuminate\Http\JsonResponse;
@@ -29,6 +30,9 @@ class TestController extends Controller
         return response()->json([
             'data' => (new TestResource($test->loadCount('questions')))->resolve() + [
                 'question_ids' => $test->questions()->pluck('questions.id'),
+                'questions' => QuestionSummaryResource::collection($test->questions()->with('group')->get())->resolve(),
+                // đổi danh sách câu sẽ ảnh hưởng việc xem lại các bài đã làm, giao diện cần cảnh báo
+                'attempts_count' => $test->attempts()->count(),
             ],
         ]);
     }
